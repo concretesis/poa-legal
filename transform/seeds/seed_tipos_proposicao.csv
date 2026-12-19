@@ -1,0 +1,15 @@
+sigla,nome,descricao
+PLL,Projeto de Lei do Legislativo,Projeto de lei ordinária de iniciativa parlamentar
+PLE,Projeto de Lei do Executivo,Projeto de lei ordinária de iniciativa do Poder Executivo
+PLCL,Projeto de Lei Complementar do Legislativo,Projeto de lei complementar de iniciativa parlamentar
+PLCE,Projeto de Lei Complementar do Executivo,Projeto de lei complementar de iniciativa do Poder Executivo
+PELO,Projeto de Emenda à Lei Orgânica,Proposta de emenda à Lei Orgânica do Município
+PR,Projeto de Resolução,Projeto de resolução da Câmara Municipal
+PDL,Projeto de Decreto Legislativo,Projeto de decreto legislativo da Câmara Municipal
+IND,Indicação,Sugestão formal encaminhada ao Poder Executivo ou órgão público
+REQ,Requerimento,Requerimento parlamentar submetido à apreciação da Casa
+PI,Pedido de Informação,Pedido oficial de informações dirigido à Administração Municipal
+PP,Pedido de Providência,Solicitação de providência administrativa ou serviço urbano
+PA,Processo Administrativo,Processo administrativo interno ou institucional
+EXEC,Matéria do Executivo,Comunicação ou proposição originada do Poder Executivo
+VC,Veto,Veto total ou parcial do Poder Executivo apreciado pela Câmara

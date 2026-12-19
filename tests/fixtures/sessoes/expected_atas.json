@@ -1,0 +1,699 @@
+{
+  "ata_83461_2021.pdf": {
+    "sessao": {
+      "sessao_id": "83461",
+      "numero": 44,
+      "tipo": "ordinaria",
+      "data": "2021-05-19",
+      "sessao_legislativa": 1,
+      "sessao_legislativa_tipo": "ordinaria",
+      "legislatura": 18,
+      "declaratoria": false,
+      "url_relatorio_presenca": null
+    },
+    "presencas": [
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Airto Ferronato",
+        "ordem": 1,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Alexandre Bobadra",
+        "ordem": 2,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Barbara Penna",
+        "ordem": 3,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Bruna Rodrigues",
+        "ordem": 4,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Cassiá Carpes",
+        "ordem": 5,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Cláudia Araújo",
+        "ordem": 6,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Claudio Janta",
+        "ordem": 7,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Comandante Nádia",
+        "ordem": 8,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Conselheiro Marcelo",
+        "ordem": 9,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Daiana Santos",
+        "ordem": 10,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Felipe Camozzato",
+        "ordem": 11,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Fernanda Barth",
+        "ordem": 12,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Gilson Padeiro",
+        "ordem": 13,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Giovane Byl",
+        "ordem": 14,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Hamilton Sossmeier",
+        "ordem": 15,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Jessé Sangalli",
+        "ordem": 16,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Jonas Reis",
+        "ordem": 17,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "José Freitas",
+        "ordem": 18,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Karen Santos",
+        "ordem": 19,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Leonel Radde",
+        "ordem": 20,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Lourdes Sprenger",
+        "ordem": 21,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Marcelo Sgarbossa",
+        "ordem": 22,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Márcio Bins Ely",
+        "ordem": 23,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Mari Pimentel",
+        "ordem": 24,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Matheus Gomes",
+        "ordem": 25,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Mauro Pinheiro",
+        "ordem": 26,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Moisés Barboza",
+        "ordem": 27,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Mônica Leal",
+        "ordem": 28,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Pablo Melo",
+        "ordem": 29,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Pedro Ruas",
+        "ordem": 30,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Ramiro Rosário",
+        "ordem": 31,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Reginete Bispo",
+        "ordem": 32,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Roberto Robaina",
+        "ordem": 33,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Idenir Cecchim",
+        "ordem": 34,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Mauro Zacher",
+        "ordem": 35,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "83461",
+        "nome_encontrado": "Psicóloga Tanise Sabino",
+        "ordem": 36,
+        "momento": "durante_sessao"
+      }
+    ]
+  },
+  "ata_84176_2024.pdf": {
+    "sessao": {
+      "sessao_id": "84176",
+      "numero": 41,
+      "tipo": "ordinaria",
+      "data": "2024-05-13",
+      "sessao_legislativa": 4,
+      "sessao_legislativa_tipo": "ordinaria",
+      "legislatura": 18,
+      "declaratoria": true,
+      "url_relatorio_presenca": null
+    },
+    "presencas": []
+  },
+  "ata_84398_2024.pdf": {
+    "sessao": {
+      "sessao_id": "84398",
+      "numero": 36,
+      "tipo": "extraordinaria",
+      "data": "2024-12-18",
+      "sessao_legislativa": 4,
+      "sessao_legislativa_tipo": "ordinaria",
+      "legislatura": 18,
+      "declaratoria": false,
+      "url_relatorio_presenca": null
+    },
+    "presencas": [
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Adeli Sell",
+        "ordem": 1,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Alvoni Medina",
+        "ordem": 2,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Biga Pereira",
+        "ordem": 3,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Cassiá Carpes",
+        "ordem": 4,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Claudio Janta",
+        "ordem": 5,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Cláudia Araújo",
+        "ordem": 6,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Cláudio Conceição",
+        "ordem": 7,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Fernanda Barth",
+        "ordem": 8,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Gilson Padeiro",
+        "ordem": 9,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Giovane Byl",
+        "ordem": 10,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Giovani Culau e Coletivo",
+        "ordem": 11,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Hamilton Sossmeier",
+        "ordem": 12,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Idenir Cecchim",
+        "ordem": 13,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "José Freitas",
+        "ordem": 14,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "João Bosco Vaz",
+        "ordem": 15,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Karen Santos",
+        "ordem": 16,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Lourdes Sprenger",
+        "ordem": 17,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Marcelo Bernardi",
+        "ordem": 18,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Mauro Pinheiro",
+        "ordem": 19,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Moisés Barboza",
+        "ordem": 20,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Mônica Leal",
+        "ordem": 21,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Pedro Ruas",
+        "ordem": 22,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Professor Vitorino",
+        "ordem": 23,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Psicóloga Tanise Sabino",
+        "ordem": 24,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Ramiro Rosário",
+        "ordem": 25,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Tiago Albrecht",
+        "ordem": 26,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Aldacir Oliboni",
+        "ordem": 27,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Comandante Nádia",
+        "ordem": 28,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Engº Comassetto",
+        "ordem": 29,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Jessé Sangalli",
+        "ordem": 30,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Jonas Reis",
+        "ordem": 31,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Prof. Alex Fraga",
+        "ordem": 32,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "84398",
+        "nome_encontrado": "Roberto Robaina",
+        "ordem": 33,
+        "momento": "durante_sessao"
+      }
+    ]
+  },
+  "ata_84421_2025.pdf": {
+    "sessao": {
+      "sessao_id": "84421",
+      "numero": 1,
+      "tipo": "ordinaria",
+      "data": "2025-02-03",
+      "sessao_legislativa": 1,
+      "sessao_legislativa_tipo": "ordinaria",
+      "legislatura": 19,
+      "declaratoria": false,
+      "url_relatorio_presenca": null
+    },
+    "presencas": [
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Aldacir Oliboni",
+        "ordem": 1,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Carlo Carotenuto",
+        "ordem": 2,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Cláudia Araújo",
+        "ordem": 3,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Comandante Nádia",
+        "ordem": 4,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Coronel Ustra",
+        "ordem": 5,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Fernanda Barth",
+        "ordem": 6,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Gilson Padeiro",
+        "ordem": 7,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Gilvani o Gringo",
+        "ordem": 8,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Giovane Byl",
+        "ordem": 9,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Hamilton Sossmeier",
+        "ordem": 10,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Jessé Sangalli",
+        "ordem": 11,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Jonas Reis",
+        "ordem": 12,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "José Freitas",
+        "ordem": 13,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Marcelo Bernardi",
+        "ordem": 14,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Marcos Felipi",
+        "ordem": 15,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Mauro Pinheiro",
+        "ordem": 16,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Rafael Fleck",
+        "ordem": 17,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Ramiro Rosário",
+        "ordem": 18,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Vera Armando",
+        "ordem": 19,
+        "momento": "chamada"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Alexandre Bublitz",
+        "ordem": 20,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Atena Roveda",
+        "ordem": 21,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Erick Dênil",
+        "ordem": 22,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Grazi Oliveira",
+        "ordem": 23,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Idenir Cecchim",
+        "ordem": 24,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Jane Pilar",
+        "ordem": 25,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Juliana de Souza",
+        "ordem": 26,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Karen Santos",
+        "ordem": 27,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Mariana Lescano",
+        "ordem": 28,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Márcio Bins Ely",
+        "ordem": 29,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Matheus Xavier",
+        "ordem": 30,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Natasha Ferreira",
+        "ordem": 31,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Pedro Ruas",
+        "ordem": 32,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Psicóloga Tanise Sabino",
+        "ordem": 33,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Roberto Robaina",
+        "ordem": 34,
+        "momento": "durante_sessao"
+      },
+      {
+        "sessao_id": "84421",
+        "nome_encontrado": "Tiago Albrecht",
+        "ordem": 35,
+        "momento": "durante_sessao"
+      }
+    ]
+  },
+  "ata_84705_2026.pdf": {
+    "sessao": {
+      "sessao_id": "84705",
+      "numero": 37,
+      "tipo": "ordinaria",
+      "data": "2026-06-15",
+      "sessao_legislativa": 2,
+      "sessao_legislativa_tipo": "ordinaria",
+      "legislatura": 19,
+      "declaratoria": false,
+      "url_relatorio_presenca": "https://votacoes.camarapoa.rs.gov.br/assiduidades?sessao_plenaria_id=84705"
+    },
+    "presencas": []
+  }
+}

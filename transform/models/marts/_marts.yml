@@ -1,0 +1,875 @@
+version: 2
+
+models:
+  - name: dim_partido
+    description: Dimensão de partidos políticos com sigla padronizada e histórico de fusões/renomeações.
+    columns:
+      - name: partido_sk
+        description: Chave substituta do partido político.
+        data_tests:
+          - unique
+          - not_null
+      - name: sigla
+        description: Sigla padronizada do partido (chave natural).
+        data_tests:
+          - unique
+          - not_null
+      - name: nome
+        description: Nome oficial do partido político.
+        data_tests:
+          - not_null
+      - name: observacoes
+        description: Notas históricas sobre fusões, incorporações e federações.
+
+  - name: dim_vereador
+    description: Dimensão de vereadores consolidada a partir dos snapshots mais recentes de listagem/perfil e de parlamentares históricos/suplentes resolvidos em atas e anais.
+    columns:
+      - name: vereador_sk
+        description: Chave substituta do vereador.
+        data_tests:
+          - unique
+          - not_null
+      - name: vereador_id
+        description: Identificador natural do vereador na CMPA (slug sem UUID).
+        data_tests:
+          - unique
+          - not_null
+      - name: nome_parlamentar
+        description: Nome parlamentar mais recente utilizado na Câmara.
+        data_tests:
+          - not_null
+      - name: nome_normalizado
+        description: Nome parlamentar normalizado em minúsculas, sem acentos ou prefixos.
+        data_tests:
+          - not_null
+      - name: nome_civil
+        description: Nome civil completo obtido do perfil individual.
+      - name: partido_sigla_atual
+        description: Sigla do partido no snapshot ou fala mais recente do vereador (nula se observado apenas em proposições).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_partido')
+                field: sigla
+      - name: situacao_atual
+        description: Situação mais recente na listagem (titular, suplente_em_exercicio ou licenciado).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["titular", "suplente_em_exercicio", "licenciado"]
+      - name: substituindo
+        description: Nome do titular substituído quando suplente em exercício.
+      - name: mandato_coletivo
+        description: Indica se o vereador exerce mandato coletivo.
+        data_tests:
+          - not_null
+      - name: url_perfil
+        description: URL da página de perfil do vereador na CMPA.
+      - name: url_foto
+        description: URL da foto oficial do vereador.
+      - name: email
+        description: E-mail institucional do gabinete, publicado no perfil oficial (nulo quando não há perfil coletado ou o perfil não traz o endereço).
+      - name: primeira_aparicao
+        description: Data da primeira coleta em que o vereador apareceu.
+        data_tests:
+          - not_null
+      - name: ultima_aparicao
+        description: Data da coleta mais recente em que o vereador apareceu.
+        data_tests:
+          - not_null
+
+  - name: dim_data
+    description: Dimensão calendário diária de 2017-01-01 a 2028-12-31 com atributos de ano, mês, trimestre, dia da semana e indicador de dia útil.
+    columns:
+      - name: data_sk
+        description: Chave substituta da data.
+        data_tests:
+          - unique
+          - not_null
+      - name: data
+        description: Data civil (chave natural).
+        data_tests:
+          - unique
+          - not_null
+      - name: ano
+        description: Ano civil com quatro dígitos.
+        data_tests:
+          - not_null
+      - name: mes
+        description: Número do mês (1 a 12).
+        data_tests:
+          - not_null
+      - name: dia
+        description: Dia do mês (1 a 31).
+        data_tests:
+          - not_null
+      - name: ano_mes
+        description: Primeiro dia do mês correspondente à data.
+        data_tests:
+          - not_null
+      - name: trimestre
+        description: Trimestre do ano (1 a 4).
+        data_tests:
+          - not_null
+      - name: dia_semana
+        description: Dia da semana no padrão ISO (1 = segunda a 7 = domingo).
+        data_tests:
+          - not_null
+      - name: dia_semana_nome
+        description: Nome abreviado em português sem acento do dia da semana.
+        data_tests:
+          - not_null
+      - name: dia_util
+        description: Indica se a data cai entre segunda e sexta-feira.
+        data_tests:
+          - not_null
+
+  - name: dim_legislatura
+    description: Dimensão das legislaturas da Câmara Municipal de Porto Alegre com numeral romano e datas de início e fim.
+    columns:
+      - name: legislatura_sk
+        description: Chave substituta da legislatura.
+        data_tests:
+          - unique
+          - not_null
+      - name: legislatura
+        description: Número cardinal da legislatura (chave natural).
+        data_tests:
+          - unique
+          - not_null
+      - name: romano
+        description: Numeral romano da legislatura.
+        data_tests:
+          - not_null
+      - name: data_inicio
+        description: Data de início do mandato da legislatura.
+        data_tests:
+          - not_null
+      - name: data_fim
+        description: Data de encerramento do mandato da legislatura.
+        data_tests:
+          - not_null
+
+  - name: dim_sessao
+    description: Dimensão de sessões plenárias da CMPA com metadados de data, tipo, legislatura e links para atas, anais e relatórios de assiduidade.
+    data_tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          arguments:
+            min_value: 1
+            max_value: 40
+            group_by: ["ano_mes"]
+    columns:
+      - name: sessao_sk
+        description: Chave substituta da sessão plenária.
+        data_tests:
+          - unique
+          - not_null
+      - name: sessao_id
+        description: Identificador natural da sessão plenária na CMPA.
+        data_tests:
+          - unique
+          - not_null
+      - name: numero
+        description: Número ordinal da sessão dentro da sessão legislativa (nulo em sessões de instalação).
+      - name: tipo
+        description: Tipo da sessão plenária (ordinaria, extraordinaria, solene, especial ou instalacao).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["ordinaria", "extraordinaria", "solene", "especial", "instalacao"]
+      - name: data
+        description: Data de realização da sessão plenária.
+        data_tests:
+          - not_null
+      - name: data_sk
+        description: Chave estrangeira para dim_data.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_data')
+                field: data_sk
+      - name: ano_mes
+        description: Primeiro dia do mês da sessão plenária.
+        data_tests:
+          - not_null
+      - name: sessao_legislativa
+        description: Número da sessão legislativa anual dentro da legislatura.
+      - name: sessao_legislativa_tipo
+        description: Tipo da sessão legislativa (ordinaria ou extraordinaria).
+      - name: legislatura
+        description: Número cardinal da legislatura, chave estrangeira para dim_legislatura.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_legislatura')
+                field: legislatura
+      - name: declaratoria
+        description: Indica se a sessão teve ata declaratória (sem reunião efetiva do plenário).
+        data_tests:
+          - not_null
+      - name: tem_chamada_nominal_ata
+        description: Indica se a ata da sessão possui lista nominal de presença extraída pelo parser.
+        data_tests:
+          - not_null
+      - name: tem_assiduidade_portal
+        description: Indica se há relatório válido no portal de assiduidade (com pelo menos 1 presente) para a sessão.
+        data_tests:
+          - not_null
+      - name: tem_presenca_disponivel
+        description: Indica se há registro nominal de presença disponível (via ata em PDF ou portal de assiduidade).
+        data_tests:
+          - not_null
+      - name: url_ata
+        description: URL de origem do PDF da ata da sessão (nula enquanto o PDF ainda não foi publicado).
+      - name: url_anais
+        description: URL de origem do PDF dos anais da sessão, quando disponível.
+      - name: url_relatorio_presenca
+        description: URL canônica do relatório de assiduidade no portal de votações (layout SEI 2026+).
+
+  - name: fct_presenca
+    description: >
+      Tabela fato de presença parlamentar no grão um vereador em uma sessão.
+      Combina registros extraídos das atas em PDF (2025) e do portal oficial de
+      assiduidade (2026+). Para atas (fonte = 'ata'), vereadores em exercício que
+      não constam na chamada recebem presente = false por inferência; para o
+      portal (fonte = 'portal_assiduidade'), utiliza a situação oficial filtrada
+      pelos vereadores em exercício na data.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ["sessao_sk", "vereador_sk"]
+    columns:
+      - name: presenca_sk
+        description: Chave substituta única do fato presença por sessão e vereador.
+        data_tests:
+          - unique
+          - not_null
+      - name: sessao_sk
+        description: Chave estrangeira para dim_sessao.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_sessao')
+                field: sessao_sk
+      - name: vereador_sk
+        description: Chave estrangeira para dim_vereador.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_vereador')
+                field: vereador_sk
+      - name: data_sk
+        description: Chave estrangeira para dim_data.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_data')
+                field: data_sk
+      - name: presente
+        description: Indica se o vereador esteve presente (true) ou ausente por inferência (false).
+        data_tests:
+          - not_null
+      - name: momento
+        description: Momento do registro na ata (chamada ou durante_sessao); nulo quando ausente.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["chamada", "durante_sessao"]
+      - name: fonte
+        description: Fonte do registro de presença (ata ou portal_assiduidade).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["ata", "portal_assiduidade"]
+      - name: _raw_sha256
+        description: Hash SHA-256 do PDF bruto da ata para rastreabilidade até o documento original.
+        data_tests:
+          - not_null
+
+  - name: dim_vereador_partido
+    description: Dimensão SCD tipo 2 com o histórico de filiação partidária dos vereadores a partir dos snapshots do site e das falas registradas nos anais.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "valido_ate is null or valido_ate >= valido_de"
+    columns:
+      - name: vereador_partido_sk
+        description: Chave substituta única da versão de filiação partidária do vereador.
+        data_tests:
+          - unique
+          - not_null
+      - name: vereador_sk
+        description: Chave estrangeira para dim_vereador.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_vereador')
+                field: vereador_sk
+      - name: vereador_id
+        description: Identificador natural do vereador.
+        data_tests:
+          - not_null
+      - name: partido_sk
+        description: Chave estrangeira para dim_partido.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_partido')
+                field: partido_sk
+      - name: partido_sigla
+        description: Sigla padronizada do partido no período.
+        data_tests:
+          - not_null
+      - name: valido_de
+        description: Data da primeira evidência observada nesta filiação.
+        data_tests:
+          - not_null
+      - name: valido_ate
+        description: Data de encerramento da filiação (nula quando atual).
+      - name: atual
+        description: Indica se este é o vínculo partidário atual do vereador.
+        data_tests:
+          - not_null
+      - name: fonte_evidencia
+        description: Fonte principal do período (snapshot_site ou anais).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["snapshot_site", "anais"]
+
+  - name: mart_efetividade_vereador
+    description: >
+      Faltas, justificativas e licenças de cada vereador por mês, dos relatórios de efetividade da
+      CMPA. Cada sessão realizada cai em uma situação só: falta, licença, justificativa ou nenhuma
+      ocorrência. Só tem meses com relatório publicado.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ["vereador_sk", "mes"]
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "faltas + sessoes_justificadas <= sessoes_devidas"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "sessoes_licenca >= 0 and sessoes_justificadas >= 0 and faltas >= 0"
+    columns:
+      - name: efetividade_mes_sk
+        description: Chave substituta por vereador e mês.
+        data_tests:
+          - unique
+          - not_null
+      - name: vereador_sk
+        description: Chave estrangeira para dim_vereador.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_vereador')
+                field: vereador_sk
+      - name: partido_sigla
+        description: Partido no último dia do mês (ou o atual, sem histórico).
+      - name: mes
+        description: Primeiro dia do mês do relatório.
+        data_tests:
+          - not_null
+      - name: sessoes_periodo
+        description: Sessões ordinárias e extraordinárias realizadas nos dias em que exercia o mandato.
+      - name: sessoes_licenca
+        description: Sessões em dia de licença, remunerada ou não.
+      - name: sessoes_devidas
+        description: Sessões do período menos as de licença; base do percentual de faltas.
+      - name: sessoes_justificadas
+        description: Sessões em dia de representação externa ou com justificativa aceita (arts. 218 e 227 do Regimento).
+      - name: faltas
+        description: Faltas em sessões ordinárias e extraordinárias registradas pela Câmara.
+      - name: faltas_comissao
+        description: Faltas em reuniões de comissões permanentes.
+
+  - name: fct_efetividade
+    description: Cada falta, licença ou justificativa por vereador e dia, com o PDF de origem.
+    columns:
+      - name: efetividade_sk
+        description: Chave substituta por vereador, dia e tipo de registro.
+        data_tests:
+          - unique
+          - not_null
+      - name: vereador_sk
+        description: Chave estrangeira para dim_vereador.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_vereador')
+                field: vereador_sk
+      - name: registro
+        description: Tipo do registro (falta, licença ou justificativa).
+        data_tests:
+          - not_null
+      - name: quantidade
+        description: Sessões ou reuniões perdidas no dia; 1 para licenças e justificativas.
+      - name: url_fonte
+        description: PDF do relatório, ou do adendo quando ele corrigiu o registro.
+        data_tests:
+          - not_null
+
+  - name: dim_relatorio_efetividade
+    description: Relatórios mensais de efetividade publicados, com as sessões realizadas e os links.
+    columns:
+      - name: mes
+        description: Primeiro dia do mês do relatório.
+        data_tests:
+          - unique
+          - not_null
+      - name: url_relatorio
+        description: PDF do relatório.
+        data_tests:
+          - not_null
+      - name: url_adendo
+        description: PDF do adendo mais recente, quando há.
+
+  - name: dim_proposicao
+    description: Dimensão de proposições legislativas da CMPA, mantendo separados o número de protocolo do processo e o número da proposição.
+    columns:
+      - name: proposicao_sk
+        description: Chave substituta única da proposição legislativa.
+        data_tests:
+          - unique
+          - not_null
+      - name: processo_id
+        description: Identificador natural do processo na URL /processos/{id} da CMPA.
+        data_tests:
+          - unique
+          - not_null
+      - name: numero_processo
+        description: Número de protocolo do processo legislativo (ex. 00725/24), distinto do número da proposição.
+        data_tests:
+          - not_null
+      - name: tipo_sigla
+        description: Sigla padronizada do tipo de proposição, chave estrangeira para seed_tipos_proposicao.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('seed_tipos_proposicao')
+                field: sigla
+      - name: tipo_nome
+        description: Nome completo do tipo de proposição conforme seed_tipos_proposicao.
+        data_tests:
+          - not_null
+      - name: numero
+        description: Número sequencial da proposição dentro do tipo e ano (ex. 372), distinto de numero_processo.
+        data_tests:
+          - not_null
+      - name: ano
+        description: Ano da proposição com quatro dígitos.
+        data_tests:
+          - not_null
+      - name: ementa
+        description: Ementa da proposição legislativa.
+        data_tests:
+          - not_null
+      - name: data_protocolo
+        description: Data de abertura/protocolo do processo na CMPA.
+        data_tests:
+          - not_null
+      - name: data_sk
+        description: Chave estrangeira para dim_data correspondente à data_protocolo.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_data')
+                field: data_sk
+      - name: situacao
+        description: Última situação conhecida do processo na CMPA.
+        data_tests:
+          - not_null
+      - name: situacao_plenaria
+        description: Situação plenária registrada na ficha do processo, quando existente.
+      - name: localizacao_atual
+        description: Setor de localização atual do processo na CMPA.
+      - name: data_ultima_tramitacao
+        description: Data da última tramitação registrada na ficha do processo.
+      - name: virou_lei
+        description: Indica se a proposição foi convertida em Lei ou Lei Complementar.
+        data_tests:
+          - not_null
+      - name: norma_gerada
+        description: Identificação da norma jurídica publicada quando aplicável.
+      - name: coautoria_resumida
+        description: Indica se o texto original da ficha resumia coautores adicionais com 'e outros' ou 'e outras'.
+        data_tests:
+          - not_null
+      - name: qtd_autores
+        description: Quantidade de autores nominalmente listados na ficha HTML do processo.
+        data_tests:
+          - not_null
+      - name: url_processo
+        description: URL oficial da ficha do processo na CMPA.
+        data_tests:
+          - not_null
+
+  - name: fct_proposicao_autoria
+    description: Tabela fato de autoria e coautoria de proposições legislativas no grão um vereador em uma proposição.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ["proposicao_sk", "vereador_sk"]
+    columns:
+      - name: proposicao_autoria_sk
+        description: Chave substituta única da relação entre proposição e vereador autor.
+        data_tests:
+          - unique
+          - not_null
+      - name: proposicao_sk
+        description: Chave estrangeira para dim_proposicao.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_proposicao')
+                field: proposicao_sk
+      - name: vereador_sk
+        description: Chave estrangeira para dim_vereador.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_vereador')
+                field: vereador_sk
+      - name: data_sk
+        description: Chave estrangeira para dim_data correspondente ao protocolo da proposição.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_data')
+                field: data_sk
+      - name: autor_principal
+        description: Indica se o vereador é o autor principal (primeira posição) da proposição.
+        data_tests:
+          - not_null
+      - name: ordem_autor
+        description: Posição ordinal do vereador na lista de autores da proposição.
+        data_tests:
+          - not_null
+      - name: _raw_sha256
+        description: Hash SHA-256 do HTML bruto do processo para rastreabilidade.
+        data_tests:
+          - not_null
+
+  - name: mart_producao_legislativa
+    description: Mart anual de produção legislativa no grão vereador x ano x tipo de proposição, com contagens de autoria principal, coautoria e conversão em lei.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ["vereador_sk", "ano", "tipo_sigla"]
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "proposicoes_autor_principal + proposicoes_coautoria = total_proposicoes"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "proposicoes_virou_lei <= total_proposicoes"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "taxa_virou_lei >= 0 and taxa_virou_lei <= 1"
+    columns:
+      - name: producao_legislativa_sk
+        description: Chave substituta única da produção legislativa por vereador, ano e tipo.
+        data_tests:
+          - unique
+          - not_null
+      - name: vereador_sk
+        description: Chave estrangeira para dim_vereador.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_vereador')
+                field: vereador_sk
+      - name: vereador_id
+        description: Identificador natural do vereador.
+        data_tests:
+          - not_null
+      - name: nome_parlamentar
+        description: Nome parlamentar do vereador.
+        data_tests:
+          - not_null
+      - name: partido_sk
+        description: Chave estrangeira para dim_partido vigente na última proposição do ano (nula se sem registro partidário).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_partido')
+                field: partido_sk
+      - name: partido_sigla
+        description: Sigla partidária do vereador vigente no ano (nula se sem registro partidário).
+      - name: ano
+        description: Ano de referência da proposição.
+        data_tests:
+          - not_null
+      - name: tipo_sigla
+        description: Sigla do tipo de proposição, chave estrangeira para seed_tipos_proposicao.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('seed_tipos_proposicao')
+                field: sigla
+      - name: tipo_nome
+        description: Nome completo do tipo de proposição.
+        data_tests:
+          - not_null
+      - name: total_proposicoes
+        description: Total de proposições em que o vereador figura como autor principal ou coautor no ano e tipo.
+        data_tests:
+          - not_null
+      - name: proposicoes_autor_principal
+        description: Quantidade de proposições em que o vereador é o autor principal.
+        data_tests:
+          - not_null
+      - name: proposicoes_coautoria
+        description: Quantidade de proposições em que o vereador figura como coautor.
+        data_tests:
+          - not_null
+      - name: proposicoes_virou_lei
+        description: Quantidade de proposições do grupo que se converteram em Lei ou Lei Complementar.
+        data_tests:
+          - not_null
+      - name: taxa_virou_lei
+        description: Proporção de proposições convertidas em lei sobre o total do grupo (0.0000 a 1.0000).
+        data_tests:
+          - not_null
+
+  - name: fct_gasto
+    description: >
+      Tabela fato de gastos parlamentares via Quota Básica Mensal (QBM) no grão um
+      lançamento de despesa por gabinete (apenas débitos brutos positivos em valor > 0;
+      estornos e ajustes positivos permanecem em stg_gasto e são abatidos no mart
+      mensal). Os registros representam débitos operacionais apropriados na cota mensal
+      do gabinete (regime debito_qbm), não valores orçamentários empenhados ou pagos.
+      Não há campo fornecedor estruturado na API da CMPA.
+    columns:
+      - name: gasto_sk
+        description: Chave substituta única do lançamento de despesa.
+        data_tests:
+          - unique
+          - not_null
+      - name: lancamento_id
+        description: Identificador numérico natural do lançamento na portal-api da CMPA.
+        data_tests:
+          - unique
+          - not_null
+      - name: vereador_sk
+        description: Chave estrangeira para dim_vereador.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_vereador')
+                field: vereador_sk
+      - name: data_sk
+        description: Chave estrangeira para dim_data correspondente ao dia 1 do mês de competência.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_data')
+                field: data_sk
+      - name: competencia
+        description: Primeiro dia do mês de competência da despesa.
+        data_tests:
+          - not_null
+      - name: setor_id
+        description: Identificador do setor/gabinete na portal-api da CMPA.
+        data_tests:
+          - not_null
+      - name: categoria
+        description: Categoria raiz do gasto na QBM (ex. Reprografia, Periódicos, Indenização por Uso de Veículo Particular).
+        data_tests:
+          - not_null
+      - name: subcategoria
+        description: Subcategoria detalhada do gasto (ex. Preto e Branco, Zero Hora).
+      - name: categoria_codigo
+        description: Código hierárquico da subcategoria na QBM.
+      - name: fornecedor
+        description: Nome estruturado do fornecedor (nulo na fonte de QBM, pois a portal-api não fornece coluna estruturada).
+      - name: descricao
+        description: Descrição textual livre do lançamento na QBM.
+      - name: quantidade
+        description: Quantidade associada ao gasto (ex. quilômetros indenizados ou número de cópias).
+      - name: valor
+        description: Valor positivo da despesa em decimal(12,2).
+        data_tests:
+          - not_null
+      - name: regime_contabil
+        description: Regime contábil da fonte (debito_qbm, distinto de empenhado/pago orçamentário).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["debito_qbm"]
+      - name: created_at
+        description: Data e hora de registro do lançamento na portal-api (UTC).
+      - name: url_origem
+        description: URL de origem da consulta na portal-api da CMPA.
+        data_tests:
+          - not_null
+      - name: _raw_sha256
+        description: Hash SHA-256 do JSON bruto para rastreabilidade até o documento original.
+        data_tests:
+          - not_null
+
+  - name: mart_gastos_vereador
+    description: >
+      Mart mensal de gastos parlamentares via QBM no grão vereador x mês x categoria,
+      com contagem de débitos, valor bruto, estornos da categoria, valor líquido,
+      total mensal do vereador, total oficial do portal e cota mensal disponível.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ["vereador_sk", "competencia", "categoria"]
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "valor_bruto > 0 and valor_estornos >= 0 and valor_total = valor_bruto - valor_estornos"
+    columns:
+      - name: gasto_vereador_mes_categoria_sk
+        description: Chave substituta única do agregado mensal por vereador e categoria.
+        data_tests:
+          - unique
+          - not_null
+      - name: vereador_sk
+        description: Chave estrangeira para dim_vereador.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_vereador')
+                field: vereador_sk
+      - name: vereador_id
+        description: Identificador natural do vereador.
+        data_tests:
+          - not_null
+      - name: nome_parlamentar
+        description: Nome parlamentar do vereador.
+        data_tests:
+          - not_null
+      - name: partido_sk
+        description: Chave estrangeira para dim_partido vigente na competência (nula se sem histórico partidário registrado).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_partido')
+                field: partido_sk
+      - name: partido_sigla
+        description: Sigla partidária vigente na competência (nula se sem histórico partidário registrado).
+      - name: ano
+        description: Ano de referência da competência.
+        data_tests:
+          - not_null
+      - name: competencia
+        description: Primeiro dia do mês de competência.
+        data_tests:
+          - not_null
+      - name: mes_numero
+        description: Número do mês (1 a 12).
+        data_tests:
+          - not_null
+      - name: categoria
+        description: Categoria raiz da despesa na QBM.
+        data_tests:
+          - not_null
+      - name: qtd_lancamentos
+        description: Quantidade de lançamentos de débito de despesa do vereador na categoria e mês.
+        data_tests:
+          - not_null
+      - name: valor_bruto
+        description: Soma dos débitos brutos de despesa (positivos) na categoria e mês em decimal(12,2).
+        data_tests:
+          - not_null
+      - name: valor_estornos
+        description: Soma dos estornos ou ajustes positivos da categoria no mês em decimal(12,2).
+        data_tests:
+          - not_null
+      - name: valor_total
+        description: Valor líquido gasto na categoria e mês (valor_bruto - valor_estornos) em decimal(12,2).
+        data_tests:
+          - not_null
+      - name: total_mes_vereador
+        description: Total líquido mensal de gastos de QBM do vereador em decimal(12,2).
+        data_tests:
+          - not_null
+      - name: gastos_mes_portal
+        description: Total mensal oficial agregado pela portal-api da CMPA para auditoria/reconciliação em decimal(12,2).
+      - name: quota_mes
+        description: Crédito mensal de QBM atribuído ao gabinete na competência em decimal(12,2).
+      - name: regime_contabil
+        description: Regime contábil da fonte (debito_qbm).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["debito_qbm"]
+
+  - name: dim_votacao
+    description: >
+      Dimensão de votações nominais de proposições (projetos e emendas) a partir de
+      01/08/2026, com a contagem de votos por tipo e a ligação com dim_proposicao
+      pelo processo. Verificações de quórum ficam de fora porque não têm exportação.
+    columns:
+      - name: votacao_sk
+        description: Chave substituta da votação.
+        data_tests:
+          - unique
+          - not_null
+      - name: votacao_id
+        description: Identificador da votação no portal.
+        data_tests:
+          - unique
+          - not_null
+      - name: resultado_categoria
+        description: Resultado agrupado (aprovado, rejeitado ou outro).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["aprovado", "rejeitado", "outro"]
+
+  - name: fct_voto
+    description: >
+      Fato de voto no grão um registro de vereador em uma votação nominal. vereador_sk
+      fica nulo quando o nome do CSV não é resolvido (ver int_nomes_nao_resolvidos).
+    columns:
+      - name: voto_sk
+        description: Chave substituta do voto.
+        data_tests:
+          - unique
+          - not_null
+      - name: votacao_sk
+        description: Chave estrangeira para dim_votacao.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_votacao')
+                field: votacao_sk
+      - name: votou_com_resultado
+        description: Verdadeiro se votou do lado vencedor (sim em aprovada, não em rejeitada); nulo para quem não votou sim ou não.
+
+  - name: mart_votos_vereador
+    description: Resumo de votos por vereador nas votações nominais do período.
+    columns:
+      - name: vereador_sk
+        description: Chave do vereador.
+        data_tests:
+          - unique
+          - not_null

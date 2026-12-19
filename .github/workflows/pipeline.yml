@@ -1,0 +1,165 @@
+name: pipeline
+
+on:
+  # Agendamento suspenso: a CMPA nao responde ao runner. A coleta e semanal e local
+  # (docs/ORQUESTRACAO.md). Para retomar: schedule com cron "17 9 * * *" (06:17 BRT).
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Reprocessar tudo"
+        type: boolean
+        default: false
+      publish_only:
+        description: "So publicar: usa os dados ja no R2, sem coletar da CMPA"
+        type: boolean
+        default: false
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  issues: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    # A primeira coleta completa leva horas (1 req/s); as diarias seguintes sao incrementais.
+    timeout-minutes: 300
+    env:
+      CMPA_STORAGE: r2
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ vars.R2_BUCKET || 'cmpa-dados' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+
+      - name: Instalar dependencias
+        run: uv sync --frozen --extra r2
+
+      # O resolvedor padrao do runner (Azure DNS) devolve "Temporary failure in
+      # name resolution" para *.camarapoa.rs.gov.br; resolvedores publicos
+      # resolvem normalmente. Ver docs/ORQUESTRACAO.md.
+      - name: DNS publico e acesso a CMPA
+        if: ${{ !inputs.publish_only }}
+        run: |
+          set -euo pipefail
+          iface="$(ip route show default | awk '{print $5; exit}')"
+          sudo resolvectl dns "$iface" 1.1.1.1 8.8.8.8
+          sudo resolvectl flush-caches
+          for host in www.camarapoa.rs.gov.br portal-api.camarapoa.rs.gov.br votacoes.camarapoa.rs.gov.br; do
+            if ! getent hosts "$host"; then
+              echo "::error::DNS nao resolve $host mesmo com resolvedor publico"
+              exit 1
+            fi
+            if ! curl -sS -o /dev/null -m 30 -w "$host HTTP %{http_code} em %{time_total}s\n" "https://$host/robots.txt"; then
+              echo "::error::Sem acesso HTTPS a $host a partir do runner"
+              exit 1
+            fi
+          done
+
+      - name: Baixar dados extraidos do R2
+        if: ${{ inputs.publish_only }}
+        run: uv run cmpa pull
+
+      - name: Coleta e extracao
+        if: ${{ !inputs.publish_only }}
+        # Abaixo do limite do job: sobra tempo para o manifesto subir ao R2 se a etapa for cortada.
+        timeout-minutes: 240
+        run: uv run cmpa run ${{ inputs.full && '--full' || '' }}
+
+      - name: Transformacao, testes e docs dbt
+        run: |
+          mkdir -p data/warehouse
+          cd transform
+          uv run dbt deps
+          uv run dbt build
+          uv run dbt docs generate --static
+
+      - name: Verificar erros de extracao e dbt
+        if: success()
+        run: uv run cmpa summary --check
+
+      - name: Exportar marts para Parquet
+        run: uv run cmpa export
+
+      - name: Release com os marts
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: data-latest
+          name: Dados mais recentes (data-latest)
+          files: data/export/*.parquet
+
+      - name: Build do dashboard Evidence
+        run: |
+          cd dashboard
+          npm ci
+          npm run sources
+          npm run build
+
+      - name: Montar site estatico
+        run: |
+          rm -rf site
+          mkdir -p site/dbt
+          cp -r dashboard/build/* site/
+          cp transform/target/static_index.html site/dbt/index.html
+          touch site/.nojekyll
+
+      - name: Upload artefato do GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Resumo da execucao
+        if: always()
+        run: uv run cmpa summary >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Abrir issue em caso de falha
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create "pipeline-failure" \
+            --color "d73a4a" \
+            --description "Falha automática no pipeline" \
+            --force || true
+
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          BODY_FILE="$(mktemp)"
+          {
+            echo "O pipeline falhou."
+            echo ""
+            echo "- Execução: ${RUN_URL}"
+            echo ""
+            uv run cmpa summary || echo "Resumo da execução indisponível."
+          } > "$BODY_FILE"
+
+          gh issue create \
+            --title "Falha no pipeline ($(date -u +%Y-%m-%d))" \
+            --label "pipeline-failure" \
+            --body-file "$BODY_FILE"
+
+  deploy:
+    needs: run
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

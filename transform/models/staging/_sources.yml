@@ -1,0 +1,67 @@
+version: 2
+
+sources:
+  - name: extracted
+    description: Arquivos Parquet extraídos da camada bruta (raw) pela etapa `cmpa extract`.
+    config:
+      loaded_at_field: _extracted_at
+      freshness:
+        warn_after:
+          count: 3
+          period: day
+        error_after:
+          count: 7
+          period: day
+    tables:
+      - name: vereador_snapshot
+        description: Snapshots extraídos das páginas de listagem e perfis individuais de vereadores da CMPA.
+        config:
+          external_location: "../data/extracted/vereadores/vereador_snapshot/*.parquet"
+      - name: sessao
+        description: Metadados de cabeçalho extraídos dos PDFs de atas de sessões plenárias.
+        config:
+          external_location: "../data/extracted/sessoes/sessao/*.parquet"
+      - name: presenca_bruta
+        description: Registros nominais brutos de presença extraídos da chamada e durante a sessão nas atas.
+        config:
+          external_location: "../data/extracted/sessoes/presenca_bruta/*.parquet"
+      - name: assiduidade_portal
+        description: Registros nominais de presença e comparecimento extraídos do portal de votações/assiduidade da CMPA.
+        config:
+          external_location: "../data/extracted/sessoes/assiduidade_portal/*.parquet"
+      - name: fala_partido
+        description: Ocorrências de falas parlamentares (nome, partido, cargo e data) extraídas dos PDFs de anais.
+        config:
+          external_location: "../data/extracted/sessoes/fala_partido/*.parquet"
+      - name: proposicao
+        description: Proposições legislativas extraídas das fichas HTML de processos da CMPA.
+        config:
+          external_location: "../data/extracted/proposicoes/proposicao/*.parquet"
+      - name: gasto_lancamento
+        description: Lançamentos mensais da Quota Básica Mensal (QBM) por gabinete extraídos da portal-api da CMPA.
+        config:
+          external_location: "../data/extracted/gastos/gasto_lancamento/*.parquet"
+      - name: votacao
+        description: Votações nominais (cabeçalho do CSV de exportação) do portal de votações da CMPA, a partir de 01/08/2026.
+        config:
+          external_location: "../data/extracted/votacoes/votacao/*.parquet"
+      - name: voto
+        description: Votos individuais de cada vereador nas votações nominais, extraídos do CSV de exportação do portal.
+        config:
+          external_location: "../data/extracted/votacoes/voto/*.parquet"
+      - name: efetividade_vereador
+        description: Pessoas listadas em cada relatório mensal de efetividade (titulares e suplentes), mesmo sem ocorrência.
+        config:
+          external_location: "../data/extracted/efetividade/vereador/*.parquet"
+      - name: efetividade_registro
+        description: Faltas, licenças, justificativas e períodos de substituição por pessoa e dia, dos relatórios mensais de efetividade.
+        config:
+          external_location: "../data/extracted/efetividade/registro/*.parquet"
+      - name: efetividade_sessao
+        description: Sessões ordinárias e extraordinárias realizadas em cada dia, segundo a tabela III dos relatórios de efetividade.
+        config:
+          external_location: "../data/extracted/efetividade/sessao/*.parquet"
+      - name: efetividade_adendo
+        description: Texto dos adendos que corrigem relatórios de efetividade já publicados.
+        config:
+          external_location: "../data/extracted/efetividade/adendo/*.parquet"

@@ -1,0 +1,58 @@
+appearance:
+  default: light
+  switcher: true
+
+theme:
+  colorPalettes:
+    default:
+      dark:
+        - "#B7FF00"
+        - "#F0F0E9"
+        - "#9AABB5"
+        - "#E07A5F"
+        - "#777777"
+        - "#58636A"
+      light:
+        - "#111111"
+        - "#58636A"
+        - "#A34A35"
+        - "#777777"
+        - "#444444"
+        - "#9AABB5"
+  colorScales:
+    default:
+      dark:
+        - "#252525"
+        - "#B7FF00"
+      light:
+        - "#E5E5DF"
+        - "#111111"
+  colors:
+    primary:
+      dark: "#B7FF00"
+      light: "#111111"
+    accent:
+      dark: "#E07A5F"
+      light: "#A34A35"
+    base-100:
+      dark: "#111111"
+      light: "#F0F0E9"
+    info:
+      dark: "#9AABB5"
+      light: "#58636A"
+    positive:
+      dark: "#B7FF00"
+      light: "#111111"
+    warning:
+      dark: "#9AABB5"
+      light: "#58636A"
+    negative:
+      dark: "#E07A5F"
+      light: "#A34A35"
+
+plugins:
+  components:
+    "@evidence-dev/core-components": {}
+
+  datasources:
+    "@evidence-dev/duckdb": {}

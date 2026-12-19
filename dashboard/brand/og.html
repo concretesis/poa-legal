@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- Fonte da imagem de prévia (static/og.png, 1200x630). Como gerar: docs/DASHBOARD.md -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=block" rel="stylesheet" />
+<style>
+	:root { --bg: #f0f0e9; --fg: #111111; --muted: #555555; --block: #c9c9c2; }
+	* { box-sizing: border-box; margin: 0; }
+	body {
+		width: 1200px; height: 630px; padding: 64px;
+		display: grid; grid-template-columns: 1fr 340px; grid-template-rows: auto 1fr auto; column-gap: 56px;
+		background: var(--bg); color: var(--fg);
+		font-family: 'Space Grotesk', sans-serif;
+	}
+	.name { font-size: 34px; font-weight: 700; letter-spacing: -0.01em; }
+	h1 { grid-row: 2; align-self: center; font-size: 104px; font-weight: 600; line-height: 0.98; letter-spacing: -0.04em; }
+	.foot { grid-row: 3; font-size: 29px; font-weight: 500; line-height: 1.35; }
+	.foot span { display: block; color: var(--muted); }
+	/* 35 cadeiras da Câmara; uma delas é a do seu vereador */
+	.seats { grid-column: 2; grid-row: 1 / 4; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; align-content: space-between; }
+	.seats i { aspect-ratio: 1; background: var(--block); }
+	.seats i:nth-child(18) { background: var(--fg); }
+</style>
+</head>
+<body>
+	<p class="name">POA Legal</p>
+	<h1>O que faz<br />o seu<br />vereador?</h1>
+	<p class="foot">Faltas, votos, propostas e gastos<span>na Câmara de Porto Alegre. Site independente.</span></p>
+	<div class="seats" id="s"></div>
+	<script>document.getElementById('s').innerHTML = '<i></i>'.repeat(35);</script>
+</body>
+</html>

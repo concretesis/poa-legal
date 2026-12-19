@@ -1,0 +1,115 @@
+<section id="contato" role="application" aria-label="Formulário de Contato">
+  <h3 class="handle">
+    <a href="javascript:void(0)" class="slide">
+      <i class="icon i-megafone" aria-hidden="true"></i><span> Fale Conosco</span>
+    </a>
+  </h3>
+
+  <div>
+    <p class="info message">Não encontrou o que procurava? Gostaria de enviar críticas, sugestões ou elogios? Utilize o formulário abaixo.</p>
+
+    <form id="form_contato" class="ui form" action="/contatos" accept-charset="UTF-8" data-remote="true" method="post"><input name="utf8" type="hidden" value="&#x2713;" />
+      
+
+      <div id="contato_messages"></div>
+
+      <input placeholder="Nome" size="50" maxlength="50" aria-label="Nome" required="required" type="text" name="contato[nome]" id="contato_nome" />
+      <input placeholder="Email" size="80" maxlength="80" aria-label="Email" required="required" type="email" name="contato[email]" id="contato_email" />
+      <textarea placeholder="Mensagem" rows="6" aria-label="Mensagem" required="required" name="contato[mensagem]" id="contato_mensagem">
+</textarea>
+
+      <div class="g-recaptcha" data-sitekey="6Ld6ZxUTAAAAAEbARFp6i6kr0qnHo4zeRNIfi2_v"></div>
+
+      <input type="submit" name="commit" value="Enviar Mensagem" class="ui primary button" data-disable-with="Enviar Mensagem" />
+      <button name="button" type="button" class="ui secondary button">Fechar</button>
+</form>  </div>
+</section>
+
+<!DOCTYPE html>
+<html lang="pt-BR" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+    
+
+    <link rel="shortcut icon" type="image/png" href="/favicon.png" />
+    <title>Votações - Camarapoa | Câmara Municipal de Porto Alegre</title>
+
+    <link href='https://fonts.googleapis.com/css?family=Lato:400,700,400italic,700italic&subset=latin' rel='stylesheet' type='text/css'>
+    <link rel="stylesheet" media="all" href="/assets/frontend/application-dcee9d433e89ac0dacb28fcbf59023a8577f66c6a34270eba55d9544c0ed6998.css" data-turbolinks-track="true" />
+
+    <!--[if lt IE 9]>
+      <link rel="stylesheet" media="screen" href="/stylesheets/frontend/ie8/ie8.css" data-turbolinks-track="true" />
+
+      <script src="/javascripts/frontend/ie8/ie8-head.js" data-turbolinks-track="true"></script>
+    <![endif]-->
+
+    <link rel="stylesheet" media="all" href="/assets/application-ff0647952e51378b26540d17b81023970e5cc12cb5b4667fb9707b08c7ec1284.css" data-turbolinks-track="true" />
+  <script src='https://www.google.com/recaptcha/api.js'></script>
+
+    <meta name="csrf-param" content="authenticity_token" />
+<meta name="csrf-token" content="2ai4RROrrcnS7Gh5lDHYVbDVHzEkmk9Iaw94T+lMT3+QhdkvWzAN3gUbpPFLsxKtXruw2fybPrp4GQK++ZXa2A==" />
+  </head>
+
+<!--[if lt IE 9]> <body class="votacoes lt-ie10 lt-ie9"> <![endif]-->
+<!--[if gt IE 9]><!--> <body class="votacoes"> <!--<![endif]-->
+    <header role="banner">
+  <nav class="ui top stackable attached inverted borderless menu"><div class="ui container"><a class="item" href="/"><span class="nome-do-site">Votações CMPA<div class="right menu"><a class="item" href="/votacoes">Todas as votações</a><a class="item" href="/sessoes_plenarias">Sessões plenárias com votações</a><a class="item" href="/votacoes/relatorios">Relatórios</a><a class="item" href="http://camarapoa.rs.gov.br">Ir para a página da Câmara</a></div></span><div class="ui simple dropdown item"><i class="icon i_f-user" aria-hidden="true"></i>Área Interna<i class="dropdown icon"></i><div class="menu"><a class="item" href="/admin/index"><i class="icon sign in" aria-hidden="true"></i><span>Entrar</span></a></div></div></a></div></nav>
+</header>
+    <main role="main">
+      
+      <div class="ui container raised segment view"><div class="ui warning message"><div class="ui header">Atenção!</div><div class="ui">Considerando as alterações no processo de trabalho da Câmara em decorrência da pandemia de COVID-19, as votações não estão sendo atualizadas neste site em tempo real. Os arquivos abaixo contêm as informações sobre as votações realizadas no primeiro semestre de 2021:</div><div class="ul list"><div class="item"><a href="proposicoes_apreciadas_semestre_1_2021.pdf">Proposições apreciadas em Plenário - 1º semestre/2021</a></div><div class="item"><a href="relatorios_votacao_nominal_semestre_1_2021..zip">Relatórios de votação nominal - 1º semestre de 2021</a></div></div></div><h1>Votações em Sessões Plenárias	</h1><div class="ui small buttons"><a title="Visualizar todas" class="ui small label " href="/votacoes?filtro=todas">Todas</a><a title="Visualizar nominais" class="ui small label green" href="/votacoes?filtro=nominais">Nominais</a><a title="Visualizar simbólicas" class="ui small label " href="/votacoes?filtro=simbolicas">Simbólicas</a></div>
+<div class="lista">
+    <p id="status-pagina">
+        Exibindo registros <strong>1&nbsp;-&nbsp;20</strong> de <strong>8906</strong> no total
+    </p>
+  
+  <div role="navigation" aria-label="&lt;span class=&quot;translation_missing&quot; title=&quot;translation missing: pt-BR.will_paginate.container_aria_label&quot;&gt;Container Aria Label&lt;/span&gt;" class="ui pagination secondary menu"><a class="previous_page disabled item" href="#">&#8592; Anterior</a> <a class="active item" href="#">1</a> <a rel="next" class="item" href="/votacoes?filtro=nominais&amp;page=2">2</a> <a class="item" href="/votacoes?filtro=nominais&amp;page=3">3</a> <a class="item" href="/votacoes?filtro=nominais&amp;page=4">4</a> <a class="item" href="/votacoes?filtro=nominais&amp;page=5">5</a> <a class="item" href="/votacoes?filtro=nominais&amp;page=6">6</a> <a class="item" href="/votacoes?filtro=nominais&amp;page=7">7</a> <a class="item" href="/votacoes?filtro=nominais&amp;page=8">8</a> <a class="item" href="/votacoes?filtro=nominais&amp;page=9">9</a> <span class="gap">&hellip;</span> <a class="item" href="/votacoes?filtro=nominais&amp;page=445">445</a> <a class="item" href="/votacoes?filtro=nominais&amp;page=446">446</a> <a class="next_page item" rel="next" href="/votacoes?filtro=nominais&amp;page=2">Próxima &#8594;</a></div>
+  
+      <table summary="Página de Resultados - Exibindo registros 1-20 de 8906 no total" aria-describedby="status-pagina" class="ui table celled striped">
+        <thead>
+          <tr>
+            <th>Data</th><th>Título	</th><th>Sim</th><th>Não</th><th>Abstenções</th><th>Resultado</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+            <tr class="votacao"><td>09/12/2026</td><td>PLCE 018/26 - PROC. 0737/26</td><td>20</td><td>9</td><td>0</td><td>Aprovado</td><td><a class="ui button" href="/votacoes/18983">Ver detalhes</a></td></tr><tr class="votacao"><td>09/12/2026</td><td>PLE 069/25 - PROC. 1404/25</td><td>23</td><td>7</td><td>0</td><td>Aprovado</td><td><a class="ui button" href="/votacoes/18989">Ver detalhes</a></td></tr><tr class="votacao"><td>09/12/2026</td><td>PLL 195/26 - PROC. 0305/26 - EMENDA 01</td><td>20</td><td>8</td><td>0</td><td>Aprovado</td><td><a class="ui button" href="/votacoes/18986">Ver detalhes</a></td></tr><tr class="votacao"><td>09/12/2026</td><td>Verificação de Quorum</td><td>18</td><td>14</td><td>1</td><td>nao_informado</td><td><a class="ui button" href="/votacoes/18981">Ver detalhes</a></td></tr><tr class="votacao"><td>09/12/2026</td><td>PLL 195/26 - PROC. 0305/26</td><td>20</td><td>8</td><td>0</td><td>Aprovado</td><td><a class="ui button" href="/votacoes/18987">Ver detalhes</a></td></tr><tr class="votacao"><td>09/12/2026</td><td>PLE 069/25 - PROC. 1404/25 - EMENDA 01</td><td>10</td><td>20</td><td>0</td><td>Rejeitado</td><td><a class="ui button" href="/votacoes/18988">Ver detalhes</a></td></tr><tr class="votacao"><td>09/12/2026</td><td>PLCE 018/26 - PROC. 0737/26 - MENSAGEM RETIFICATIVA 01</td><td>20</td><td>9</td><td>0</td><td>Aprovado</td><td><a class="ui button" href="/votacoes/18982">Ver detalhes</a></td></tr><tr class="votacao"><td>09/12/2026</td><td>PLL 664/25 - PROC. 1333/25</td><td>19</td><td>10</td><td>0</td><td>Aprovado</td><td><a class="ui button" href="/votacoes/18984">Ver detalhes</a></td></tr><tr class="votacao"><td>09/12/2026</td><td>CHAMADA PARA ORDEM DO DIA</td><td>28</td><td>4</td><td>1</td><td>CHAMADA PARA OD</td><td><a class="ui button" href="/votacoes/18980">Ver detalhes</a></td></tr><tr class="votacao"><td>09/12/2026</td><td>CHAMADA PARA QUADRAGÉSIMA OITAVA EXTRAORDINÁRIA</td><td>31</td><td>1</td><td>1</td><td>ABERTURA DOS TRABALHOS</td><td><a class="ui button" href="/votacoes/18979">Ver detalhes</a></td></tr><tr class="votacao"><td>09/12/2026</td><td>PLL 123/26 - PROC. 0205/26</td><td>19</td><td>5</td><td>4</td><td>Aprovado</td><td><a class="ui button" href="/votacoes/18985">Ver detalhes</a></td></tr><tr class="votacao"><td>09/12/2026</td><td>CHAMADA PARA QUADRAGÉSIMA SÉTIMA EXTRAORDINÁRIA</td><td>20</td><td>12</td><td>1</td><td>ABERTURA DOS TRABALHOS</td><td><a class="ui button" href="/votacoes/18978">Ver detalhes</a></td></tr><tr class="votacao"><td>09/12/2026</td><td>SEGUNDA CHAMADA</td><td>12</td><td>19</td><td>1</td><td>ABERTURA DOS TRABALHOS</td><td><a class="ui button" href="/votacoes/18977">Ver detalhes</a></td></tr><tr class="votacao"><td>07/12/2026</td><td>SEGUNDA CHAMADA</td><td>14</td><td>18</td><td>0</td><td>ABERTURA DOS TRABALHOS</td><td><a class="ui button" href="/votacoes/18975">Ver detalhes</a></td></tr><tr class="votacao"><td>07/12/2026</td><td>CHAMADA PARA ORDEM DO DIA</td><td>13</td><td>18</td><td>0</td><td>CHAMADA PARA OD</td><td><a class="ui button" href="/votacoes/18976">Ver detalhes</a></td></tr><tr class="votacao"><td>02/12/2026</td><td>SEGUNDA CHAMADA</td><td>15</td><td>18</td><td>0</td><td>ABERTURA DOS TRABALHOS</td><td><a class="ui button" href="/votacoes/18968">Ver detalhes</a></td></tr><tr class="votacao"><td>02/12/2026</td><td>CHAMADA PARA ORDEM DO DIA</td><td>26</td><td>6</td><td>0</td><td>CHAMADA PARA OD</td><td><a class="ui button" href="/votacoes/18969">Ver detalhes</a></td></tr><tr class="votacao"><td>02/12/2026</td><td>PLE 032/26 - PROC. 0753/26 - EMENDA 05</td><td>11</td><td>17</td><td>0</td><td>Rejeitado</td><td><a class="ui button" href="/votacoes/18970">Ver detalhes</a></td></tr><tr class="votacao"><td>02/12/2026</td><td>PLE 032/26 - PROC. 0753/26 - EMENDA 629</td><td>10</td><td>18</td><td>0</td><td>Rejeitado</td><td><a class="ui button" href="/votacoes/18971">Ver detalhes</a></td></tr><tr class="votacao"><td>02/12/2026</td><td>PLE 032/26 - PROC. 0753/26 - PROJETO E EMENDAS COM PARECER DA CEFOR PELA APROVAÇÃO E NÃO DESTACADAS</td><td>20</td><td>10</td><td>0</td><td>Aprovado</td><td><a class="ui button" href="/votacoes/18972">Ver detalhes</a></td></tr>
+        </tbody>
+      </table>
+
+  
+</div></div>
+    </main>
+
+    
+    <div id="loading" role="progressbar" class="ui page dimmer" aria-busy="false" aria-describedby="loading-status" aria-valuemin="0" aria-valuemax="100">
+  <span class="ui text loader">Carregando... Aguarde...</span>
+</div>
+    
+    <footer role="contentinfo">
+  <div class="ui container">
+    <p class="">&copy; Assessoria de Informática CMPA 2026</p>
+  </div>
+</footer>
+
+    <script src="/assets/frontend/application-e5847ff6ef5677c3ef7127f27e0716ed1d30bd43b5a86ea409d7b878bdc7652f.js" data-turbolinks-track="true"></script>
+    <script src="/assets/application-860f53dfd2014a06d1b6c3f1622c934d5292574a24000f412d31c750c80f955b.js" data-turbolinks-track="true"></script>
+
+    <!--[if lt IE 9]>
+      <div class="callout warning browsehappy">
+        <p>
+          Você está usando um navegador bastante <strong>desatualizado</strong>.
+          Por favor <a href="//browsehappy.com/">atualize seu navegador</a>
+          para melhorar a visualização deste site, ou se possível contate o administrador de sua rede.
+        </p>
+        
+        <button class="close-button" aria-label="Fechar Alerta" type="button" data-close>
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <script src="/javascripts/frontend/ie8/ie8.js" data-turbolinks-track="true"></script>
+    <![endif]-->
+  </body>
+</html>

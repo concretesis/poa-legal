@@ -1,0 +1,291 @@
+{
+  "setores_2026_11": {
+    "count": 35,
+    "first": {
+      "setor_id": 23,
+      "nome": "Gab. Ver(a). Aldacir Oliboni",
+      "tipo": "GAB"
+    },
+    "last": {
+      "setor_id": 1295,
+      "nome": "Gab. Ver(a). Vera Armando",
+      "tipo": "GAB"
+    }
+  },
+  "lancamentos": {
+    "lancamentos_setor23_2026_11.json": {
+      "competencia": "2026-11-01",
+      "count": 6,
+      "quota_mes": "13903.32",
+      "gastos_mes": "2393.86",
+      "economia_mes": "11509.46",
+      "items": [
+        {
+          "lancamento_id": 406575,
+          "setor_id": 23,
+          "setor_nome": "Gab. Ver(a). Aldacir Oliboni",
+          "categoria_id": 76,
+          "categoria_codigo": "12",
+          "categoria_nome": "Indenização por Uso de Veículo Particular",
+          "categoria_raiz_nome": "Indenização por Uso de Veículo Particular",
+          "servico_id": 5,
+          "quantidade": 754,
+          "valor": "-1496.31",
+          "valor_formatado": "-R$ 1.496,31"
+        },
+        {
+          "lancamento_id": 406536,
+          "setor_id": 23,
+          "setor_nome": "Gab. Ver(a). Aldacir Oliboni",
+          "categoria_id": 16,
+          "categoria_codigo": "2.1.9",
+          "categoria_nome": "Preto e Branco",
+          "categoria_raiz_nome": "Reprografia",
+          "servico_id": 3,
+          "quantidade": 600,
+          "valor": "-138.00",
+          "valor_formatado": "-R$ 138,00"
+        },
+        {
+          "lancamento_id": 406497,
+          "setor_id": 23,
+          "setor_nome": "Gab. Ver(a). Aldacir Oliboni",
+          "categoria_id": 16,
+          "categoria_codigo": "2.1.9",
+          "categoria_nome": "Preto e Branco",
+          "categoria_raiz_nome": "Reprografia",
+          "servico_id": 3,
+          "quantidade": 600,
+          "valor": "-138.00",
+          "valor_formatado": "-R$ 138,00"
+        },
+        {
+          "lancamento_id": 406496,
+          "setor_id": 23,
+          "setor_nome": "Gab. Ver(a). Aldacir Oliboni",
+          "categoria_id": 17,
+          "categoria_codigo": "2.1.10",
+          "categoria_nome": "Colorida",
+          "categoria_raiz_nome": "Reprografia",
+          "servico_id": 3,
+          "quantidade": 400,
+          "valor": "-620.00",
+          "valor_formatado": "-R$ 620,00"
+        },
+        {
+          "lancamento_id": 406495,
+          "setor_id": 23,
+          "setor_nome": "Gab. Ver(a). Aldacir Oliboni",
+          "categoria_id": 17,
+          "categoria_codigo": "2.1.10",
+          "categoria_nome": "Colorida",
+          "categoria_raiz_nome": "Reprografia",
+          "servico_id": 3,
+          "quantidade": 1,
+          "valor": "-1.55",
+          "valor_formatado": "-R$ 1,55"
+        },
+        {
+          "lancamento_id": 406489,
+          "setor_id": 23,
+          "setor_nome": "Gab. Ver(a). Aldacir Oliboni",
+          "categoria_id": 2,
+          "categoria_codigo": "1.1",
+          "categoria_nome": "Crédito Mensal ou Ajuste",
+          "categoria_raiz_nome": "Créditos QBM",
+          "servico_id": 999,
+          "quantidade": null,
+          "valor": "13903.32",
+          "valor_formatado": "R$ 13.903,32"
+        }
+      ]
+    },
+    "lancamentos_setor23_2024_05.json": {
+      "competencia": "2024-05-01",
+      "count": 4,
+      "quota_mes": "13271.88",
+      "gastos_mes": "427.74",
+      "economia_mes": "12844.14",
+      "items": [
+        {
+          "lancamento_id": 397039,
+          "setor_id": 23,
+          "setor_nome": "Gab. Ver(a). Aldacir Oliboni",
+          "categoria_id": 50,
+          "categoria_codigo": "4.15",
+          "categoria_nome": "Zero Hora",
+          "categoria_raiz_nome": "Periódicos",
+          "servico_id": 4,
+          "quantidade": null,
+          "valor": "-210.83",
+          "valor_formatado": "-R$ 210,83"
+        },
+        {
+          "lancamento_id": 397579,
+          "setor_id": 23,
+          "setor_nome": "Gab. Ver(a). Aldacir Oliboni",
+          "categoria_id": 37,
+          "categoria_codigo": "4.2",
+          "categoria_nome": "Correio do Povo",
+          "categoria_raiz_nome": "Periódicos",
+          "servico_id": 4,
+          "quantidade": null,
+          "valor": "-148.08",
+          "valor_formatado": "-R$ 148,08"
+        },
+        {
+          "lancamento_id": 397939,
+          "setor_id": 23,
+          "setor_nome": "Gab. Ver(a). Aldacir Oliboni",
+          "categoria_id": 43,
+          "categoria_codigo": "4.8",
+          "categoria_nome": "Jornal do Comércio",
+          "categoria_raiz_nome": "Periódicos",
+          "servico_id": 4,
+          "quantidade": null,
+          "valor": "-68.83",
+          "valor_formatado": "-R$ 68,83"
+        },
+        {
+          "lancamento_id": 399442,
+          "setor_id": 23,
+          "setor_nome": "Gab. Ver(a). Aldacir Oliboni",
+          "categoria_id": 2,
+          "categoria_codigo": "1.1",
+          "categoria_nome": "Crédito Mensal ou Ajuste",
+          "categoria_raiz_nome": "Créditos QBM",
+          "servico_id": 1,
+          "quantidade": null,
+          "valor": "13271.88",
+          "valor_formatado": "R$ 13.271,88"
+        }
+      ]
+    },
+    "lancamentos_setor23_2022_05.json": {
+      "competencia": "2022-05-01",
+      "count": 9,
+      "quota_mes": "17838.22",
+      "gastos_mes": "2457.97",
+      "economia_mes": "15380.25",
+      "items": [
+        {
+          "lancamento_id": 380392,
+          "setor_id": 23,
+          "setor_nome": "Gab. Ver(a). Aldacir Oliboni",
+          "categoria_id": 76,
+          "categoria_codigo": "12",
+          "categoria_nome": "Indenização por Uso de Veículo Particular",
+          "categoria_raiz_nome": "Indenização por Uso de Veículo Particular",
+          "servico_id": 5,
+          "quantidade": 1028,
+          "valor": "-1761.27",
+          "valor_formatado": "-R$ 1.761,27"
+        },
+        {
+          "lancamento_id": 380227,
+          "setor_id": 23,
+          "setor_nome": "Gab. Ver(a). Aldacir Oliboni",
+          "categoria_id": 83,
+          "categoria_codigo": "8.5",
+          "categoria_nome": "Internet Individual",
+          "categoria_raiz_nome": "Produtos e Serviços de TI",
+          "servico_id": 19,
+          "quantidade": 1,
+          "valor": "-220.00",
+          "valor_formatado": "-R$ 220,00"
+        },
+        {
+          "lancamento_id": 380319,
+          "setor_id": 23,
+          "setor_nome": "Gab. Ver(a). Aldacir Oliboni",
+          "categoria_id": 34,
+          "categoria_codigo": "3.3.1",
+          "categoria_nome": "Claro Dados",
+          "categoria_raiz_nome": "Telefonia",
+          "servico_id": 6,
+          "quantidade": null,
+          "valor": "-170.20",
+          "valor_formatado": "-R$ 170,20"
+        },
+        {
+          "lancamento_id": 380256,
+          "setor_id": 23,
+          "setor_nome": "Gab. Ver(a). Aldacir Oliboni",
+          "categoria_id": 27,
+          "categoria_codigo": "3.1.6",
+          "categoria_nome": "Claro Fixo",
+          "categoria_raiz_nome": "Telefonia",
+          "servico_id": 6,
+          "quantidade": null,
+          "valor": "-0.43",
+          "valor_formatado": "-R$ 0,43"
+        },
+        {
+          "lancamento_id": 380163,
+          "setor_id": 23,
+          "setor_nome": "Gab. Ver(a). Aldacir Oliboni",
+          "categoria_id": 79,
+          "categoria_codigo": "8.3",
+          "categoria_nome": "Impressões e Cópias em Multifuncionais",
+          "categoria_raiz_nome": "Produtos e Serviços de TI",
+          "servico_id": 16,
+          "quantidade": 775,
+          "valor": "-62.00",
+          "valor_formatado": "-R$ 62,00"
+        },
+        {
+          "lancamento_id": 380136,
+          "setor_id": 23,
+          "setor_nome": "Gab. Ver(a). Aldacir Oliboni",
+          "categoria_id": 16,
+          "categoria_codigo": "2.1.9",
+          "categoria_nome": "Preto e Branco",
+          "categoria_raiz_nome": "Reprografia",
+          "servico_id": 3,
+          "quantidade": 100,
+          "valor": "-23.00",
+          "valor_formatado": "-R$ 23,00"
+        },
+        {
+          "lancamento_id": 379458,
+          "setor_id": 23,
+          "setor_nome": "Gab. Ver(a). Aldacir Oliboni",
+          "categoria_id": 50,
+          "categoria_codigo": "4.15",
+          "categoria_nome": "Zero Hora",
+          "categoria_raiz_nome": "Periódicos",
+          "servico_id": 4,
+          "quantidade": null,
+          "valor": "-49.20",
+          "valor_formatado": "-R$ 49,20"
+        },
+        {
+          "lancamento_id": 380051,
+          "setor_id": 23,
+          "setor_nome": "Gab. Ver(a). Aldacir Oliboni",
+          "categoria_id": 52,
+          "categoria_codigo": "5.1",
+          "categoria_nome": "Material do Almoxarifado",
+          "categoria_raiz_nome": "Material de Expediente",
+          "servico_id": 2,
+          "quantidade": null,
+          "valor": "-171.87",
+          "valor_formatado": "-R$ 171,87"
+        },
+        {
+          "lancamento_id": 380009,
+          "setor_id": 23,
+          "setor_nome": "Gab. Ver(a). Aldacir Oliboni",
+          "categoria_id": 2,
+          "categoria_codigo": "1.1",
+          "categoria_nome": "Crédito Mensal ou Ajuste",
+          "categoria_raiz_nome": "Créditos QBM",
+          "servico_id": 1,
+          "quantidade": null,
+          "valor": "17838.22",
+          "valor_formatado": "R$ 17.838,22"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "processo_138084_2022.html": {
+    "source_url": "https://www.camarapoa.rs.gov.br/processos/138084",
+    "expected": {
+      "processo_id": "138084",
+      "numero_processo": "00591/22",
+      "tipo": "IND",
+      "numero": 75,
+      "ano": 2022,
+      "ementa": "021.00133/2022-89 - SUGERE AO SENHOR PREFEITO MUNICIPAL, PROJETO DE LEI QUE REGULAMENTA A FIXACAO DO PISO SALARIAL DE AGENTE COMUNITARIO DA SAUDE E DOS AGENTES DE COMBATE AS ENDEMIAS, NOS TERMOS DA EMENDA CONSTITUCIONAL Nº 120/2022.",
+      "data_protocolo": "2022-07-13",
+      "situacao": "PARA OFICIAR",
+      "situacao_plenaria": null,
+      "localizacao_atual": "SEC - SECAO DE EXPEDIENTE E CORRESPONDENCIA",
+      "data_ultima_tramitacao": "2022-08-23",
+      "autores_bruto": "ALDACIR OLIBONI",
+      "autores": ["ALDACIR OLIBONI"],
+      "coautoria_resumida": false,
+      "norma_gerada": null,
+      "virou_lei": false
+    }
+  },
+  "processo_140499_2024_lei.html": {
+    "source_url": "https://www.camarapoa.rs.gov.br/processos/140499",
+    "expected": {
+      "processo_id": "140499",
+      "numero_processo": "00725/24",
+      "tipo": "PLL",
+      "numero": 372,
+      "ano": 2024,
+      "ementa": "211.00052/2024-12 - CONCEDE O TITULO DE CIDADAO EMERITO DE PORTO ALEGRE AO SENHOR CARLOS ROLLSING BRAGA.",
+      "data_protocolo": "2024-11-18",
+      "situacao": "ARQUIVADO",
+      "situacao_plenaria": "APROVADO",
+      "localizacao_atual": "ARQ - SETOR DE ARQUIVO",
+      "data_ultima_tramitacao": "2025-01-20",
+      "autores_bruto": "Verª Mariana Pimentel",
+      "autores": ["Mariana Pimentel"],
+      "coautoria_resumida": false,
+      "norma_gerada": "Lei nº 14.173/25",
+      "virou_lei": true
+    }
+  },
+  "processo_140543_2024.html": {
+    "source_url": "https://www.camarapoa.rs.gov.br/processos/140543",
+    "expected": {
+      "processo_id": "140543",
+      "numero_processo": "00769/24",
+      "tipo": "REQ",
+      "numero": 104,
+      "ano": 2024,
+      "ementa": "038.00093/2024-21 - Rrequer seja encaminhada Moção de repúdio “à entrega de medalha do Mérito Farroupilha ao líder do Movimento dos Trabalhadores Rurais Sem Terra (MST) João Pedro Stédile”.",
+      "data_protocolo": "2024-12-09",
+      "situacao": "EM TRAMITACAO",
+      "situacao_plenaria": "APROVADO",
+      "localizacao_atual": "DL - DIRETORIA LEGISLATIVA",
+      "data_ultima_tramitacao": "2024-12-19",
+      "autores_bruto": "Verª Mônica Leal",
+      "autores": ["Mônica Leal"],
+      "coautoria_resumida": false,
+      "norma_gerada": null,
+      "virou_lei": false
+    }
+  },
+  "processo_141242_2025.html": {
+    "source_url": "https://www.camarapoa.rs.gov.br/processos/141242",
+    "expected": {
+      "processo_id": "141242",
+      "numero_processo": "00647/25",
+      "tipo": "PLL",
+      "numero": 277,
+      "ano": 2025,
+      "ementa": "234.00103/2025-74 - Institui o Selo Empresa Amiga do Cuidado, destinado a reconhecer empresas que abonam faltas de empregados e empregadas para o acompanhamento de filhos, tutelados ou pessoas sob sua responsabilidade em atendimentos de saúde ou compromissos escolares",
+      "data_protocolo": "2025-05-08",
+      "situacao": "ORDEM DO DIA",
+      "situacao_plenaria": "EM TRAMITACAO",
+      "localizacao_atual": "SETOR LEGISLATIVO",
+      "data_ultima_tramitacao": "2026-08-19",
+      "autores_bruto": "Ver. Giovani Culau e Coletivo e outros",
+      "autores": ["Giovani Culau e Coletivo"],
+      "coautoria_resumida": true,
+      "norma_gerada": null,
+      "virou_lei": false
+    }
+  },
+  "processo_141812_2025_coautoria.html": {
+    "source_url": "https://www.camarapoa.rs.gov.br/processos/141812",
+    "expected": {
+      "processo_id": "141812",
+      "numero_processo": "01216/25",
+      "tipo": "PLL",
+      "numero": 591,
+      "ano": 2025,
+      "ementa": "359.00091/2025-44 - Institui o Programa Mulheres Guardiãs: Lideranças na Prevenção de Riscos.",
+      "data_protocolo": "2025-11-11",
+      "situacao": "PARA PARECER",
+      "situacao_plenaria": null,
+      "localizacao_atual": "SETOR DE COMISSOES",
+      "data_ultima_tramitacao": "2026-05-21",
+      "autores_bruto": "Ver.ª Grazi Oliveira e Ver.ª Atena Roveda",
+      "autores": ["Grazi Oliveira", "Atena Roveda"],
+      "coautoria_resumida": false,
+      "norma_gerada": null,
+      "virou_lei": false
+    }
+  },
+  "processo_141996_2025_lc.html": {
+    "source_url": "https://www.camarapoa.rs.gov.br/processos/141996",
+    "expected": {
+      "processo_id": "141996",
+      "numero_processo": "01399/25",
+      "tipo": "PLCE",
+      "numero": 31,
+      "ano": 2025,
+      "ementa": "118.00912/2025-11 - ALTERA O ART. 3º DA LEI COMPLEMENTAR Nº 1.052, DE 26 DE SETEMBRO DE 2025, QUE AUTORIZA O DEPARTAMENTO MUNICIPAL DE AGUA E ESGOTO (DMAE) A CONCEDER AOS CONSUMIDORES REDUCAO DO VALOR DA MULTA E DOS JUROS DE MORA PARA PAGAMENTO, PARCELAMENTO OU REPARCELAMENTO DOS CREDITOS DECORRENTES DA PRESTACAO DOS SERVICOS DE ABASTECIMENTO DE AGUA E REMOCAO DE ESGOTOS , DE SERVICOS COMPLEMENTARES E DE MULTAS POR INFRACOES, POR MEIO DO PROGRAMA DE RECUPERACAO FISCAL (REFIS).",
+      "data_protocolo": "2025-12-22",
+      "situacao": "ARQUIVADO",
+      "situacao_plenaria": "APROVADO",
+      "localizacao_atual": "ARQ - SETOR DE ARQUIVO",
+      "data_ultima_tramitacao": "2026-01-27",
+      "autores_bruto": "GOVERNO MUNICIPAL",
+      "autores": ["GOVERNO MUNICIPAL"],
+      "coautoria_resumida": false,
+      "norma_gerada": "Lei Complementar nº 1.063/25",
+      "virou_lei": true
+    }
+  }
+}

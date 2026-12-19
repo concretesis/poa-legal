@@ -1,0 +1,4 @@
+name: cmpa
+type: duckdb
+options:
+  filename: ":memory:"

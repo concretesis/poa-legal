@@ -1,0 +1,78 @@
+# Dashboard
+
+Evidence.dev (`@evidence-dev/evidence` v40 + `@evidence-dev/duckdb`) em `dashboard/`, lendo os Parquet de `data/export/` via `dashboard/sources/cmpa/`. Gera site estático publicado no GitHub Pages em `poalegal.concretesis.dev` (e `dbt docs` estático montado em `/dbt/`).
+
+Segue o **Concretesis Design System** (`Light / Monochrome` como padrão — fundo `#F0F0E9`, superfície `#FFFFFF`, texto e acento `#111111`, `Steel #58636A`, `Oxide #A34A35`, `Space Grotesk` + `IBM Plex Mono` — com alternância para `Dark / Signal` via seletor do tema e tokens semânticos centralizados em `dashboard/app.css`).
+
+## Páginas
+
+### `/` Visão geral
+- Data da última coleta no topo (fonte `coleta`, gravada por `cmpa export`); `/votacoes` mostra a sua e `/sobre` lista todas as fontes
+- Abertura curta em linguagem simples e quatro números principais (vereadores em exercício, sessões no ano, proposições protocoladas, gastos na cota mensal), cada um com link para a fonte (componente `Kpi`, formatos `int`, `brl` e `pct`)
+- Destaques do período: cartões factuais em tom neutro, com período explícito e links para o perfil e para a CMPA
+- Três seções em forma de pergunta, cada uma com uma resposta calculada a partir dos dados, um gráfico grande e um "como ler" recolhível:
+  - **Os vereadores vão às sessões?** Faltas, sessões justificadas e sessões em licença de cada vereador (barras empilhadas, ordenadas por faltas), tabela com os números e lista dos relatórios oficiais usados
+  - **O que eles propõem?** Proposições por tipo (nome por extenso) e quantas viraram lei
+  - **Quanto os gabinetes gastam, e com quê?** Evolução mensal (sem o mês em curso), gastos por categoria e os 10 gabinetes que mais usaram a cota
+- Links para as outras páginas e para os dados abertos
+
+### `/vereadores`
+- Mesmo padrão da visão geral: abertura em linguagem simples, períodos considerados e quatro números (vereadores em exercício, percentual de faltas, quantos não tiveram nenhuma, uso médio da cota)
+- Seção "Como cada vereador aparece nos registros?" com filtro de situação e a tabela: foto, nome, partido, destaques, situação, faltas, % de faltas, proposições no ano (barra), gasto QBM no ano, uso da cota % (barra) e link para a CMPA
+- Ordenável e com busca (inclusive por destaque); "Como ler a tabela" recolhível explica cada coluna
+- Seção "Quantos quilômetros cada um declara por mês?": média mensal de quilômetros indenizados por vereador, com o limite de 1.900 km, e tabela com menor, maior, meses no limite e total recebido
+- Cabeçalhos curtos (o ano vai na dica da coluna) para a tabela caber sem rolagem lateral no desktop
+
+### `/vereadores/[vereador_id]` Perfil
+- Faixa de badges factuais do parlamentar e 3 barras de porcentagem de resumo (faltas, conversão em lei, uso da cota QBM)
+- Histórico de partidos (linha do tempo)
+- Faltas, justificativas e licenças mês a mês (barras empilhadas) e todos os registros, com link para o PDF
+- Proposições por tipo e quantas viraram lei (gráfico empilhado + tabela com barra de conversão)
+- Gastos por categoria e evolução mensal (gráficos + detalhamento com links para a API oficial)
+- Quilômetros indenizados mês a mês, com a linha do limite
+- Lista das últimas proposições com link para a CMPA
+
+### `/votacoes`
+- Votações nominais de projetos e emendas desde 01/08/2026, no padrão de perguntas da visão geral, com quatro números (votações, aprovadas, rejeitadas, participação)
+- "O que foi votado, e o que passou?": votações por mês e resultado, e tabela de todas as votações com link para o portal
+- "Como cada vereador votou?": barras 100% por vereador (sim, não, abstenção, sem voto) e tabela com participação e votos do lado vencedor
+- "Quais votações dividiram mais o plenário?": as dez com menor diferença entre sim e não
+- Meses rotulados em pt-BR no SQL (o formato `mmm` do Evidence sai em inglês) e número SEI removido do início das ementas
+
+### `/escreva` Escreva para a Câmara
+- A pessoa escolhe assunto e destinatário, edita o modelo e abre o próprio e-mail (`mailto:`) ou copia o texto. O site não envia nem guarda nada
+- Seis assuntos: problema no bairro, proposta, voto em votação, faltas, gastos e quilometragem, e reclamação (Ouvidoria)
+- Contexto pelo endereço (`?assunto=&vereador=&proposicao=&votacao=&gasto=veiculo`), usado pelos botões do perfil e pelas tabelas de proposições e votações. O endereço nunca recebe texto nem destinatário livres
+- Um destinatário por mensagem. Gabinete sem e-mail publicado vai para o e-mail geral, com o nome do gabinete no assunto
+- Modelos em `components/emailTemplates.js`, testados em `tests/emailTemplates.test.js` (`npm run test:unit`). Os textos perguntam, citam dado e fonte, e não acusam
+
+### `/partidos`
+- Percentual de faltas, produção legislativa e gasto QBM por partido (todos em cor uniforme neutra `Steel`)
+- Tabela consolidada com barras inline e trocas de partido na legislatura
+
+### `/sobre`
+- Metodologia: como as faltas são contadas, o que conta como proposição, critérios objetivos dos badges factuais, contabilização QBM e limitações conhecidas
+- Link para o repositório, para o `dbt docs` e para os Parquet da release
+
+## Prévia do link (WhatsApp, redes sociais, Google)
+
+- Cada página declara `description` e `og.title` no frontmatter; o perfil usa `components/PageMeta.svelte`, com o nome do vereador. O teste `tests/pageMeta.test.js` cobra isso de toda página nova.
+- Os textos dizem que o site é independente: o título não pode parecer o de um site oficial da Câmara.
+- Imagem, endereço e nome do site ficam em `pages/+layout.svelte`. O domínio está em `components/site.js` (`SITE_ORIGIN`); mude lá e em Settings > Pages ao trocar de endereço.
+- Imagem: `static/og.png` (1200x630), gerada a partir de `brand/og.html`. Para refazer, na pasta `dashboard/`:
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --window-size=1200,630 --virtual-time-budget=8000 --screenshot="$PWD/static/og.png" "file://${PWD// /%20}/brand/og.html"
+```
+
+## Regras
+
+- Todo número clicável leva à fonte (URL da ata, do processo ou da transparência)
+- Mostrar sempre o período considerado (calculado dinamicamente a partir das datas disponíveis em cada mart). As faltas vão até o último relatório de efetividade publicado; nunca completar o mês corrente com a lista de comparecimento
+- Não fazer juízo de valor nos textos: os badges e destaques são estritamente factuais e ligados ao critério matemático
+- Partidos com cor uniforme neutra (`Steel`) para evitar associação visual partidária
+- Cartões de destaque sempre em tom neutro: nada de Oxide ou Signal para indicar pessoa "boa" ou "ruim"
+- Comparações de faltas só entre quem exercia o mandato em pelo menos metade das sessões do ano. O resumo anual fica em `sources/cmpa/efetividade_ano.sql` e é usado por todas as páginas
+- Números no padrão pt-BR (`R$ 12.744,98`, `92,1%`): `components/ptBRNumbers.js` adapta a formatação do Evidence (biblioteca `ssf`); conferir ao atualizar o Evidence
+- Menu lateral ordenado por `sidebar_position` (Vereadores 1, Partidos 2, Votações 3, Escreva 4, Sobre 99); perfis individuais ficam fora do menu (`sidebar_link: false`) e "Sobre e metodologia" aparece no fim, menor e separado por uma linha (`app.css`)
+- Troca de página com crossfade nativo (View Transitions API, `onNavigate` no layout), desligado com `prefers-reduced-motion`

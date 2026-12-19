@@ -1,0 +1,39 @@
+# Dados locais e artefatos de execucao
+data/
+
+# Variaveis de ambiente e segredos
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# dbt
+transform/target/
+transform/dbt_packages/
+transform/logs/
+transform/.user.yml
+
+# Dashboard e site estatico
+dashboard/node_modules/
+dashboard/.evidence/
+dashboard/build/
+site/
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db

@@ -1,0 +1,350 @@
+version: 2
+
+models:
+  - name: int_nomes_resolvidos
+    description: Mapeamento consolidado de nomes normalizados (de presenças, falas, autores de proposições, gabinetes de gastos, votos e relatórios de efetividade) para vereador_id via seed_vereador_apelidos ou match exato com dim_vereador.
+    columns:
+      - name: nome_normalizado
+        description: Nome normalizado encontrado em atas, anais, proposições ou gabinetes de gastos.
+        data_tests:
+          - unique
+          - not_null
+      - name: vereador_id
+        description: Identificador natural do vereador resolvido.
+        data_tests:
+          - not_null
+      - name: vereador_sk
+        description: Chave substituta gerada a partir de vereador_id.
+        data_tests:
+          - not_null
+      - name: metodo_resolucao
+        description: Origem da resolução do nome (seed_apelidos ou match_exato).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["seed_apelidos", "match_exato"]
+      - name: total_ocorrencias
+        description: Total de ocorrências do nome normalizado nas fontes rastreadas.
+        data_tests:
+          - not_null
+      - name: ocorrencias_presenca
+        description: Quantidade de ocorrências vindas de stg_presenca_bruta.
+        data_tests:
+          - not_null
+      - name: ocorrencias_fala
+        description: Quantidade de ocorrências vindas de stg_fala_partido.
+        data_tests:
+          - not_null
+      - name: ocorrencias_proposicao
+        description: Quantidade de ocorrências vindas de int_proposicao_autores.
+        data_tests:
+          - not_null
+      - name: ocorrencias_gasto
+        description: Quantidade de ocorrências vindas de stg_gasto.
+        data_tests:
+          - not_null
+
+  - name: int_nomes_nao_resolvidos
+    description: Nomes normalizados encontrados em presenças, falas, proposições ou gastos sem correspondência em seed_vereador_apelidos ou dim_vereador (deve permanecer vazio).
+    columns:
+      - name: nome_normalizado
+        description: Nome normalizado ainda não resolvido.
+        data_tests:
+          - unique
+          - not_null
+      - name: exemplo_nome_encontrado
+        description: Um exemplo da grafia original observada nas fontes.
+        data_tests:
+          - not_null
+      - name: total_ocorrencias
+        description: Quantidade total de ocorrências não resolvidas para este nome.
+        data_tests:
+          - not_null
+      - name: ocorrencias_presenca
+        description: Quantidade de ocorrências em atas.
+        data_tests:
+          - not_null
+      - name: ocorrencias_fala
+        description: Quantidade de ocorrências em anais.
+        data_tests:
+          - not_null
+      - name: ocorrencias_proposicao
+        description: Quantidade de ocorrências em autoria de proposições.
+        data_tests:
+          - not_null
+      - name: ocorrencias_gasto
+        description: Quantidade de ocorrências em lançamentos de QBM (stg_gasto).
+        data_tests:
+          - not_null
+      - name: primeira_sessao_id
+        description: Menor sessao_id em que o nome foi observado (nulo se ausente em sessões).
+      - name: primeiro_processo_id
+        description: Menor processo_id em que o nome foi observado (nulo se ausente em proposições).
+      - name: primeiro_setor_id
+        description: Menor setor_id em que o nome foi observado em gastos (nulo se ausente em gastos).
+
+  - name: int_vereadores_em_exercicio
+    description: >
+      Vereadores em exercício por data (grão: data x vereador_id).
+      Regra de inferência de exercício e ausências: a partir do primeiro snapshot
+      do site (data_coleta), considera em exercício titulares e suplentes_em_exercicio
+      do snapshot vigente mais qualquer vereador com atividade direta na data.
+      Para datas anteriores ao primeiro snapshot, infere janelas contínuas de atividade
+      (atas e anais) com intervalo máximo de 60 dias entre aparições, excluindo o
+      titular quando seu suplente conhecido registra atividade na data sem presença
+      ou fala do titular.
+    columns:
+      - name: exercicio_sk
+        description: Chave substituta única do registro por data e vereador_id.
+        data_tests:
+          - unique
+          - not_null
+      - name: data
+        description: Data de referência (data de sessão plenária ou de snapshot).
+        data_tests:
+          - not_null
+      - name: data_sk
+        description: Chave substituta da data correspondente em dim_data.
+        data_tests:
+          - not_null
+      - name: vereador_id
+        description: Identificador natural do vereador em exercício na data.
+        data_tests:
+          - not_null
+      - name: vereador_sk
+        description: Chave substituta do vereador correspondente em dim_vereador.
+        data_tests:
+          - not_null
+      - name: fonte_exercicio
+        description: Origem da evidência de exercício na data (snapshot_site, atividade_sessao ou inferido_periodo_ativo).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["snapshot_site", "atividade_sessao", "inferido_periodo_ativo"]
+
+  - name: int_presenca_completa
+    description: >
+      Cruzamento entre sessões elegíveis (com chamada nominal extraída de atas em
+      PDF ou relatório válido com ao menos 1 presente no portal de assiduidade,
+      excluindo declaratórias) e vereadores em exercício na data da sessão.
+      Para atas (fonte = 'ata'), ausências são inferidas quando ausente na
+      chamada; para o portal (fonte = 'portal_assiduidade'), utiliza a situação
+      explícita filtrada pelos vereadores em exercício.
+    columns:
+      - name: presenca_sk
+        description: Chave substituta única do par sessao_id e vereador_id.
+        data_tests:
+          - unique
+          - not_null
+      - name: sessao_sk
+        description: Chave substituta da sessão plenária.
+        data_tests:
+          - not_null
+      - name: sessao_id
+        description: Identificador natural da sessão plenária.
+        data_tests:
+          - not_null
+      - name: vereador_sk
+        description: Chave substituta do vereador.
+        data_tests:
+          - not_null
+      - name: vereador_id
+        description: Identificador natural do vereador.
+        data_tests:
+          - not_null
+      - name: data
+        description: Data de realização da sessão plenária.
+        data_tests:
+          - not_null
+      - name: data_sk
+        description: Chave substituta da data da sessão.
+        data_tests:
+          - not_null
+      - name: tipo_sessao
+        description: Tipo da sessão plenária (ordinaria ou extraordinaria).
+        data_tests:
+          - not_null
+      - name: presente
+        description: Indica se o vereador registrou presença na ata (true) ou teve ausência inferida (false).
+        data_tests:
+          - not_null
+      - name: momento
+        description: Momento do registro na ata (chamada ou durante_sessao); nulo quando ausente.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["chamada", "durante_sessao"]
+      - name: fonte
+        description: Fonte do registro de presença (ata ou portal_assiduidade).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["ata", "portal_assiduidade"]
+      - name: fonte_exercicio
+        description: Origem da inferência de exercício do vereador na data da sessão.
+        data_tests:
+          - not_null
+      - name: _raw_sha256
+        description: Hash SHA-256 do PDF bruto da ata para rastreabilidade até a fonte original.
+        data_tests:
+          - not_null
+
+  - name: int_vereador_partido_evidencias
+    description: União das evidências diárias de filiação partidária obtidas nos snapshots do site e nas falas dos anais.
+    columns:
+      - name: evidencia_sk
+        description: Chave substituta única da evidência por vereador, partido, data e fonte.
+        data_tests:
+          - unique
+          - not_null
+      - name: vereador_id
+        description: Identificador natural do vereador.
+        data_tests:
+          - not_null
+      - name: vereador_sk
+        description: Chave substituta do vereador.
+        data_tests:
+          - not_null
+      - name: partido_sigla
+        description: Sigla padronizada do partido conforme seed_partidos.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('seed_partidos')
+                field: sigla
+      - name: partido_sk
+        description: Chave substituta do partido.
+        data_tests:
+          - not_null
+      - name: data
+        description: Data da evidência (data da coleta do snapshot ou data da sessão nos anais).
+        data_tests:
+          - not_null
+      - name: fonte
+        description: Fonte da evidência partidária (snapshot_site ou anais).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["snapshot_site", "anais"]
+      - name: qtd_ocorrencias
+        description: Quantidade de ocorrências daquela filiação na data e fonte.
+        data_tests:
+          - not_null
+
+  - name: int_vereador_partido_periodos
+    description: Consolidação das evidências partidárias em períodos contínuos (gaps and islands) no padrão SCD tipo 2, priorizando snapshots do site e suavizando erros isolados de transcrição taquigráfica.
+    columns:
+      - name: vereador_partido_sk
+        description: Chave substituta única do período de filiação partidária.
+        data_tests:
+          - unique
+          - not_null
+      - name: vereador_id
+        description: Identificador natural do vereador.
+        data_tests:
+          - not_null
+      - name: vereador_sk
+        description: Chave substituta do vereador.
+        data_tests:
+          - not_null
+      - name: partido_sigla
+        description: Sigla padronizada do partido no período.
+        data_tests:
+          - not_null
+      - name: partido_sk
+        description: Chave substituta do partido no período.
+        data_tests:
+          - not_null
+      - name: valido_de
+        description: Data da primeira evidência do vereador neste partido no período.
+        data_tests:
+          - not_null
+      - name: valido_ate
+        description: Data de encerramento do período (um dia antes do início do próximo partido), nula se atual.
+      - name: atual
+        description: Indica se este é o vínculo partidário mais recente/atual do vereador.
+        data_tests:
+          - not_null
+      - name: fonte_evidencia
+        description: Fonte predominante do período (snapshot_site quando há snapshot no período, senão anais).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["snapshot_site", "anais"]
+      - name: ultima_evidencia
+        description: Data da última evidência observada dentro deste período partidário.
+        data_tests:
+          - not_null
+      - name: dias_com_evidencia
+        description: Quantidade de datas distintas com evidência dentro do período.
+        data_tests:
+          - not_null
+      - name: total_evidencias
+        description: Soma de ocorrências observadas dentro do período.
+        data_tests:
+          - not_null
+
+  - name: int_proposicao_autores
+    description: Autores explodidos por proposição legislativa, com ordem de autoria, flag de autor principal e classificação entre vereador e institucional.
+    columns:
+      - name: proposicao_autor_bruto_sk
+        description: Chave substituta única da ocorrência de autor por processo_id e ordem_autor.
+        data_tests:
+          - unique
+          - not_null
+      - name: proposicao_sk
+        description: Chave substituta da proposição em stg_proposicao.
+        data_tests:
+          - not_null
+      - name: processo_id
+        description: Identificador natural do processo na CMPA.
+        data_tests:
+          - not_null
+      - name: data_protocolo
+        description: Data de protocolo da proposição.
+        data_tests:
+          - not_null
+      - name: autor_encontrado
+        description: Nome do autor extraído pelo parser processo_html.
+        data_tests:
+          - not_null
+      - name: nome_normalizado
+        description: Nome do autor normalizado via macro normalizar_nome.
+        data_tests:
+          - not_null
+      - name: ordem_autor
+        description: Posição ordinal do autor na lista da proposição (1 = autor principal).
+        data_tests:
+          - not_null
+      - name: autor_principal
+        description: Indica se o autor ocupa a primeira posição (ordem_autor = 1).
+        data_tests:
+          - not_null
+      - name: tipo_autor
+        description: Classificação do autor (vereador ou institucional).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["vereador", "institucional"]
+      - name: _raw_sha256
+        description: Hash SHA-256 do HTML bruto do processo para rastreabilidade.
+        data_tests:
+          - not_null
+
+  - name: int_efetividade_registro
+    description: >
+      Registros dos relatórios de efetividade por vereador e dia, já com as correções dos adendos
+      (seed_efetividade_adendos) aplicadas.
+    columns:
+      - name: registro_sk
+        description: Chave substituta por vereador, dia e tipo de registro.
+        data_tests:
+          - unique
+          - not_null

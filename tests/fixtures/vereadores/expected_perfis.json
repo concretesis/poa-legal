@@ -1,0 +1,70 @@
+{
+  "perfil_aldacir_oliboni.html": [
+    {
+      "vereador_id": "aldacir-oliboni",
+      "nome_parlamentar": "Aldacir Oliboni",
+      "nome_civil": "Aldacir Oliboni",
+      "partido_sigla": "PT",
+      "partido_nome": "Partido dos Trabalhadores",
+      "situacao": null,
+      "substituindo": null,
+      "mandato_coletivo": false,
+      "url_perfil": "https://www.camarapoa.rs.gov.br/vereadores/aldacir-oliboni",
+      "url_foto": "https://www.camarapoa.rs.gov.br/site/vereadores/197/thumb/aldacir_oliboni.jpg",
+      "email": "oliboni@camarapoa.rs.gov.br",
+      "telefones": "3220-4269 / 3220-4270 / 3220-4271",
+      "origem_html": "perfil"
+    }
+  ],
+  "perfil_comandante_nadia.html": [
+    {
+      "vereador_id": "comandante-nadia",
+      "nome_parlamentar": "Comandante Nádia",
+      "nome_civil": "Nadia Rodrigues Silveira Gerhard",
+      "partido_sigla": "PL",
+      "partido_nome": "Partido Liberal",
+      "situacao": null,
+      "substituindo": null,
+      "mandato_coletivo": false,
+      "url_perfil": "https://www.camarapoa.rs.gov.br/vereadores/comandante-nadia-63dd9134-bba5-47f7-91ba-9c91e5745edd",
+      "url_foto": "https://www.camarapoa.rs.gov.br/site/vereadores/199/thumb/comandante_nadia.jpg",
+      "email": "comandantenadia@camarapoa.rs.gov.br",
+      "telefones": null,
+      "origem_html": "perfil"
+    }
+  ],
+  "perfil_giovani_culau_e_coletivo.html": [
+    {
+      "vereador_id": "giovani-culau-e-coletivo",
+      "nome_parlamentar": "Giovani Culau e Coletivo",
+      "nome_civil": "Giovani Culau Oliveira",
+      "partido_sigla": "PCdoB",
+      "partido_nome": "Partido Comunista do Brasil",
+      "situacao": null,
+      "substituindo": null,
+      "mandato_coletivo": true,
+      "url_perfil": "https://www.camarapoa.rs.gov.br/vereadores/giovani-culau-e-coletivo",
+      "url_foto": "https://www.camarapoa.rs.gov.br/site/vereadores/204/thumb/VerCulau.jpg",
+      "email": "giovanioliveira@camarapoa.rs.gov.br",
+      "telefones": null,
+      "origem_html": "perfil"
+    }
+  ],
+  "perfil_idenir_cecchim.html": [
+    {
+      "vereador_id": "idenir-cecchim",
+      "nome_parlamentar": "Idenir Cecchim",
+      "nome_civil": "Idenir João Cecchim",
+      "partido_sigla": "MDB",
+      "partido_nome": "Movimento Democrático Brasileiro",
+      "situacao": null,
+      "substituindo": null,
+      "mandato_coletivo": false,
+      "url_perfil": "https://www.camarapoa.rs.gov.br/vereadores/idenir-cecchim-f4c26c81-7ede-45f5-82f5-06f99666c05e",
+      "url_foto": "https://www.camarapoa.rs.gov.br/site/vereadores/225/thumb/IdenirCecchim.jpg",
+      "email": "idenircecchim@camarapoa.rs.gov.br",
+      "telefones": "3220-4281 / 3220-4282 / 3220-4283",
+      "origem_html": "perfil"
+    }
+  ]
+}

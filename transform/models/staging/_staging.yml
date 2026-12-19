@@ -1,0 +1,604 @@
+version: 2
+
+models:
+  - name: stg_vereador_snapshot
+    description: Snapshots tipados e normalizados da listagem e dos perfis individuais de vereadores da CMPA.
+    columns:
+      - name: snapshot_sk
+        description: Chave substituta única do snapshot por vereador, hash bruto e tipo de página.
+        data_tests:
+          - unique
+          - not_null
+      - name: vereador_id
+        description: Identificador natural do vereador (slug da URL sem UUID ou slug do nome).
+        data_tests:
+          - not_null
+      - name: nome_parlamentar
+        description: Nome parlamentar exibido no portal da CMPA.
+        data_tests:
+          - not_null
+      - name: nome_normalizado
+        description: Nome parlamentar em minúsculas, sem acentos, prefixos ou sigla partidária.
+        data_tests:
+          - not_null
+      - name: nome_civil
+        description: Nome civil completo extraído da página individual do vereador.
+      - name: partido_sigla
+        description: Sigla partidária padronizada conforme seed_partidos.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('seed_partidos')
+                field: sigla
+      - name: partido_nome
+        description: Nome completo do partido exibido no perfil individual.
+      - name: situacao
+        description: Situação do vereador na listagem (titular, suplente_em_exercicio ou licenciado).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["titular", "suplente_em_exercicio", "licenciado"]
+      - name: substituindo
+        description: Nome do titular substituído quando o vereador é suplente em exercício.
+      - name: mandato_coletivo
+        description: Indica se o mandato é exercido de forma coletiva.
+        data_tests:
+          - not_null
+      - name: url_perfil
+        description: URL da página individual do vereador na CMPA.
+      - name: url_foto
+        description: URL da fotografia do vereador na CMPA.
+      - name: email
+        description: E-mail institucional do gabinete parlamentar.
+      - name: telefones
+        description: Telefones institucionais do gabinete parlamentar.
+      - name: origem_html
+        description: Origem do snapshot (listagem ou perfil).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["listagem", "perfil"]
+      - name: coletado_em
+        description: Timestamp UTC em que o arquivo bruto foi coletado.
+        data_tests:
+          - not_null
+      - name: data_coleta
+        description: Data (UTC) derivada de coletado_em.
+        data_tests:
+          - not_null
+      - name: _raw_sha256
+        description: Hash SHA-256 do HTML bruto original.
+        data_tests:
+          - not_null
+      - name: _source_url
+        description: URL de origem do HTML coletado.
+        data_tests:
+          - not_null
+      - name: _parser_version
+        description: Versão do parser que gerou o registro.
+        data_tests:
+          - not_null
+      - name: _extracted_at
+        description: Timestamp UTC em que o registro foi extraído para Parquet.
+        data_tests:
+          - not_null
+
+  - name: stg_proposicao
+    description: Proposições legislativas tipadas e deduplicadas pelo snapshot mais recente de cada processo na CMPA.
+    columns:
+      - name: proposicao_sk
+        description: Chave substituta única da proposição legislativa.
+        data_tests:
+          - unique
+          - not_null
+      - name: processo_id
+        description: Identificador numérico do processo na URL /processos/{id} da CMPA.
+        data_tests:
+          - unique
+          - not_null
+      - name: numero_processo
+        description: Número de protocolo do processo legislativo na CMPA (ex. 00725/24), distinto do número da proposição.
+        data_tests:
+          - not_null
+      - name: tipo_sigla
+        description: Sigla padronizada do tipo de proposição conforme seed_tipos_proposicao.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('seed_tipos_proposicao')
+                field: sigla
+      - name: numero
+        description: Número sequencial da proposição dentro do tipo e ano (ex. 372), distinto de numero_processo.
+        data_tests:
+          - not_null
+      - name: ano
+        description: Ano da proposição com quatro dígitos.
+        data_tests:
+          - not_null
+      - name: ementa
+        description: Ementa da proposição legislativa.
+        data_tests:
+          - not_null
+      - name: data_protocolo
+        description: Data de abertura/protocolo do processo na CMPA.
+        data_tests:
+          - not_null
+      - name: situacao
+        description: Situação de tramitação mais recente registrada na ficha do processo.
+        data_tests:
+          - not_null
+      - name: situacao_plenaria
+        description: Situação plenária registrada na ficha do processo, quando existente.
+      - name: localizacao_atual
+        description: Setor de localização atual do processo na CMPA.
+      - name: data_ultima_tramitacao
+        description: Data da última tramitação registrada na ficha do processo.
+      - name: autores_bruto
+        description: Texto original do campo Autores na ficha HTML do processo.
+        data_tests:
+          - not_null
+      - name: autores
+        description: Lista ordenada de nomes de autores extraídos pelo parser (posição 1 é o autor principal).
+        data_tests:
+          - not_null
+      - name: coautoria_resumida
+        description: Indica se o texto original resumia coautores adicionais com 'e outros' ou 'e outras'.
+        data_tests:
+          - not_null
+      - name: norma_gerada
+        description: Identificação da norma jurídica publicada quando a proposição foi promulgada/sancionada.
+      - name: virou_lei
+        description: Indica se a proposição foi convertida em Lei ou Lei Complementar.
+        data_tests:
+          - not_null
+      - name: url_processo
+        description: URL de origem da ficha do processo na CMPA.
+        data_tests:
+          - not_null
+      - name: _raw_sha256
+        description: Hash SHA-256 do HTML bruto original do processo.
+        data_tests:
+          - not_null
+      - name: _source_url
+        description: URL de origem do HTML do processo.
+        data_tests:
+          - not_null
+      - name: _parser_version
+        description: Versão do parser processo_html que gerou o registro.
+        data_tests:
+          - not_null
+      - name: _extracted_at
+        description: Timestamp UTC em que o registro foi extraído para Parquet.
+        data_tests:
+          - not_null
+
+  - name: stg_presenca_bruta
+    description: Registros brutos de presença em sessões plenárias com nome normalizado para resolução de identidade.
+    columns:
+      - name: presenca_bruta_sk
+        description: Chave substituta única do registro de presença por sessão, ordem e hash bruto.
+        data_tests:
+          - unique
+          - not_null
+      - name: sessao_id
+        description: Identificador natural da sessão plenária na CMPA.
+        data_tests:
+          - not_null
+      - name: nome_encontrado
+        description: Grafia original do nome do vereador encontrada na ata.
+        data_tests:
+          - not_null
+      - name: nome_normalizado
+        description: Nome encontrado normalizado (minúsculas, sem acento, prefixos ou sigla partidária).
+        data_tests:
+          - not_null
+      - name: ordem
+        description: Posição ordinal do nome dentro da chamada da ata.
+        data_tests:
+          - not_null
+      - name: momento
+        description: Momento do registro de presença na sessão (chamada inicial ou durante_sessao).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["chamada", "durante_sessao"]
+      - name: _raw_sha256
+        description: Hash SHA-256 do PDF bruto original da ata.
+        data_tests:
+          - not_null
+      - name: _source_url
+        description: URL de origem do PDF da ata.
+        data_tests:
+          - not_null
+      - name: _parser_version
+        description: Versão do parser ata_pdf que gerou o registro.
+        data_tests:
+          - not_null
+      - name: _extracted_at
+        description: Timestamp UTC em que o registro foi extraído para Parquet.
+        data_tests:
+          - not_null
+
+  - name: stg_assiduidade_portal
+    description: Registros nominais de presença e comparecimento por sessão extraídos do portal de votações/assiduidade da CMPA (snapshot mais recente por sessão).
+    columns:
+      - name: assiduidade_portal_sk
+        description: Chave substituta única do registro de presença no portal por sessão, ordem e hash bruto.
+        data_tests:
+          - unique
+          - not_null
+      - name: sessao_id
+        description: Identificador natural da sessão plenária na CMPA.
+        data_tests:
+          - not_null
+      - name: numero
+        description: Número ordinal da sessão dentro da sessão legislativa.
+      - name: tipo
+        description: Tipo padronizado da sessão plenária (ordinaria, extraordinaria, solene, especial ou instalacao).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["ordinaria", "extraordinaria", "solene", "especial", "instalacao"]
+      - name: data
+        description: Data de realização da sessão plenária.
+        data_tests:
+          - not_null
+      - name: ano_mes
+        description: Primeiro dia do mês de realização da sessão.
+        data_tests:
+          - not_null
+      - name: ordem
+        description: Posição ordinal da linha na tabela do relatório de comparecimento.
+        data_tests:
+          - not_null
+      - name: nome_encontrado
+        description: Grafia original do nome do vereador na tabela de assiduidade.
+        data_tests:
+          - not_null
+      - name: nome_normalizado
+        description: Nome encontrado normalizado (minúsculas, sem acento, prefixos ou sigla partidária).
+        data_tests:
+          - not_null
+      - name: partido_sigla_bruta
+        description: Sigla ou nome do partido exibido no portal de assiduidade.
+      - name: partido_sigla
+        description: Sigla partidária padronizada conforme seed_partidos.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('seed_partidos')
+                field: sigla
+      - name: situacao
+        description: Texto original da situação exibida no portal (Presente ou Ausente).
+        data_tests:
+          - not_null
+      - name: presente
+        description: Booleano indicando se a situação no portal é Presente.
+        data_tests:
+          - not_null
+      - name: _raw_sha256
+        description: Hash SHA-256 do HTML bruto original do portal de assiduidade.
+        data_tests:
+          - not_null
+      - name: _source_url
+        description: URL canônica do relatório de assiduidade da sessão.
+        data_tests:
+          - not_null
+      - name: _parser_version
+        description: Versão do parser assiduidade_html que gerou o registro.
+        data_tests:
+          - not_null
+      - name: _extracted_at
+        description: Timestamp UTC em que o registro foi extraído para Parquet.
+        data_tests:
+          - not_null
+
+  - name: stg_fala_partido
+    description: Falas parlamentares extraídas dos anais com nome normalizado e sigla partidária padronizada.
+    columns:
+      - name: fala_partido_sk
+        description: Chave substituta única da fala por sessão, ordem e hash bruto.
+        data_tests:
+          - unique
+          - not_null
+      - name: sessao_id
+        description: Identificador natural da sessão plenária na CMPA.
+        data_tests:
+          - not_null
+      - name: data
+        description: Data da sessão plenária extraída do cabeçalho dos anais.
+        data_tests:
+          - not_null
+      - name: ordem
+        description: Ordem sequencial da fala nos anais da sessão.
+        data_tests:
+          - not_null
+      - name: nome_encontrado
+        description: Grafia original do nome do parlamentar na fala.
+        data_tests:
+          - not_null
+      - name: nome_normalizado
+        description: Nome encontrado normalizado (minúsculas, sem acento, prefixos ou sigla partidária).
+        data_tests:
+          - not_null
+      - name: partido_sigla_bruta
+        description: Sigla ou nome do partido exatamente como transcrito nos anais.
+        data_tests:
+          - not_null
+      - name: partido_sigla
+        description: Sigla partidária padronizada conforme seed_partidos.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('seed_partidos')
+                field: sigla
+      - name: cargo
+        description: Cargo ou tratamento parlamentar registrado na fala (vereador, vereadora ou presidente).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["vereador", "vereadora", "presidente"]
+      - name: _raw_sha256
+        description: Hash SHA-256 do PDF bruto original dos anais.
+        data_tests:
+          - not_null
+      - name: _source_url
+        description: URL de origem do PDF dos anais.
+        data_tests:
+          - not_null
+      - name: _parser_version
+        description: Versão do parser anais_pdf que gerou o registro.
+        data_tests:
+          - not_null
+      - name: _extracted_at
+        description: Timestamp UTC em que o registro foi extraído para Parquet.
+        data_tests:
+          - not_null
+
+  - name: stg_sessao
+    description: Metadados tipados e deduplicados das sessões plenárias combinando cabeçalhos das atas em PDF e sessões recentes já publicadas no portal de assiduidade.
+    columns:
+      - name: sessao_sk
+        description: Chave substituta única da sessão plenária.
+        data_tests:
+          - unique
+          - not_null
+      - name: sessao_id
+        description: Identificador natural da sessão plenária na CMPA.
+        data_tests:
+          - unique
+          - not_null
+      - name: numero
+        description: Número ordinal da sessão dentro da sessão legislativa (nulo em sessões de instalação).
+      - name: tipo
+        description: Tipo padronizado da sessão plenária (ordinaria, extraordinaria, solene, especial ou instalacao).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["ordinaria", "extraordinaria", "solene", "especial", "instalacao"]
+      - name: data
+        description: Data de realização da sessão plenária.
+        data_tests:
+          - not_null
+      - name: ano_mes
+        description: Primeiro dia do mês de realização da sessão plenária.
+        data_tests:
+          - not_null
+      - name: sessao_legislativa
+        description: Número da sessão legislativa anual (1 a 4 dentro da legislatura).
+      - name: sessao_legislativa_tipo
+        description: Tipo da sessão legislativa (ordinaria ou extraordinaria).
+      - name: legislatura
+        description: Número cardinal da legislatura correspondente à sessão.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('seed_legislaturas')
+                field: legislatura
+      - name: declaratoria
+        description: Indica se a ata é declaratória (sessão não realizada por falta de quórum ou força maior).
+        data_tests:
+          - not_null
+      - name: url_relatorio_presenca
+        description: URL canônica do relatório de assiduidade no portal de votações (prioriza a URL coletada do portal quando disponível).
+      - name: url_ata
+        description: URL de origem do PDF da ata da sessão (nula enquanto a ata em PDF ainda não foi publicada).
+      - name: _raw_sha256
+        description: Hash SHA-256 do PDF bruto original da ata.
+        data_tests:
+          - not_null
+      - name: _source_url
+        description: URL de origem do PDF da ata.
+        data_tests:
+          - not_null
+      - name: _parser_version
+        description: Versão do parser ata_pdf que gerou o registro.
+        data_tests:
+          - not_null
+      - name: _extracted_at
+        description: Timestamp UTC em que o registro foi extraído para Parquet.
+        data_tests:
+          - not_null
+
+  - name: stg_gasto
+    description: Lançamentos mensais da Quota Básica Mensal (QBM) por gabinete extraídos da portal-api da CMPA, deduplicados por lancamento_id com conversão monetária para decimal(12,2) e normalização do nome do gabinete.
+    columns:
+      - name: gasto_lancamento_sk
+        description: Chave substituta única do lançamento de QBM.
+        data_tests:
+          - unique
+          - not_null
+      - name: lancamento_id
+        description: Identificador numérico natural do lançamento na portal-api da CMPA.
+        data_tests:
+          - unique
+          - not_null
+      - name: setor_id
+        description: Identificador do setor/gabinete na portal-api da CMPA.
+        data_tests:
+          - not_null
+      - name: setor_nome
+        description: Nome original do gabinete/setor na portal-api (ex. Gab. Ver(a). Aldacir Oliboni).
+        data_tests:
+          - not_null
+      - name: nome_normalizado
+        description: Nome do parlamentar extraído de setor_nome após remoção de prefixo de gabinete e normalização.
+        data_tests:
+          - not_null
+      - name: competencia
+        description: Primeiro dia do mês de competência do lançamento.
+        data_tests:
+          - not_null
+      - name: categoria_id
+        description: Identificador da subcategoria do lançamento na portal-api.
+      - name: categoria_codigo
+        description: Código hierárquico da subcategoria (ex. 2.1.9).
+      - name: categoria_nome
+        description: Nome da subcategoria do lançamento (ex. Preto e Branco, Zero Hora).
+      - name: categoria_raiz_id
+        description: Identificador da categoria raiz do lançamento.
+      - name: categoria_raiz_codigo
+        description: Código da categoria raiz do lançamento.
+      - name: categoria_raiz_nome
+        description: Nome da categoria raiz do lançamento (ex. Reprografia, Créditos QBM).
+      - name: servico_id
+        description: Identificador do serviço associado ao lançamento na portal-api.
+      - name: descricao
+        description: Descrição textual livre do lançamento (pode mencionar veículo, operadora ou quilometragem).
+      - name: quantidade
+        description: Quantidade associada ao lançamento (ex. quilômetros indenizados ou número de cópias).
+      - name: valor_lancamento
+        description: Valor assinado do lançamento em decimal(12,2) (negativo para débitos de QBM, positivo para créditos/ajustes).
+        data_tests:
+          - not_null
+      - name: tipo_lancamento
+        description: Classificação contábil do lançamento na QBM (credito_qbm, despesa, estorno_ou_ajuste ou zerado).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["credito_qbm", "despesa", "estorno_ou_ajuste", "zerado"]
+      - name: valor_despesa
+        description: Valor positivo em decimal(12,2) para lançamentos do tipo despesa; nulo para créditos e ajustes.
+      - name: valor_formatado
+        description: Representação monetária brasileira original retornada em formatado.valor.
+      - name: quota_mes
+        description: Valor total de créditos de QBM disponíveis para o gabinete no mês.
+      - name: gastos_mes_api
+        description: Total mensal de gastos agregado pela portal-api para conferência.
+      - name: economia_mes_api
+        description: Economia mensal apurada pela portal-api (quota_mes - gastos_mes_api).
+      - name: created_at
+        description: Data e hora de criação do lançamento na portal-api (UTC).
+      - name: _raw_sha256
+        description: Hash SHA-256 do JSON bruto original.
+        data_tests:
+          - not_null
+      - name: _source_url
+        description: URL de origem do JSON na portal-api da CMPA.
+        data_tests:
+          - not_null
+      - name: _parser_version
+        description: Versão do parser gastos_json que gerou o registro.
+        data_tests:
+          - not_null
+      - name: _extracted_at
+        description: Timestamp UTC em que o registro foi extraído para Parquet.
+        data_tests:
+          - not_null
+
+
+  - name: stg_votacao
+    description: Votações nominais do portal de votações (uma linha por votação, versão mais recente do CSV).
+    columns:
+      - name: votacao_id
+        description: Identificador da votação no portal (votacoes.camarapoa.rs.gov.br/votacoes/{id}).
+        data_tests:
+          - unique
+          - not_null
+      - name: data
+        description: Data da votação.
+        data_tests:
+          - not_null
+
+  - name: stg_voto
+    description: Voto de cada vereador em cada votação nominal, só da versão vigente do CSV.
+    columns:
+      - name: voto_sk
+        description: Chave substituta por votação e ordem da linha no CSV.
+        data_tests:
+          - unique
+          - not_null
+      - name: voto
+        description: Voto normalizado (sim, nao, abstencao, nao_votou, justificado, representacao_externa...).
+        data_tests:
+          - not_null
+
+  - name: stg_efetividade_vereador
+    description: Pessoas listadas na versão vigente de cada relatório mensal de efetividade.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ["ano", "mes", "ordem"]
+    columns:
+      - name: nome_normalizado
+        description: Nome normalizado para resolução de vereador_id.
+        data_tests:
+          - not_null
+      - name: suplente
+        description: Verdadeiro para quem está na tabela II (substituição no mês).
+        data_tests:
+          - not_null
+
+  - name: stg_efetividade_registro
+    description: Registros por pessoa e dia da versão vigente de cada relatório de efetividade, antes dos adendos.
+    columns:
+      - name: registro
+        description: Tipo do registro.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - licenca_remunerada
+                  - licenca_nao_remunerada
+                  - justificativa
+                  - falta_ordinaria
+                  - falta_extraordinaria
+                  - falta_comissao_ordinaria
+                  - falta_comissao_extraordinaria
+                  - substituicao
+      - name: data
+        description: Dia do registro.
+        data_tests:
+          - not_null
+
+  - name: stg_efetividade_sessao
+    description: Sessões ordinárias e extraordinárias realizadas por dia, segundo o relatório de efetividade.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ["data", "tipo"]
+    columns:
+      - name: quantidade
+        description: Número de sessões do tipo realizadas no dia.
+        data_tests:
+          - not_null
+
+  - name: stg_efetividade_adendo
+    description: Adendos aos relatórios de efetividade, com o texto original.
+    columns:
+      - name: arquivo
+        description: Nome do PDF do adendo.
+        data_tests:
+          - unique
+          - not_null

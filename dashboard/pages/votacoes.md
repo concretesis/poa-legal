@@ -1,0 +1,278 @@
+---
+title: Votações
+description: O que foi votado, o que passou e como cada vereador votou, desde agosto de 2026. Site independente, com link para a fonte oficial.
+og:
+  title: "Como votam os vereadores de Porto Alegre | POA Legal"
+sidebar_position: 3
+hide_toc: true
+---
+
+```sql periodo_votacoes
+select
+  strftime(min(data), '%d/%m/%Y') as data_ini,
+  strftime(max(data), '%d/%m/%Y') as data_fim
+from cmpa.dim_votacao
+```
+
+```sql ultima_coleta
+select strftime(max(data_coleta), '%d/%m/%Y') as data from cmpa.coleta where fonte = 'votacoes'
+```
+
+```sql resumo_votacoes
+select
+  count(*) as total,
+  count(*) filter (where resultado_categoria = 'aprovado') as aprovadas,
+  count(*) filter (where resultado_categoria = 'rejeitado') as rejeitadas,
+  count(*) filter (where resultado_categoria = 'outro') as outras,
+  count(*) filter (where e_emenda) as emendas,
+  count(*) filter (where abs(votos_sim - votos_nao) <= 3 and resultado_categoria <> 'outro') as apertadas,
+  round(
+    100.0 * sum(votos_sim + votos_nao + votos_abstencao) / nullif(sum(total_registros), 0),
+    1
+  ) as participacao_pct
+from cmpa.dim_votacao
+```
+
+```sql resposta_resultado
+select
+  'Foram ' || total || ' votações nominais no período: ' || aprovadas || ' aprovaram a matéria e '
+    || rejeitadas || ' a rejeitaram'
+    || case when outras > 0 then ', e ' || outras || ' tiveram outro registro de resultado, como veto mantido ou votação anulada' else '' end
+    || '. ' || emendas || ' delas foram sobre emendas, não sobre o projeto inteiro.' as texto
+from ${resumo_votacoes}
+```
+
+```sql votacoes_por_mes
+select
+  date_trunc('month', data) as mes_inicio,
+  ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][month(data)]
+    || '/' || strftime(data, '%y') as mes,
+  case resultado_categoria
+    when 'aprovado' then 'Aprovada'
+    when 'rejeitado' then 'Rejeitada'
+    else 'Outro desfecho'
+  end as resultado,
+  count(*) as votacoes
+from cmpa.dim_votacao
+group by all
+order by mes_inicio
+```
+
+```sql lista_votacoes
+select
+  data,
+  case
+    when tipo_sigla is not null and numero is not null
+      then tipo_sigla || ' ' || numero || coalesce(', ' || lower(emenda), '')
+    else titulo
+  end as titulo,
+  regexp_replace(coalesce(ementa, '—'), '^\s*[0-9]+\.[0-9]+/[0-9]{4}-[0-9]+[\s\-–]*', '') as ementa,
+  resultado,
+  votos_sim,
+  votos_nao,
+  votos_abstencao,
+  votos_nao_votou + votos_ausente + votos_outros as sem_voto,
+  '/escreva?assunto=votacao&votacao=' || cast(votacao_id as bigint) as link_escrever,
+  url_votacao
+from cmpa.dim_votacao
+order by data desc, votacao_id desc
+```
+
+```sql votos_por_vereador
+with base as (
+  select
+    v.nome_parlamentar || ' (' || coalesce(v.partido_sigla_atual, '—') || ')' as vereador,
+    f.voto
+  from cmpa.fct_voto f
+  join cmpa.dim_vereador v on f.vereador_sk = v.vereador_sk
+  where v.situacao_atual in ('titular', 'suplente_em_exercicio')
+),
+categorias as (
+  select
+    vereador,
+    case
+      when voto = 'sim' then 'Sim'
+      when voto = 'nao' then 'Não'
+      when voto = 'abstencao' then 'Abstenção'
+      else 'Sem voto registrado'
+    end as categoria,
+    count(*) as qtd
+  from base
+  group by all
+),
+ordem as (
+  select vereador, sum(qtd) filter (where categoria <> 'Sem voto registrado') * 1.0 / sum(qtd) as part
+  from categorias
+  group by vereador
+)
+select c.vereador, c.categoria, c.qtd, o.part
+from categorias c
+join ordem o using (vereador)
+order by o.part desc, c.vereador
+```
+
+```sql resposta_vereadores
+with p as (
+  select
+    m.vereador_sk,
+    m.taxa_participacao,
+    m.taxa_alinhamento_resultado
+  from cmpa.mart_votos_vereador m
+  join cmpa.dim_vereador v on m.vereador_sk = v.vereador_sk
+  where v.situacao_atual in ('titular', 'suplente_em_exercicio')
+)
+select
+  'Entre os ' || count(*) || ' vereadores em exercício, a participação mediana foi de '
+    || replace(printf('%.0f', 100 * median(taxa_participacao)), '.', ',')
+    || '% das votações (sim, não ou abstenção). '
+    || count(*) filter (where taxa_participacao >= 0.9) || ' votaram em 90% ou mais delas, e '
+    || count(*) filter (where taxa_participacao < 0.5) || ' em menos da metade.' as texto
+from p
+```
+
+```sql tabela_vereadores
+select
+  v.nome_parlamentar,
+  '/vereadores/' || v.vereador_id as link_perfil,
+  coalesce(v.partido_sigla_atual, '—') as partido,
+  m.votacoes_registradas,
+  m.votos_sim,
+  m.votos_nao,
+  m.votos_abstencao,
+  m.votos_nao_votou + m.votos_ausente + m.votos_outros as sem_voto,
+  m.taxa_participacao,
+  m.taxa_alinhamento_resultado
+from cmpa.mart_votos_vereador m
+join cmpa.dim_vereador v on m.vereador_sk = v.vereador_sk
+where v.situacao_atual in ('titular', 'suplente_em_exercicio')
+order by m.taxa_participacao desc, v.nome_parlamentar
+```
+
+```sql mais_divididas
+select
+  data,
+  case
+    when tipo_sigla is not null and numero is not null
+      then tipo_sigla || ' ' || numero || coalesce(', ' || lower(emenda), '')
+    else titulo
+  end as titulo,
+  regexp_replace(coalesce(ementa, '—'), '^\s*[0-9]+\.[0-9]+/[0-9]{4}-[0-9]+[\s\-–]*', '') as ementa,
+  resultado,
+  votos_sim,
+  votos_nao,
+  abs(votos_sim - votos_nao) as diferenca,
+  url_votacao
+from cmpa.dim_votacao
+where resultado_categoria <> 'outro'
+order by diferenca, data desc
+limit 10
+```
+
+<p class="cs-lead">Como os vereadores votaram nos projetos e emendas que passaram por votação nominal no plenário. Cada votação leva à página oficial com o voto de cada um.</p>
+
+<p class="cs-meta">Última coleta: {ultima_coleta[0]?.data}. Período: {periodo_votacoes[0]?.data_ini} a {periodo_votacoes[0]?.data_fim}. Chamadas, verificações de quórum e eleições internas ficam de fora.</p>
+
+<div class="cs-kpis-wrap"><div class="cs-kpis">
+  <Kpi label="votações nominais" value={resumo_votacoes[0]?.total} note="projetos e emendas" href="https://votacoes.camarapoa.rs.gov.br/votacoes?filtro=nominais" />
+  <Kpi label="aprovadas" value={resumo_votacoes[0]?.aprovadas} note="a matéria passou" />
+  <Kpi label="rejeitadas" value={resumo_votacoes[0]?.rejeitadas} note="a matéria não passou" />
+  <Kpi label="participação dos vereadores" value={resumo_votacoes[0]?.participacao_pct} format="pct" note="registros com sim, não ou abstenção" />
+</div></div>
+
+<QuestionSection id="resultados" question="O que foi votado, e o que passou?">
+
+<p class="cs-answer"><Value data={resposta_resultado} column=texto /></p>
+
+<BarChart
+  data={votacoes_por_mes}
+  x=mes
+  y=votacoes
+  series=resultado
+  type=stacked
+  sort=false
+  title="Votações nominais por mês"
+  subtitle="Pelo resultado de cada votação"
+  chartAreaHeight=280
+  seriesColors={{ 'Aprovada': 'primary', 'Rejeitada': 'info', 'Outro desfecho': 'accent' }}
+/>
+
+<DataTable data={lista_votacoes} search=true rows=15 emptyMessage="Nenhuma votação no período.">
+  <Column id=data title="Data" fmt="dd/mm/yyyy" />
+  <Column id=titulo title="Matéria" wrap=true />
+  <Column id=ementa title="Ementa" wrap=true />
+  <Column id=resultado title="Resultado" />
+  <Column id=votos_sim title="Sim" />
+  <Column id=votos_nao title="Não" />
+  <Column id=votos_abstencao title="Abst." description="Abstenções" />
+  <Column id=sem_voto title="Sem voto" description="Não votou, ausente, justificado ou em representação externa." />
+  <Column id=link_escrever title="Perguntar" contentType=link linkLabel="Escrever" description="Monta um e-mail ao vereador que você escolher." />
+  <Column id=url_votacao title="Fonte" contentType=link linkLabel="CMPA ↗" openInNewTab=true />
+</DataTable>
+
+<details class="cs-howto">
+<summary>O que entra aqui</summary>
+
+- Só votações **nominais** de projetos e emendas, publicadas no [portal de votações da Câmara](https://votacoes.camarapoa.rs.gov.br/votacoes?filtro=nominais), de agosto de 2026 em diante. Votações simbólicas não registram o voto de cada vereador e não aparecem.
+- Uma matéria pode ter várias votações: o projeto e cada emenda são votados em separado.
+- "Outro desfecho" reúne votações de veto (em que "sim" e "não" se referem ao veto, não ao projeto) e votações anuladas.
+
+</details>
+
+</QuestionSection>
+
+<QuestionSection id="vereadores" question="Como cada vereador votou?">
+
+<p class="cs-answer"><Value data={resposta_vereadores} column=texto /></p>
+
+<BarChart
+  data={votos_por_vereador}
+  x=vereador
+  y=qtd
+  series=categoria
+  type=stacked100
+  swapXY=true
+  sort=false
+  title="Votos de cada vereador"
+  subtitle="Parcela das votações nominais do período, vereadores em exercício"
+  seriesOrder={['Sim', 'Não', 'Abstenção', 'Sem voto registrado']}
+  seriesColors={{ 'Sim': 'primary', 'Não': 'info', 'Abstenção': 'accent', 'Sem voto registrado': 'base-300' }}
+/>
+
+<DataTable data={tabela_vereadores} search=true sortable=true rows=50>
+  <Column id=link_perfil title="Vereador" contentType=link linkLabel=nome_parlamentar />
+  <Column id=partido title="Partido" />
+  <Column id=votos_sim title="Sim" />
+  <Column id=votos_nao title="Não" />
+  <Column id=votos_abstencao title="Abst." description="Abstenções" />
+  <Column id=sem_voto title="Sem voto" description="Não votou, ausente, justificado ou em representação externa." />
+  <Column id=taxa_participacao title="Participação" contentType=bar fmt="pct0" barColor="var(--cs-bar-info)" backgroundColor="var(--cs-bar-track)" description="Votações com sim, não ou abstenção, sobre as votações em que o nome aparece." />
+  <Column id=taxa_alinhamento_resultado title="Com o resultado" fmt="pct0" description="Votou do lado que venceu: sim em matéria aprovada ou não em rejeitada. Só conta votos sim ou não." />
+</DataTable>
+
+<details class="cs-howto">
+<summary>Como ler estes números</summary>
+
+- **Participação**: votações em que o vereador votou sim, não ou se absteve, sobre as votações em que o nome dele aparece na lista oficial. Quem assumiu ou se licenciou no meio do período só é contado nas votações em que constava.
+- **Sem voto registrado**: o portal marca "não votou", "ausente", "justificado" ou "representação externa". Ausência justificada e representação externa não são faltas.
+- **Com o resultado**: parcela dos votos sim ou não que ficaram do lado vencedor. Não mede alinhamento com o governo nem com partidos; só diz se o voto coincidiu com o desfecho.
+
+</details>
+
+</QuestionSection>
+
+<QuestionSection id="divididas" question="Quais votações dividiram mais o plenário?">
+
+<p class="cs-answer">As dez votações com menor diferença entre votos sim e não. {resumo_votacoes[0]?.apertadas} votações do período foram decididas por três votos ou menos.</p>
+
+<DataTable data={mais_divididas} rows=10>
+  <Column id=data title="Data" fmt="dd/mm/yyyy" />
+  <Column id=titulo title="Matéria" wrap=true />
+  <Column id=ementa title="Ementa" wrap=true />
+  <Column id=resultado title="Resultado" />
+  <Column id=votos_sim title="Sim" />
+  <Column id=votos_nao title="Não" />
+  <Column id=diferenca title="Diferença" />
+  <Column id=url_votacao title="Fonte" contentType=link linkLabel="CMPA ↗" openInNewTab=true />
+</DataTable>
+
+</QuestionSection>

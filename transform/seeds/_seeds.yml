@@ -1,0 +1,138 @@
+version: 2
+
+seeds:
+  - name: seed_partidos
+    description: Tabela de referência de partidos políticos brasileiros, siglas padronizadas e histórico de fusões/renomeações relevantes para a CMPA.
+    config:
+      column_types:
+        sigla: varchar
+        nome: varchar
+        observacoes: varchar
+    columns:
+      - name: sigla
+        description: Sigla padronizada do partido (ex. PT, PSOL, PCdoB, REPUBLICANOS).
+        data_tests:
+          - unique
+          - not_null
+      - name: nome
+        description: Nome oficial completo do partido político.
+        data_tests:
+          - not_null
+      - name: observacoes
+        description: Notas sobre fusões, incorporações, federações e mudanças de nome.
+
+  - name: seed_legislaturas
+    description: Tabela de referência das legislaturas da Câmara Municipal de Porto Alegre com datas de início e fim.
+    config:
+      column_types:
+        legislatura: integer
+        romano: varchar
+        data_inicio: date
+        data_fim: date
+    columns:
+      - name: legislatura
+        description: Número cardinal da legislatura (ex. 18, 19).
+        data_tests:
+          - unique
+          - not_null
+      - name: romano
+        description: Numeral romano correspondente à legislatura (ex. XVIII, XIX).
+        data_tests:
+          - unique
+          - not_null
+      - name: data_inicio
+        description: Data de início do mandato da legislatura.
+        data_tests:
+          - not_null
+      - name: data_fim
+        description: Data de encerramento do mandato da legislatura.
+        data_tests:
+          - not_null
+
+  - name: seed_vereador_apelidos
+    description: Mapeamento manual e curado de grafias encontradas nos PDFs para vereador_id canônico.
+    config:
+      column_types:
+        nome_encontrado: varchar
+        vereador_id: varchar
+    columns:
+      - name: nome_encontrado
+        description: Grafia encontrada nos PDFs de atas ou anais.
+        data_tests:
+          - unique
+          - not_null
+      - name: vereador_id
+        description: Identificador natural do vereador correspondente (slug canônico ou histórico).
+        data_tests:
+          - not_null
+
+  - name: seed_tipos_proposicao
+    description: Tabela de referência das siglas oficiais de proposições legislativas da CMPA.
+    config:
+      column_types:
+        sigla: varchar
+        nome: varchar
+        descricao: varchar
+    columns:
+      - name: sigla
+        description: Sigla padronizada do tipo de proposição (ex. PLL, PLE, PLCL, PLCE, IND, REQ).
+        data_tests:
+          - unique
+          - not_null
+      - name: nome
+        description: Nome completo do tipo de proposição.
+        data_tests:
+          - not_null
+      - name: descricao
+        description: Descrição resumida da finalidade do tipo de proposição.
+        data_tests:
+          - not_null
+
+  - name: seed_efetividade_adendos
+    description: >
+      Correções dos adendos aos relatórios de efetividade, lançadas à mão porque o texto de cada
+      adendo é livre. Uma linha por vereador e período corrigido.
+    config:
+      column_types:
+        arquivo: varchar
+        vereador_id: varchar
+        data_inicio: date
+        data_fim: date
+        registro_cancelado: varchar
+        registro_novo: varchar
+    columns:
+      - name: arquivo
+        description: Nome do PDF do adendo no site de transparência.
+        data_tests:
+          - not_null
+      - name: vereador_id
+        description: Vereador corrigido.
+        data_tests:
+          - not_null
+      - name: registro_cancelado
+        description: Registro que perde efeito; "falta" cancela qualquer tipo de falta.
+        data_tests:
+          - not_null
+      - name: registro_novo
+        description: Registro que entra no lugar; vazio quando o adendo só cancela.
+
+  - name: seed_efetividade_exercicio
+    description: >
+      Dias em exercício de quem assumiu ou deixou o mandato no meio do mês, conforme as notas de
+      rodapé dos relatórios de efetividade. Fora daqui, quem está na tabela I conta o mês inteiro.
+    config:
+      column_types:
+        vereador_id: varchar
+    columns:
+      - name: vereador_id
+        description: Vereador com exercício parcial no mês.
+        data_tests:
+          - not_null
+      - name: dia_inicio
+        description: Primeiro dia do período em exercício no mês.
+        data_tests:
+          - not_null
+      - name: dia_fim
+        description: Último dia do período em exercício no mês.
+        data_tests:
+          - not_null

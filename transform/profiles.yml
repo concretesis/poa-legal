@@ -1,0 +1,10 @@
+cmpa:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../data/warehouse/cmpa.duckdb
+      threads: 4
+      extensions:
+        - httpfs
+        - parquet
