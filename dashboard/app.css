@@ -827,6 +827,173 @@
 	line-height: 1.55;
 }
 
+/* Como funciona: etapas numeradas, exemplos de antes e depois e glossário */
+.cs-section-title {
+	margin: 3rem 0 1rem;
+	font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem);
+	font-weight: 600;
+	line-height: 1.15;
+	letter-spacing: -0.025em;
+	color: var(--cs-fg);
+}
+
+.cs-steps {
+	margin: 1.5rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.cs-step {
+	display: grid;
+	grid-template-columns: 2.5rem minmax(0, 1fr);
+	gap: 0 1rem;
+	padding: 1.5rem 0 2.5rem;
+	border-top: 1px solid var(--cs-border);
+}
+
+.cs-step__number {
+	font-family: var(--cs-font-mono);
+	font-size: 2rem;
+	font-weight: 500;
+	line-height: 1;
+	color: var(--cs-fg);
+}
+
+.cs-step__title {
+	margin: 0 0 0.75rem;
+	font-size: 1.35rem;
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: -0.02em;
+	color: var(--cs-fg);
+}
+
+.cs-step__body {
+	container-type: inline-size;
+}
+
+.cs-step__body > p {
+	max-width: 62ch;
+	margin: 0 0 1rem;
+	line-height: 1.6;
+	color: var(--cs-text-secondary);
+}
+
+.cs-step__body strong {
+	font-weight: 600;
+	color: var(--cs-fg);
+}
+
+.cs-step__body a,
+.cs-answer a {
+	color: var(--cs-fg);
+	text-decoration: underline;
+	text-decoration-color: var(--cs-border);
+	text-underline-offset: 0.2em;
+}
+
+.cs-step__body a:hover,
+.cs-answer a:hover {
+	text-decoration-color: currentColor;
+}
+
+.cs-compare {
+	display: grid;
+	gap: 1.5rem;
+	max-width: 66rem;
+	margin: 1.5rem 0;
+}
+
+.cs-compare figure {
+	min-width: 0;
+	margin: 0;
+}
+
+.cs-compare figcaption {
+	margin-bottom: 0.5rem;
+	font-weight: 500;
+	color: var(--cs-fg);
+}
+
+.cs-compare__source {
+	margin: 0.5rem 0 0;
+	font-size: 0.85rem;
+	color: var(--cs-text-muted);
+}
+
+.cs-step table {
+	width: 100%;
+	border-collapse: collapse;
+	background: var(--cs-surface);
+	border: 1px solid var(--cs-border);
+	font-size: 0.9rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--cs-fg);
+}
+
+.cs-step :is(th, td) {
+	padding: 0.5rem 0.75rem;
+	border-bottom: 1px solid var(--cs-border);
+	text-align: left;
+	vertical-align: top;
+}
+
+.cs-step tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.cs-step th {
+	font-weight: 600;
+}
+
+.cs-names {
+	max-width: 44rem;
+	margin: 1.5rem 0;
+}
+
+@container (min-width: 680px) {
+	.cs-compare {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+	}
+}
+
+/* No celular o número fica acima do título, para as tabelas usarem a largura toda */
+@media (max-width: 640px) {
+	.cs-step {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.75rem;
+	}
+
+	.cs-step table {
+		font-size: 0.8rem;
+	}
+
+	.cs-step :is(th, td) {
+		padding: 0.45rem 0.5rem;
+	}
+}
+
+.cs-glossary {
+	max-width: 68ch;
+	margin: 0;
+}
+
+.cs-glossary > div {
+	padding: 0.9rem 0;
+	border-top: 1px solid var(--cs-border);
+}
+
+.cs-glossary dt {
+	font-weight: 600;
+	color: var(--cs-fg);
+}
+
+.cs-glossary dd {
+	margin: 0.25rem 0 0;
+	line-height: 1.55;
+	color: var(--cs-text-secondary);
+}
+
 /* Escreva para a Câmara: formulário, rascunho do e-mail e botões de contexto */
 .cs-form {
 	display: grid;
@@ -987,15 +1154,19 @@ header {
 }
 
 /* Menu lateral: rótulos como escritos no título da página (sem "capitalize"
-   automático) e "Sobre e metodologia" como item secundário, separado no fim. */
+   automático) e "Como funciona" e "Sobre e metodologia" como itens secundários, no fim. */
 .flex.flex-col.pb-6 > a[href$='/escreva'] {
 	text-transform: none;
 }
 
+.flex.flex-col.pb-6 > a[href$='/como-funciona'],
 .flex.flex-col.pb-6 > a[href$='/sobre'] {
 	text-transform: none;
+	font-size: 0.8125rem;
+}
+
+.flex.flex-col.pb-6 > a[href$='/como-funciona'] {
 	margin-top: 0.75rem;
 	padding-top: 0.75rem;
 	border-top: 1px solid var(--cs-border, currentColor);
-	font-size: 0.8125rem;
 }

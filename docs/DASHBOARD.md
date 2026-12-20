@@ -50,6 +50,12 @@ Segue o **Concretesis Design System** (`Light / Monochrome` como padrão — fun
 - Percentual de faltas, produção legislativa e gasto QBM por partido (todos em cor uniforme neutra `Steel`)
 - Tabela consolidada com barras inline e trocas de partido na legislatura
 
+### `/como-funciona`
+
+- Explicação para leigos do caminho dos dados, em cinco etapas (`Step.svelte`), com glossário no fim
+- Os exemplos são reais: justificativas de Karen Santos no relatório de novembro de 2026 (linhas lidas de `fct_efetividade`), grafias de Tanise Sabino em quatro fontes e o adendo de agosto de 2025
+- Textos fixos a revisar se o processo mudar: coleta semanal, um pedido por segundo e "mais de 400 testes"
+
 ### `/sobre`
 - Metodologia: como as faltas são contadas, o que conta como proposição, critérios objetivos dos badges factuais, contabilização QBM e limitações conhecidas
 - Link para o repositório, para o `dbt docs` e para os Parquet da release
@@ -74,5 +80,5 @@ Segue o **Concretesis Design System** (`Light / Monochrome` como padrão — fun
 - Cartões de destaque sempre em tom neutro: nada de Oxide ou Signal para indicar pessoa "boa" ou "ruim"
 - Comparações de faltas só entre quem exercia o mandato em pelo menos metade das sessões do ano. O resumo anual fica em `sources/cmpa/efetividade_ano.sql` e é usado por todas as páginas
 - Números no padrão pt-BR (`R$ 12.744,98`, `92,1%`): `components/ptBRNumbers.js` adapta a formatação do Evidence (biblioteca `ssf`); conferir ao atualizar o Evidence
-- Menu lateral ordenado por `sidebar_position` (Vereadores 1, Partidos 2, Votações 3, Escreva 4, Sobre 99); perfis individuais ficam fora do menu (`sidebar_link: false`) e "Sobre e metodologia" aparece no fim, menor e separado por uma linha (`app.css`)
+- Menu lateral ordenado por `sidebar_position` (Vereadores 1, Partidos 2, Votações 3, Escreva 4, Como funciona 98, Sobre 99); perfis individuais ficam fora do menu (`sidebar_link: false`) e "Como funciona" e "Sobre e metodologia" aparecem no fim, menores e separado por uma linha (`app.css`)
 - Troca de página com crossfade nativo (View Transitions API, `onNavigate` no layout), desligado com `prefers-reduced-motion`

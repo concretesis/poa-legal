@@ -390,7 +390,7 @@ limit 1
 
 <p class="cs-lead">Faltas, propostas e gastos dos vereadores de Porto Alegre, a partir dos documentos oficiais da Câmara. Cada número leva ao documento de onde saiu.</p>
 
-<p class="cs-meta">Ano de referência: {resumo_geral[0]?.ano_referencia}. Última coleta de dados: {ultima_coleta[0]?.data} (<a href="/sobre">ver por fonte</a>). Registro mais recente: {resumo_geral[0]?.registro_mais_recente}.</p>
+<p class="cs-meta">Ano de referência: {resumo_geral[0]?.ano_referencia}. Última coleta de dados: {ultima_coleta[0]?.data} (<a href="/sobre">ver por fonte</a>; <a href="/como-funciona">como estes dados chegam aqui</a>). Registro mais recente: {resumo_geral[0]?.registro_mais_recente}.</p>
 
 <div class="cs-kpis-wrap"><div class="cs-kpis">
   <Kpi label="vereadores em exercício" value={resumo_geral[0]?.vereadores_em_exercicio} href="https://www.camarapoa.rs.gov.br/vereadores" />
@@ -626,5 +626,6 @@ Cada gabinete tem uma Quota Básica Mensal (QBM) para despesas do mandato, como 
 
 - [Todos os vereadores](/vereadores): presença, proposições e uso da cota de cada um.
 - [Partidos](/partidos): as mesmas medidas por partido e as trocas de partido na legislatura.
+- [Como funciona](/como-funciona): o caminho dos dados, da Câmara até aqui, sem termos técnicos.
 - [Sobre e metodologia](/sobre): como cada número é calculado, as fontes e as limitações conhecidas.
 - Para quem quer os dados: <a href="/dbt/" rel="external">documentação técnica (<code>dbt docs</code>)</a> e [arquivos Parquet](https://github.com/concretesis/poa-legal/releases/tag/data-latest).

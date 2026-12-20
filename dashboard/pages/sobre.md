@@ -10,6 +10,8 @@ sidebar_position: 99
 
 Este painel consolida publicações oficiais da Câmara Municipal de Porto Alegre (CMPA) por meio de um pipeline aberto e reproduzível (Python, DuckDB, dbt-core e Evidence.dev). O tema claro é o padrão, e o escuro fica no menu. Os textos, barras e badges têm caráter estritamente factual e descritivo; cada métrica mantém rastreabilidade até o documento de origem.
 
+Para uma explicação sem termos técnicos, veja [Como funciona](/como-funciona).
+
 ## Última coleta por fonte
 
 A coleta é feita uma vez por semana. A data é a do último dia em que a fonte respondeu, mesmo sem publicação nova.
