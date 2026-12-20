@@ -63,7 +63,7 @@ select
   faltas_resumo.sem_faltas,
   faltas_resumo.comparados,
   gasto_resumo.uso_medio_cota_pct,
-  printf('%.1f%%', gasto_resumo.uso_medio_cota_pct) as uso_cota_txt
+  replace(printf('%.1f%%', gasto_resumo.uso_medio_cota_pct), '.', ',') as uso_cota_txt
 from faltas_resumo, gasto_resumo
 ```
 

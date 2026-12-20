@@ -7,6 +7,7 @@
 	import { page } from '$app/stores';
 	import ssf from 'ssf';
 	import { installPtBRNumbers } from '../components/ptBRNumbers.js';
+	import Trail from '../components/Trail.svelte';
 	import { SITE_NAME, SITE_ORIGIN } from '../components/site.js';
 	export let data;
 
@@ -65,7 +66,11 @@
 	title="CONCRETESIS // POA LEGAL"
 	homePageName="Visão Geral"
 	fullWidth={true}
+	hideBreadcrumbs={true}
 	githubRepo="https://github.com/concretesis/poa-legal"
 >
-	<slot slot="content" />
+	<svelte:fragment slot="content">
+		<Trail />
+		<slot />
+	</svelte:fragment>
 </EvidenceDefaultLayout>

@@ -827,6 +827,36 @@
 	line-height: 1.55;
 }
 
+/* Trilha no topo da página: "Início › Votações" */
+.cs-trail ol {
+	display: flex;
+	flex-wrap: wrap;
+	margin: 0.375rem 0 1rem;
+	padding: 0;
+	list-style: none;
+	font-size: 0.875rem;
+	color: var(--cs-text-muted);
+}
+
+.cs-trail li + li::before {
+	content: '›' / '';
+	margin: 0 0.5rem;
+}
+
+.cs-trail a:hover {
+	text-decoration: underline;
+}
+
+/* O índice lateral do Evidence (só em /sobre) tem o título fixo em inglês */
+aside > .fixed > span.sticky {
+	font-size: 0;
+}
+
+aside > .fixed > span.sticky::after {
+	content: 'Nesta página';
+	font-size: 0.75rem;
+}
+
 /* Como funciona: etapas numeradas, exemplos de antes e depois e glossário */
 .cs-section-title {
 	margin: 3rem 0 1rem;

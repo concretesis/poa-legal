@@ -80,7 +80,7 @@ select
   printf('%d', cast(ano_ref.ano as bigint)) as ano_referencia,
   falt.faltas,
   coalesce(round(falt.taxa_faltas * 100.0, 1), 0.0) as faltas_pct,
-  case when falt.taxa_faltas is null then 'Sem registro' else printf('%.1f%%', falt.taxa_faltas * 100.0) end as faltas_txt,
+  case when falt.taxa_faltas is null then 'Sem registro' else replace(printf('%.1f%%', falt.taxa_faltas * 100.0), '.', ',') end as faltas_txt,
   case
     when falt.sessoes_devidas > 0 then printf('%d de %d sessões, sem contar licenças', cast(falt.faltas as bigint), cast(falt.sessoes_devidas as bigint))
     else 'Sem sessões nos relatórios de efetividade'
@@ -90,7 +90,7 @@ select
   prop.total_proposicoes,
   prop.total_leis,
   coalesce(round((cast(prop.total_leis as double) / nullif(prop.total_proposicoes, 0)) * 100.0, 1), 0.0) as lei_pct,
-  case when prop.total_proposicoes > 0 then printf('%.1f%%', (cast(prop.total_leis as double) / prop.total_proposicoes) * 100.0) else '0,0%' end as lei_txt,
+  case when prop.total_proposicoes > 0 then replace(printf('%.1f%%', (cast(prop.total_leis as double) / prop.total_proposicoes) * 100.0), '.', ',') else '0,0%' end as lei_txt,
   printf('%d de %d proposições viraram lei', cast(prop.total_leis as bigint), cast(prop.total_proposicoes as bigint)) as lei_subtext,
   case
     when prop.prop_ano_ini is null then 'Sem proposições registradas'
@@ -100,9 +100,9 @@ select
   gasto_total_hist.total_gasto,
   coalesce(gasto_total_hist.gasto_ini || ' a ' || gasto_total_hist.gasto_fim, 'Sem lançamentos QBM') as periodo_gastos,
   coalesce(gasto_ano_resumo.uso_cota_pct, 0.0) as uso_cota_pct,
-  case when gasto_ano_resumo.cota_ano > 0 then printf('%.1f%%', gasto_ano_resumo.uso_cota_pct) else '0,0%' end as uso_cota_txt,
+  case when gasto_ano_resumo.cota_ano > 0 then replace(printf('%.1f%%', gasto_ano_resumo.uso_cota_pct), '.', ',') else '0,0%' end as uso_cota_txt,
   case
-    when gasto_ano_resumo.cota_ano > 0 then printf('R$ %.2f de R$ %.2f de cota nos meses com débito', gasto_ano_resumo.gasto_ano, gasto_ano_resumo.cota_ano)
+    when gasto_ano_resumo.cota_ano > 0 then translate(format('R$ {:,.2f} de R$ {:,.2f}', cast(gasto_ano_resumo.gasto_ano as double), cast(gasto_ano_resumo.cota_ano as double)), ',.', '.,') || ' de cota nos meses com débito'
     else 'Sem débitos QBM registrados no ano'
   end as uso_cota_subtext
 from ano_ref, falt, prop, gasto_total_hist, gasto_ano_resumo
@@ -210,7 +210,7 @@ select badge_label, badge_detail, badge_tone, badge_icon, ordem from (
   union all
   select
     'Maior taxa de conversão',
-    printf('%.1f%% em %d', taxa_lei * 100.0, cast(ano_ref as bigint)),
+    replace(printf('%.1f%% em %d', taxa_lei * 100.0, cast(ano_ref as bigint)), '.', ','),
     'positive',
     'law',
     5
