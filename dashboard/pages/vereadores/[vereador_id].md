@@ -1,5 +1,4 @@
 ---
-full_width: true
 hide_toc: true
 sidebar_link: false
 ---

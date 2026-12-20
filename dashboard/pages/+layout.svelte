@@ -64,6 +64,7 @@
 	{data}
 	title="CONCRETESIS // POA LEGAL"
 	homePageName="Visão Geral"
+	fullWidth={true}
 	githubRepo="https://github.com/concretesis/poa-legal"
 >
 	<slot slot="content" />

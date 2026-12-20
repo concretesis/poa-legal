@@ -4,7 +4,6 @@ hide_title: true
 description: Faltas, votos, propostas e gastos dos vereadores, com link para a fonte oficial. Site independente, sem vínculo com a Câmara.
 og:
   title: "POA Legal: o que fazem os vereadores de Porto Alegre"
-full_width: true
 hide_toc: true
 ---
 

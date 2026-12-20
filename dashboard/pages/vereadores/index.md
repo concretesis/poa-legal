@@ -3,7 +3,6 @@ title: Vereadores
 description: Compare faltas, propostas, gastos e quilometragem de cada vereador de Porto Alegre. Site independente, com link para a fonte oficial.
 og:
   title: "Vereadores de Porto Alegre | POA Legal"
-full_width: true
 hide_toc: true
 sidebar_position: 1
 ---

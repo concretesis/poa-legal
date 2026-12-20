@@ -3,7 +3,6 @@ title: Partidos
 description: Faltas, propostas e gastos por partido na Câmara de Porto Alegre. Site independente, com link para a fonte oficial.
 og:
   title: "Partidos na Câmara de Porto Alegre | POA Legal"
-full_width: true
 hide_toc: true
 sidebar_position: 2
 ---
