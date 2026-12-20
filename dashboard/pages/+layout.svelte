@@ -7,6 +7,7 @@
 	import { page } from '$app/stores';
 	import ssf from 'ssf';
 	import { installPtBRNumbers } from '../components/ptBRNumbers.js';
+	import ReportError from '../components/ReportError.svelte';
 	import Trail from '../components/Trail.svelte';
 	import { SITE_NAME, SITE_ORIGIN } from '../components/site.js';
 	export let data;
@@ -72,5 +73,6 @@
 	<svelte:fragment slot="content">
 		<Trail />
 		<slot />
+		<ReportError />
 	</svelte:fragment>
 </EvidenceDefaultLayout>

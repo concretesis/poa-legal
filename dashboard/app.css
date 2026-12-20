@@ -827,6 +827,39 @@
 	line-height: 1.55;
 }
 
+/* Convite para avisar sobre erros, no fim de todas as páginas */
+.cs-report {
+	margin-top: 4.5rem;
+	padding-top: 1.25rem;
+	border-top: 1px solid var(--cs-border);
+	font-size: 0.95rem;
+	line-height: 1.55;
+	color: var(--cs-text-secondary);
+}
+
+.cs-report p {
+	max-width: 62ch;
+	margin: 0;
+}
+
+.cs-report .cs-report__title {
+	margin-bottom: 0.25rem;
+	font-weight: 600;
+	color: var(--cs-fg);
+}
+
+.cs-report a {
+	color: var(--cs-fg);
+	text-decoration: underline;
+	text-decoration-color: var(--cs-border);
+	text-underline-offset: 0.2em;
+	overflow-wrap: anywhere;
+}
+
+.cs-report a:hover {
+	text-decoration-color: currentColor;
+}
+
 /* Trilha no topo da página: "Início › Votações" */
 .cs-trail ol {
 	display: flex;

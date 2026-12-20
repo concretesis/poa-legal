@@ -82,5 +82,6 @@ Segue o **Concretesis Design System** (`Light / Monochrome` como padrão — fun
 - Números no padrão pt-BR (`R$ 12.744,98`, `92,1%`): `components/ptBRNumbers.js` adapta a formatação do Evidence (biblioteca `ssf`); conferir ao atualizar o Evidence
 - Trilha própria (`Trail.svelte`, nomes em `components/breadcrumbs.js`) no lugar da do Evidence, que escreve "Home" e perde acentos; página nova no menu precisa entrar em `PAGE_NAMES`
 - Decimais montados com `printf` no SQL precisam trocar ponto por vírgula (há teste em `tests/breadcrumbs.test.js`)
+- "Encontrou um erro neste site?" no fim de todas as páginas (`ReportError.svelte`); o e-mail público fica em `CONTACT_EMAIL`, em `components/site.js`
 - Menu lateral ordenado por `sidebar_position` (Vereadores 1, Partidos 2, Votações 3, Escreva 4, Como funciona 98, Sobre 99); perfis individuais ficam fora do menu (`sidebar_link: false`) e "Como funciona" e "Sobre e metodologia" aparecem no fim, menores e separado por uma linha (`app.css`)
 - Troca de página com crossfade nativo (View Transitions API, `onNavigate` no layout), desligado com `prefers-reduced-motion`
