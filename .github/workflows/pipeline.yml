@@ -116,7 +116,9 @@ jobs:
           rm -rf site
           mkdir -p site/dbt
           cp -r dashboard/build/* site/
-          cp transform/target/static_index.html site/dbt/index.html
+          # A documentacao tecnica fica publicada, mas fora dos buscadores.
+          sed '0,/<head>/s//<head><meta name="robots" content="noindex">/' transform/target/static_index.html > site/dbt/index.html
+          grep -q 'name="robots" content="noindex"' site/dbt/index.html
           touch site/.nojekyll
 
       - name: Upload artefato do GitHub Pages

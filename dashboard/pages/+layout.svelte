@@ -3,18 +3,28 @@
 	import '../app.css';
 	import { EvidenceDefaultLayout } from '@evidence-dev/core-components';
 	import { addBasePath } from '@evidence-dev/sdk/utils/svelte';
-	import { onNavigate } from '$app/navigation';
+	import { afterNavigate, onNavigate } from '$app/navigation';
 	import { page } from '$app/stores';
 	import ssf from 'ssf';
 	import { installPtBRNumbers } from '../components/ptBRNumbers.js';
 	import ReportError from '../components/ReportError.svelte';
 	import Trail from '../components/Trail.svelte';
-	import { SITE_NAME, SITE_ORIGIN } from '../components/site.js';
+	import { SITE_NAME, SITE_ORIGIN, siteJsonLd } from '../components/site.js';
 	export let data;
 
 	installPtBRNumbers(ssf);
 
 	const previewImage = `${SITE_ORIGIN}${addBasePath('/og.png')}`;
+
+	// Endereço oficial da página, sempre com a barra final, como no sitemap.
+	$: pageUrl = `${SITE_ORIGIN}${$page.url.pathname.replace(/\/?$/, '/')}`;
+
+	// O Evidence usa o "title" do frontmatter no menu e na aba. Na aba e nos buscadores
+	// vale o título descritivo da prévia (og.title).
+	afterNavigate(() => {
+		const title = document.querySelector('meta[property="og:title"]')?.content;
+		if (title) document.title = title;
+	});
 
 	// Troca de página com crossfade nativo (View Transitions API). Navegadores
 	// sem suporte e quem pede menos movimento trocam de página sem animação.
@@ -41,11 +51,13 @@
 			}
 		} catch (e) {}
 	</script>
+	<link rel="canonical" href={pageUrl} />
+	{@html `<script type="application/ld+json">${JSON.stringify(siteJsonLd)}</script>`}
 	<!-- Prévia do link: título e descrição vêm de cada página; o resto é comum -->
 	<meta property="og:type" content="website" />
 	<meta property="og:locale" content="pt_BR" />
 	<meta property="og:site_name" content={SITE_NAME} />
-	<meta property="og:url" content={`${SITE_ORIGIN}${$page.url.pathname}`} />
+	<meta property="og:url" content={pageUrl} />
 	<meta property="og:image" content={previewImage} />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />

@@ -71,6 +71,13 @@ Segue o **Concretesis Design System** (`Light / Monochrome` como padrão — fun
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --window-size=1200,630 --virtual-time-budget=8000 --screenshot="$PWD/static/og.png" "file://${PWD// /%20}/brand/og.html"
 ```
 
+## Buscadores (Google, Bing)
+
+- `npm run build` termina com `scripts/seo.mjs`, que ajusta o HTML gerado e cria `sitemap.xml` e `robots.txt`. Página nova entra no sitemap sozinha; `explore`, `settings`, `api` e `dbt` ficam de fora.
+- O script marca o HTML como `pt-BR` (o modelo do Evidence é fixo em inglês) e usa o `og.title` no `<title>`; o `title` do frontmatter continua curto, para o menu e o topo da página. O layout repete o título no navegador.
+- Se o Evidence mudar o modelo de HTML, o build para com um erro `seo:`. Ajuste o script e `tests/seo.test.js`.
+- Endereço canônico e dados estruturados ficam em `pages/+layout.svelte` e `components/site.js`. O `/dbt/` recebe `noindex` no `pipeline.yml`.
+
 ## Regras
 
 - Todo número clicável leva à fonte (URL da ata, do processo ou da transparência)

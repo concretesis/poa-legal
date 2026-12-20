@@ -66,7 +66,8 @@ jobs:
         run: |
           mkdir -p site/dbt
           cp -r dashboard/build/* site/
-          cp transform/target/static_index.html site/dbt/index.html
+          # A documentação técnica fica publicada, mas fora dos buscadores
+          sed '0,/<head>/s//<head><meta name="robots" content="noindex">/' transform/target/static_index.html > site/dbt/index.html
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
       - uses: actions/deploy-pages@v4

@@ -2,7 +2,7 @@
   "name": "camara-poa-dados-dashboard",
   "version": "0.1.0",
   "scripts": {
-    "build": "evidence build",
+    "build": "evidence build && node scripts/seo.mjs",
     "build:strict": "evidence build:strict",
     "dev": "evidence dev --open /",
     "test": "evidence build",
