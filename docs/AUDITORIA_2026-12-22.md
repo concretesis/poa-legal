@@ -14,6 +14,7 @@ Escopo: dados coletados até 19/12/2026 (gastos e vereadores, até 17/12), o war
 
 - **A1, A3 e A4 corrigidos**, com testes, no código e nos dados locais; o site no ar só muda na próxima publicação. Até 19/12 há 76 votações válidas: 36 aprovadas, 21 rejeitadas e 19 sobre vetos. O restante deste documento descreve a situação anterior.
 - A1 ficou diferente do sugerido: reler a listagem não recupera nada, porque ela perde sempre as mesmas votações. A coleta agora consulta a página de cada número ausente.
+- **A6 corrigido**, com testes. O caso era pior do que o descrito: a situação vinha da última listagem em que cada pessoa apareceu, então a coleta de 22/12 daria 38 em exercício, não 36. Agora são 35, com Rafael Fleck licenciado e o MDB com 3. A regra usa o "Substituindo" da própria listagem; um afastamento aberto em conflito com ela só gera aviso.
 - Achado novo, também corrigido: 16 votações de veto e 1 de mensagem retificativa eram contadas como emenda.
 
 ## Números do pedido × números publicados

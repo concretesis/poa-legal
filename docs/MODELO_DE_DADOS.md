@@ -84,7 +84,7 @@ Licenças para cargo público e fins de mandato que explicam a falta de sessões
 | ano | int | |
 | ementa | varchar | |
 | data_protocolo | date | |
-| situacao | varchar | Última situação conhecida |
+| situacao | varchar | Situação na listagem mais recente; nula para quem não está nela. Titular citado em `substituindo` vira `licenciado` já em `stg_vereador_snapshot` |
 | virou_lei | boolean | |
 
 ### `dim_legislatura`, `dim_data`

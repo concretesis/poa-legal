@@ -52,7 +52,9 @@ models:
                 to: ref('dim_partido')
                 field: sigla
       - name: situacao_atual
-        description: Situação mais recente na listagem (titular, suplente_em_exercicio ou licenciado).
+        description: >
+          Situação na listagem mais recente (titular, suplente_em_exercicio ou licenciado). Titular citado como
+          substituído conta como licenciado; quem não está nessa listagem fica nulo.
         data_tests:
           - accepted_values:
               arguments:

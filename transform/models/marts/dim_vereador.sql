@@ -111,7 +111,9 @@ latest_listagem as (
         situacao,
         substituindo,
         url_perfil,
-        url_foto
+        url_foto,
+        -- Quem saiu da listagem mantém nome e partido, mas não a situação.
+        coletado_em = (select max(coletado_em) from import where origem_html = 'listagem') as na_listagem_atual
     from import
     where origem_html = 'listagem'
     qualify row_number() over (
@@ -268,8 +270,8 @@ logical as (
             latest_fala.partido_sigla,
             latest_assiduidade.partido_sigla
         ) as partido_sigla_atual,
-        latest_listagem.situacao as situacao_atual,
-        latest_listagem.substituindo,
+        case when latest_listagem.na_listagem_atual then latest_listagem.situacao end as situacao_atual,
+        case when latest_listagem.na_listagem_atual then latest_listagem.substituindo end as substituindo,
         cast(
             aparicoes.mandato_coletivo
             or coalesce(
