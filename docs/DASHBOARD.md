@@ -82,6 +82,13 @@ Segue o **Concretesis Design System** (`Light / Monochrome` como padrão — fun
 - Se o Evidence mudar o modelo de HTML, o build para com um erro `seo:`. Ajuste o script e `tests/seo.test.js`.
 - Endereço canônico e dados estruturados ficam em `pages/+layout.svelte` e `components/site.js`. O `/dbt/` recebe `noindex` no `pipeline.yml`.
 
+## Visitas (Cloudflare Web Analytics)
+
+- `scripts/seo.mjs` põe o contador no fim de cada página pública no `npm run build`. Não entra no `npm run dev` nem no `/dbt/`.
+- O token fica em `CF_ANALYTICS_TOKEN`, em `components/site.js`. É público, não é segredo. Vazio, o contador não entra.
+- O site é servido direto pelo GitHub Pages (o Cloudflare só faz o DNS), por isso a instalação automática do Cloudflare não funciona aqui: é preciso o script no HTML.
+- Os números ficam no painel do Cloudflare, em Web Analytics.
+
 ## Dados no HTML (buscadores e robôs sem JavaScript)
 
 - **Tabelas:** use sempre `components/CsTable.svelte`, nunca o `DataTable` do Evidence. No build, o `DataTable` monta as linhas antes de conhecer as colunas e publica a tabela vazia. O `CsTable` recebe as colunas prontas e põe todas as linhas no HTML, com `<caption>`, `<thead>` e `<th scope>`. Formato, busca, ordem e CSV ficam em `components/tableData.js`.

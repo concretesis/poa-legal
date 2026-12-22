@@ -109,6 +109,10 @@ Se houver diferença, vale o documento oficial. Antes de usar um número em repo
 - A página [Escreva para a Câmara](/escreva) monta o texto no navegador e abre o programa de e-mail de quem escreve. O site não envia a mensagem, não recebe cópia e não guarda o que foi escrito.
 - Os endereços dos gabinetes são os publicados nos perfis oficiais. Quando o endereço não é encontrado, a mensagem vai para o e-mail geral, com o nome do gabinete no assunto.
 
+### 7. Contagem de visitas
+- O site usa o Cloudflare Web Analytics para saber quantas visitas recebe e quais páginas são lidas. O painel também mostra o país, o tipo de aparelho, o navegador e o site de onde a visita veio.
+- A Cloudflare [declara](https://www.cloudflare.com/web-analytics/) que a ferramenta não usa cookies e não identifica quem visita.
+
 ---
 
 ## Badges e destaques factuais
