@@ -27,15 +27,21 @@ select
     when 'votacoes' then 'Votações'
     else fonte
   end as fonte,
-  strftime(data_coleta, '%d/%m/%Y') as data
+  strftime(data_coleta, '%d/%m/%Y') as data,
+  strftime(data_coleta, '%Y-%m-%d') as data_ordem
 from cmpa.coleta
 order by data_coleta desc, fonte
 ```
 
-<DataTable data={coleta_por_fonte} rows=all>
-  <Column id=fonte title="Fonte" />
-  <Column id=data title="Última coleta" />
-</DataTable>
+<CsTable
+  data={coleta_por_fonte}
+  name="coleta_por_fonte"
+  caption="Data da última coleta de cada fonte"
+  columns={[
+    { id: 'fonte', title: 'Fonte', rowHeader: true },
+    { id: 'data', title: 'Última coleta', sortBy: 'data_ordem' }
+  ]}
+/>
 
 ## Links do projeto
 
@@ -101,7 +107,8 @@ Os selos e cartões de destaque do painel são calculados automaticamente em SQL
 | `MAIS PROPOSIÇÕES` | Maior contagem total de proposições protocoladas no ano de referência (autoria e coautoria). |
 | `MAIOR TAXA DE CONVERSÃO` | Maior razão `viraram_lei / total_proposicoes` no ano entre parlamentares com ao menos 5 proposições. |
 | `MENOR GASTO QBM` | Menor soma líquida positiva (`> 0`) no ano entre vereadores em exercício na listagem atual. |
-| `SEM GASTO QBM` | Vereadores em exercício com soma líquida `R$ 0,00` nos lançamentos QBM do ano. |
+| `SEM REGISTRO NA COTA` | Vereadores em exercício cujo gabinete não aparece na fonte da cota no ano. Não entram em médias nem no menor gasto. |
+| `SEM GASTO QBM` | Vereadores em exercício com gasto `R$ 0,00` informado pela Câmara no ano. |
 | `MAIOR GASTO QBM` | Maior soma líquida de QBM no ano entre vereadores em exercício na listagem atual. |
 | `TROCA DE PARTIDO` | Mais de uma sigla partidária distinta registrada em `dim_vereador_partido`. |
 

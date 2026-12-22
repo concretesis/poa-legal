@@ -26,6 +26,10 @@ export function robotsTxt(origin) {
 	return `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`;
 }
 
+// Os gráficos só são desenhados no navegador; até lá, o Evidence deixa um "Loading..." oculto.
+// A legenda visível de cada gráfico (ChartNote.svelte) aponta para a tabela com os números.
+const LOADING = /<span class="sr-only"[^>]*>Loading\.\.\.<\/span>/g;
+
 // No navegador, pages/+layout.svelte repete a troca do título depois da hidratação.
 export function finishHtml(html) {
 	if (!html.includes('<html lang="en">')) throw new Error('seo: <html lang="en"> não encontrado; o Evidence mudou o modelo?');
@@ -33,7 +37,8 @@ export function finishHtml(html) {
 	if (!title) throw new Error('seo: og:title não encontrado');
 	return html
 		.replace('<html lang="en">', '<html lang="pt-BR">')
-		.replace(/<title>[^<]*<\/title>/, () => `<title>${title}</title>`);
+		.replace(/<title>[^<]*<\/title>/, () => `<title>${title}</title>`)
+		.replace(LOADING, '');
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

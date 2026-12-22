@@ -60,7 +60,8 @@ order by mes_inicio
 
 ```sql lista_votacoes
 select
-  data,
+  strftime(data, '%d/%m/%Y') as data_fmt,
+  strftime(data, '%Y-%m-%d') as data_ordem,
   case
     when tipo_sigla is not null and numero is not null
       then tipo_sigla || ' ' || numero || coalesce(', ' || lower(emenda), '')
@@ -150,7 +151,8 @@ order by m.taxa_participacao desc, v.nome_parlamentar
 
 ```sql mais_divididas
 select
-  data,
+  strftime(data, '%d/%m/%Y') as data_fmt,
+  strftime(data, '%Y-%m-%d') as data_ordem,
   case
     when tipo_sigla is not null and numero is not null
       then tipo_sigla || ' ' || numero || coalesce(', ' || lower(emenda), '')
@@ -196,18 +198,59 @@ limit 10
   seriesColors={{ 'Aprovada': 'primary', 'Rejeitada': 'info', 'Outro desfecho': 'accent' }}
 />
 
-<DataTable data={lista_votacoes} search=true rows=15 emptyMessage="Nenhuma votação no período.">
-  <Column id=data title="Data" fmt="dd/mm/yyyy" />
-  <Column id=titulo title="Matéria" wrap=true />
-  <Column id=ementa title="Ementa" wrap=true />
-  <Column id=resultado title="Resultado" />
-  <Column id=votos_sim title="Sim" />
-  <Column id=votos_nao title="Não" />
-  <Column id=votos_abstencao title="Abst." description="Abstenções" />
-  <Column id=sem_voto title="Sem voto" description="Não votou, ausente, justificado ou em representação externa." />
-  <Column id=link_escrever title="Perguntar" contentType=link linkLabel="Escrever" description="Monta um e-mail ao vereador que você escolher." />
-  <Column id=url_votacao title="Fonte" contentType=link linkLabel="CMPA ↗" openInNewTab=true />
-</DataTable>
+<ChartNote data={votacoes_por_mes} table="votacoes_mes_tabela" label="tabela com as votações de cada mês" />
+
+```sql votacoes_mes_tabela
+select
+  mes,
+  strftime(mes_inicio, '%Y-%m') as mes_ordem,
+  cast(sum(votacoes) as integer) as total,
+  cast(coalesce(sum(votacoes) filter (where resultado = 'Aprovada'), 0) as integer) as aprovadas,
+  cast(coalesce(sum(votacoes) filter (where resultado = 'Rejeitada'), 0) as integer) as rejeitadas,
+  cast(coalesce(sum(votacoes) filter (where resultado = 'Outro desfecho'), 0) as integer) as outras
+from ${votacoes_por_mes}
+group by 1, 2
+order by mes_ordem
+```
+
+<details class="cs-howto cs-howto--wide">
+<summary>Tabela com as votações de cada mês</summary>
+
+<CsTable
+  data={votacoes_mes_tabela}
+  name="votacoes_mes_tabela"
+  caption="Votações nominais por mês, pelo resultado"
+  columns={[
+    { id: 'mes', title: 'Mês', sortBy: 'mes_ordem', rowHeader: true },
+    { id: 'total', title: 'Total', format: 'int' },
+    { id: 'aprovadas', title: 'Aprovadas', format: 'int' },
+    { id: 'rejeitadas', title: 'Rejeitadas', format: 'int' },
+    { id: 'outras', title: 'Outro desfecho', format: 'int' }
+  ]}
+/>
+
+</details>
+
+<CsTable
+  data={lista_votacoes}
+  name="lista_votacoes"
+  caption="Votações nominais de {periodo_votacoes[0]?.data_ini} a {periodo_votacoes[0]?.data_fim}, da mais recente para a mais antiga"
+  search={true}
+  limit={15}
+  emptyMessage="Nenhuma votação no período."
+  columns={[
+    { id: 'data_fmt', title: 'Data', sortBy: 'data_ordem' },
+    { id: 'titulo', title: 'Matéria', wrap: true, rowHeader: true },
+    { id: 'ementa', title: 'Ementa', wrap: true },
+    { id: 'resultado', title: 'Resultado' },
+    { id: 'votos_sim', title: 'Sim', format: 'int' },
+    { id: 'votos_nao', title: 'Não', format: 'int' },
+    { id: 'votos_abstencao', title: 'Abstenções', format: 'int' },
+    { id: 'sem_voto', title: 'Sem voto', format: 'int', description: 'Não votou, ausente, justificado ou em representação externa.' },
+    { id: 'link_escrever', title: 'Perguntar', type: 'link', text: 'Escrever' },
+    { id: 'url_votacao', title: 'Fonte', type: 'link', text: 'CMPA ↗' }
+  ]}
+/>
 
 <details class="cs-howto">
 <summary>O que entra aqui</summary>
@@ -238,16 +281,24 @@ limit 10
   seriesColors={{ 'Sim': 'primary', 'Não': 'info', 'Abstenção': 'accent', 'Sem voto registrado': 'base-300' }}
 />
 
-<DataTable data={tabela_vereadores} search=true sortable=true rows=50>
-  <Column id=link_perfil title="Vereador" contentType=link linkLabel=nome_parlamentar />
-  <Column id=partido title="Partido" />
-  <Column id=votos_sim title="Sim" />
-  <Column id=votos_nao title="Não" />
-  <Column id=votos_abstencao title="Abst." description="Abstenções" />
-  <Column id=sem_voto title="Sem voto" description="Não votou, ausente, justificado ou em representação externa." />
-  <Column id=taxa_participacao title="Participação" contentType=bar fmt="pct0" barColor="var(--cs-bar-info)" backgroundColor="var(--cs-bar-track)" description="Votações com sim, não ou abstenção, sobre as votações em que o nome aparece." />
-  <Column id=taxa_alinhamento_resultado title="Com o resultado" fmt="pct0" description="Votou do lado que venceu: sim em matéria aprovada ou não em rejeitada. Só conta votos sim ou não." />
-</DataTable>
+<ChartNote data={votos_por_vereador} table="votos_vereadores" label="tabela com os votos de cada vereador" />
+
+<CsTable
+  data={tabela_vereadores}
+  name="votos_vereadores"
+  caption="Votos de cada vereador em exercício, {periodo_votacoes[0]?.data_ini} a {periodo_votacoes[0]?.data_fim}"
+  search={true}
+  columns={[
+    { id: 'link_perfil', title: 'Vereador', type: 'link', label: 'nome_parlamentar', rowHeader: true },
+    { id: 'partido', title: 'Partido' },
+    { id: 'votos_sim', title: 'Sim', format: 'int' },
+    { id: 'votos_nao', title: 'Não', format: 'int' },
+    { id: 'votos_abstencao', title: 'Abstenções', format: 'int' },
+    { id: 'sem_voto', title: 'Sem voto', format: 'int', description: 'Não votou, ausente, justificado ou em representação externa.' },
+    { id: 'taxa_participacao', title: 'Participação', format: 'pct0', bar: true, description: 'Votações com sim, não ou abstenção, sobre as votações em que o nome aparece.' },
+    { id: 'taxa_alinhamento_resultado', title: 'Com o resultado', format: 'pct0', description: 'Votou do lado que venceu: sim em matéria aprovada ou não em rejeitada. Só conta votos sim ou não.' }
+  ]}
+/>
 
 <details class="cs-howto">
 <summary>Como ler estes números</summary>
@@ -264,15 +315,20 @@ limit 10
 
 <p class="cs-answer">As dez votações com menor diferença entre votos sim e não. {resumo_votacoes[0]?.apertadas} votações do período foram decididas por três votos ou menos.</p>
 
-<DataTable data={mais_divididas} rows=10>
-  <Column id=data title="Data" fmt="dd/mm/yyyy" />
-  <Column id=titulo title="Matéria" wrap=true />
-  <Column id=ementa title="Ementa" wrap=true />
-  <Column id=resultado title="Resultado" />
-  <Column id=votos_sim title="Sim" />
-  <Column id=votos_nao title="Não" />
-  <Column id=diferenca title="Diferença" />
-  <Column id=url_votacao title="Fonte" contentType=link linkLabel="CMPA ↗" openInNewTab=true />
-</DataTable>
+<CsTable
+  data={mais_divididas}
+  name="mais_divididas"
+  caption="As dez votações com menor diferença entre sim e não"
+  columns={[
+    { id: 'data_fmt', title: 'Data', sortBy: 'data_ordem' },
+    { id: 'titulo', title: 'Matéria', wrap: true, rowHeader: true },
+    { id: 'ementa', title: 'Ementa', wrap: true },
+    { id: 'resultado', title: 'Resultado' },
+    { id: 'votos_sim', title: 'Sim', format: 'int' },
+    { id: 'votos_nao', title: 'Não', format: 'int' },
+    { id: 'diferenca', title: 'Diferença', format: 'int' },
+    { id: 'url_votacao', title: 'Fonte', type: 'link', text: 'CMPA ↗' }
+  ]}
+/>
 
 </QuestionSection>

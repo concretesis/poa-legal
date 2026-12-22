@@ -52,6 +52,8 @@
 		} catch (e) {}
 	</script>
 	<link rel="canonical" href={pageUrl} />
+	<!-- Sem JavaScript não há botão "Mostrar todas": as tabelas aparecem inteiras. -->
+	<noscript><style>.cs-table--collapsed .is-extra { display: table-row !important; }</style></noscript>
 	{@html `<script type="application/ld+json">${JSON.stringify(siteJsonLd)}</script>`}
 	<!-- Prévia do link: título e descrição vêm de cada página; o resto é comum -->
 	<meta property="og:type" content="website" />

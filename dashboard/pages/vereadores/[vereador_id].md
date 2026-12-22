@@ -3,6 +3,15 @@ hide_toc: true
 sidebar_link: false
 ---
 
+<script>
+	// No build, o Evidence move esta página para uma pasta própria: por isso três níveis.
+	import { profileData, profileDescription, profileTitle } from '../../../components/profileSummary.js';
+
+	// Identificação e métricas do perfil, base do resumo, do título e da descrição.
+	// Fica indefinido enquanto as duas consultas não estiverem completas.
+	$: resumo = profileData(vereador_info, vereador_kpis);
+</script>
+
 ```sql vereador_info
 select
   v.vereador_sk,
@@ -22,7 +31,10 @@ select
   v.situacao_atual is not null as em_atividade,
   coalesce(v.url_perfil, 'https://www.camarapoa.rs.gov.br/vereadores') as url_perfil_fonte,
   strftime(v.primeira_aparicao, '%d/%m/%Y') as primeira_aparicao,
-  strftime(v.ultima_aparicao, '%d/%m/%Y') as ultima_aparicao
+  strftime(v.ultima_aparicao, '%d/%m/%Y') as ultima_aparicao,
+  year(v.primeira_aparicao) as visto_ini,
+  year(v.ultima_aparicao) as visto_fim,
+  v.partido_sigla_atual as partido
 from cmpa.dim_vereador v
 where v.vereador_id = '${params.vereador_id}'
 ```
@@ -36,9 +48,12 @@ falt as (
     sum(e.faltas) as faltas,
     sum(e.sessoes_devidas) as sessoes_devidas,
     sum(e.faltas_comissao) as faltas_comissao,
+    sum(e.sessoes_licenca) as sessoes_licenca,
+    sum(e.sessoes_justificadas) as sessoes_justificadas,
     cast(sum(e.faltas) as double) / nullif(sum(e.sessoes_devidas), 0) as taxa_faltas,
-    strftime(min(e.mes), '%m/%Y') as falt_ini,
-    strftime(max(e.mes), '%m/%Y') as falt_fim
+    -- O relatório pode listar o vereador em mês sem nenhuma sessão no mandato: esse mês não conta.
+    strftime(min(e.mes) filter (where e.sessoes_periodo > 0), '%m/%Y') as falt_ini,
+    strftime(max(e.mes) filter (where e.sessoes_periodo > 0), '%m/%Y') as falt_fim
   from cmpa.mart_efetividade_vereador e
   where e.vereador_id = '${params.vereador_id}'
 ),
@@ -53,11 +68,15 @@ prop as (
 ),
 gasto_total_hist as (
   select
-    coalesce(sum(g.valor_total), 0.0) as total_gasto,
+    sum(g.valor) as total_gasto,
     strftime(min(g.competencia), '%m/%Y') as gasto_ini,
     strftime(max(g.competencia), '%m/%Y') as gasto_fim
-  from cmpa.mart_gastos_vereador g
-  where g.vereador_id = '${params.vereador_id}'
+  from (
+    select competencia, valor_total as valor from cmpa.mart_gastos_vereador where vereador_id = '${params.vereador_id}'
+    union all
+    -- Gasto 0,00 informado pela Câmara no ano inteiro.
+    select competencia, gasto_mes from cmpa.gasto_zero where vereador_id = '${params.vereador_id}'
+  ) g
 ),
 gasto_ano_mensal as (
   select
@@ -68,6 +87,9 @@ gasto_ano_mensal as (
   where g.vereador_id = '${params.vereador_id}'
     and g.ano = ano_ref.ano
   group by 1
+  union all
+  select competencia, gasto_mes, cota_mes from cmpa.gasto_zero, ano_ref
+  where vereador_id = '${params.vereador_id}' and gasto_zero.ano = ano_ref.ano
 ),
 gasto_ano_resumo as (
   select
@@ -75,10 +97,30 @@ gasto_ano_resumo as (
     coalesce(sum(cota_mes), 0.0) as cota_ano,
     round((coalesce(sum(gasto_mes), 0.0) / nullif(sum(cota_mes), 0)) * 100.0, 1) as uso_cota_pct
   from gasto_ano_mensal
+),
+coletas as (
+  select
+    strftime(min(data_coleta), '%d/%m/%Y') as coleta_ini,
+    strftime(max(data_coleta), '%d/%m/%Y') as coleta_fim
+  from cmpa.coleta
+  where fonte in ('efetividade', 'proposicoes', 'gastos')
 )
 select
+  '${params.vereador_id}' as vereador_id,
   printf('%d', cast(ano_ref.ano as bigint)) as ano_referencia,
   falt.faltas,
+  falt.sessoes_devidas,
+  falt.sessoes_licenca,
+  falt.sessoes_justificadas,
+  falt.falt_ini,
+  falt.falt_fim,
+  prop.prop_ano_ini,
+  prop.prop_ano_fim,
+  gasto_total_hist.gasto_ini,
+  gasto_total_hist.gasto_fim,
+  coletas.coleta_ini,
+  coletas.coleta_fim,
+  'Sem registro' as sem_registro,
   coalesce(round(falt.taxa_faltas * 100.0, 1), 0.0) as faltas_pct,
   case when falt.taxa_faltas is null then 'Sem registro' else replace(printf('%.1f%%', falt.taxa_faltas * 100.0), '.', ',') end as faltas_txt,
   case
@@ -86,26 +128,26 @@ select
     else 'Sem sessões nos relatórios de efetividade'
   end as faltas_subtext,
   printf('%d', cast(coalesce(falt.faltas_comissao, 0) as bigint)) as faltas_comissao,
-  coalesce(falt.falt_ini || ' a ' || falt.falt_fim, 'sem relatório de efetividade') as periodo_faltas,
+  coalesce(case when falt.falt_ini = falt.falt_fim then falt.falt_ini else falt.falt_ini || ' a ' || falt.falt_fim end, 'sem relatório de efetividade') as periodo_faltas,
   prop.total_proposicoes,
   prop.total_leis,
   coalesce(round((cast(prop.total_leis as double) / nullif(prop.total_proposicoes, 0)) * 100.0, 1), 0.0) as lei_pct,
-  case when prop.total_proposicoes > 0 then replace(printf('%.1f%%', (cast(prop.total_leis as double) / prop.total_proposicoes) * 100.0), '.', ',') else '0,0%' end as lei_txt,
-  printf('%d de %d proposições viraram lei', cast(prop.total_leis as bigint), cast(prop.total_proposicoes as bigint)) as lei_subtext,
+  case when prop.total_proposicoes > 0 then replace(printf('%.1f%%', (cast(prop.total_leis as double) / prop.total_proposicoes) * 100.0), '.', ',') else 'Sem registro' end as lei_txt,
+  case when prop.total_proposicoes > 0 then printf('%d de %d proposições viraram lei', cast(prop.total_leis as bigint), cast(prop.total_proposicoes as bigint)) else 'Sem proposições registradas' end as lei_subtext,
   case
     when prop.prop_ano_ini is null then 'Sem proposições registradas'
     when prop.prop_ano_ini = prop.prop_ano_fim then printf('%d', cast(prop.prop_ano_ini as bigint))
     else printf('%d', cast(prop.prop_ano_ini as bigint)) || '–' || printf('%d', cast(prop.prop_ano_fim as bigint))
   end as periodo_proposicoes,
   gasto_total_hist.total_gasto,
-  coalesce(gasto_total_hist.gasto_ini || ' a ' || gasto_total_hist.gasto_fim, 'Sem lançamentos QBM') as periodo_gastos,
+  coalesce(case when gasto_total_hist.gasto_ini = gasto_total_hist.gasto_fim then gasto_total_hist.gasto_ini else gasto_total_hist.gasto_ini || ' a ' || gasto_total_hist.gasto_fim end, 'Sem lançamentos QBM') as periodo_gastos,
   coalesce(gasto_ano_resumo.uso_cota_pct, 0.0) as uso_cota_pct,
-  case when gasto_ano_resumo.cota_ano > 0 then replace(printf('%.1f%%', gasto_ano_resumo.uso_cota_pct), '.', ',') else '0,0%' end as uso_cota_txt,
+  case when gasto_ano_resumo.cota_ano > 0 then replace(printf('%.1f%%', gasto_ano_resumo.uso_cota_pct), '.', ',') else 'Sem registro' end as uso_cota_txt,
   case
-    when gasto_ano_resumo.cota_ano > 0 then translate(format('R$ {:,.2f} de R$ {:,.2f}', cast(gasto_ano_resumo.gasto_ano as double), cast(gasto_ano_resumo.cota_ano as double)), ',.', '.,') || ' de cota nos meses com débito'
+    when gasto_ano_resumo.cota_ano > 0 then translate(format('R$ {:,.2f} de R$ {:,.2f}', cast(gasto_ano_resumo.gasto_ano as double), cast(gasto_ano_resumo.cota_ano as double)), ',.', '.,') || case when gasto_ano_resumo.gasto_ano = 0 then ' de cota no ano' else ' de cota nos meses com débito' end
     else 'Sem débitos QBM registrados no ano'
   end as uso_cota_subtext
-from ano_ref, falt, prop, gasto_total_hist, gasto_ano_resumo
+from ano_ref, falt, prop, gasto_total_hist, gasto_ano_resumo, coletas
 ```
 
 ```sql vereador_badges
@@ -130,12 +172,14 @@ gasto_mensal as (
   from cmpa.mart_gastos_vereador mg, ano_ref
   where mg.ano = ano_ref.ano
   group by 1, 2
+  union all
+  select vereador_sk, competencia, gasto_mes from cmpa.gasto_zero, ano_ref where gasto_zero.ano = ano_ref.ano
 ),
 gasto_all as (
   select
     v.vereador_sk,
     v.situacao_atual,
-    coalesce(sum(gm.gasto_mes), 0.0) as gasto_ano
+    sum(gm.gasto_mes) as gasto_ano
   from cmpa.dim_vereador v
   left join gasto_mensal gm on v.vereador_sk = gm.vereador_sk
   group by 1, 2
@@ -233,12 +277,20 @@ select badge_label, badge_detail, badge_tone, badge_icon, ordem from (
   from alvo, ext where situacao_atual in ('titular', 'suplente_em_exercicio') and gasto_ano > 0 and gasto_ano <= ext.min_gasto_pos + 0.01
   union all
   select
+    'Sem registro na cota',
+    printf('%d', cast(ano_ref as bigint)),
+    'neutral',
+    'zero',
+    8
+  from alvo where situacao_atual in ('titular', 'suplente_em_exercicio') and gasto_ano is null
+  union all
+  select
     'Sem gasto QBM',
     printf('R$ 0 em %d', cast(ano_ref as bigint)),
     'neutral',
     'zero',
     8
-  from alvo where situacao_atual in ('titular', 'suplente_em_exercicio') and coalesce(gasto_ano, 0) <= 0
+  from alvo where situacao_atual in ('titular', 'suplente_em_exercicio') and gasto_ano <= 0
   union all
   select
     'Troca de partido',
@@ -252,13 +304,19 @@ order by ordem asc
 ```
 
 <PageMeta
-  title="{vereador_info[0]?.nome_parlamentar ?? 'Vereador'} | POA Legal"
-  description="Faltas, propostas, gastos e quilometragem de {vereador_info[0]?.nome_parlamentar ?? 'cada vereador'} na Câmara de Porto Alegre. Site independente, com link para a fonte oficial."
+  title={resumo ? profileTitle(resumo) : 'Vereador | POA Legal'}
+  description={resumo ? profileDescription(resumo) : 'Faltas, propostas e gastos na Câmara de Porto Alegre. Site independente, com link para a fonte oficial.'}
 />
 
 <span class="cs-kicker">CS // CMPA · PERFIL PARLAMENTAR</span>
 
-# {vereador_info[0]?.nome_parlamentar ?? params.vereador_id}
+# {vereador_info[0]?.nome_parlamentar ?? 'Perfil parlamentar'}
+
+<ProfileSummary data={resumo} />
+
+{#if !resumo}
+<p class="cs-table-empty" role="status">{vereador_info.error || vereador_kpis.error ? 'Não foi possível carregar os dados deste perfil. Recarregue a página para tentar de novo.' : 'Carregando os dados do perfil.'}</p>
+{:else}
 
 {#if vereador_info.length > 0 && vereador_info[0].url_foto}
 <Image url={vereador_info[0].url_foto} description="Foto oficial de {vereador_info[0].nome_parlamentar}" width="110px" align="left" border=true />
@@ -285,7 +343,7 @@ order by ordem asc
 <Grid cols=4>
   <BigValue
     data={vereador_kpis}
-    value=faltas
+    value={vereador_kpis[0]?.sessoes_devidas > 0 ? 'faltas' : 'sem_registro'}
     title="Faltas em sessões"
     fmt="#,##0"
     description="Período: {vereador_kpis[0]?.periodo_faltas}. Em comissões permanentes: {vereador_kpis[0]?.faltas_comissao}."
@@ -293,7 +351,7 @@ order by ordem asc
   />
   <BigValue
     data={vereador_kpis}
-    value=total_proposicoes
+    value={vereador_kpis[0]?.total_proposicoes > 0 ? 'total_proposicoes' : 'sem_registro'}
     title="Proposições"
     fmt="#,##0"
     description="Período: {vereador_kpis[0]?.periodo_proposicoes} (autoria e coautoria)"
@@ -301,7 +359,7 @@ order by ordem asc
   />
   <BigValue
     data={vereador_kpis}
-    value=total_leis
+    value={vereador_kpis[0]?.total_proposicoes > 0 ? 'total_leis' : 'sem_registro'}
     title="Convertidas em lei"
     fmt="#,##0"
     description="Período: {vereador_kpis[0]?.periodo_proposicoes}"
@@ -309,9 +367,9 @@ order by ordem asc
   />
   <BigValue
     data={vereador_kpis}
-    value=total_gasto
+    value={vereador_kpis[0]?.gasto_ini ? 'total_gasto' : 'sem_registro'}
     title="Gasto QBM acumulado"
-    fmt="brl2"
+    fmt={vereador_kpis[0]?.gasto_ini ? 'brl2' : undefined}
     description="Período: {vereador_kpis[0]?.periodo_gastos} (débito líquido)"
     link="https://transparencia.camarapoa.rs.gov.br/gastos/vereadores"
   />
@@ -350,6 +408,7 @@ select
   vp.partido_sigla as sigla,
   coalesce(p.nome, vp.partido_sigla) as nome_partido,
   strftime(vp.valido_de, '%d/%m/%Y') as inicio_observado,
+  strftime(vp.valido_de, '%Y-%m-%d') as inicio_ordem,
   case
     when vp.atual then 'Atual'
     when vp.valido_ate is not null then strftime(vp.valido_ate, '%d/%m/%Y')
@@ -371,14 +430,20 @@ where vp.vereador_id = '${params.vereador_id}'
 order by vp.valido_de asc
 ```
 
-<DataTable data={historico_partidos} emptySet=pass emptyMessage="Sem histórico de filiação partidária registrado para este parlamentar.">
-  <Column id=sigla title="Partido" />
-  <Column id=nome_partido title="Nome do partido" />
-  <Column id=inicio_observado title="Início observado" />
-  <Column id=fim_observado title="Fim observado" />
-  <Column id=evidencia title="Evidência" />
-  <Column id=url_fonte title="Fonte" contentType=link linkLabel="CMPA ↗" openInNewTab=true />
-</DataTable>
+<CsTable
+  data={historico_partidos}
+  name="historico_partidos"
+  caption="Partidos de {vereador_info[0]?.nome_parlamentar} observados nas coletas"
+  emptyMessage="Sem histórico de filiação partidária registrado para este parlamentar."
+  columns={[
+    { id: 'sigla', title: 'Partido', rowHeader: true },
+    { id: 'nome_partido', title: 'Nome do partido', wrap: true },
+    { id: 'inicio_observado', title: 'Início observado', sortBy: 'inicio_ordem' },
+    { id: 'fim_observado', title: 'Fim observado', sortBy: 'inicio_ordem' },
+    { id: 'evidencia', title: 'Evidência', wrap: true },
+    { id: 'url_fonte', title: 'Fonte', type: 'link', text: 'CMPA ↗' }
+  ]}
+/>
 
 ---
 
@@ -404,6 +469,7 @@ order by mes, situacao
 select
   e.data,
   strftime(e.data, '%d/%m/%Y') as data_fmt,
+  strftime(e.data, '%Y-%m-%d') as data_ordem,
   case e.registro
     when 'falta_ordinaria' then 'Falta em sessão ordinária'
     when 'falta_extraordinaria' then 'Falta em sessão extraordinária'
@@ -440,16 +506,59 @@ order by e.data desc, registro
   emptyMessage="Sem registros nos relatórios de efetividade para este parlamentar."
 />
 
-<Details title="Todos os registros, dia a dia">
+<ChartNote data={faltas_mensal} table="faltas_mensal_tabela" label="tabela com os números de cada mês" />
 
-<DataTable data={registros_efetividade} rows=20 emptySet=pass emptyMessage="Nenhuma falta, licença ou justificativa registrada.">
-  <Column id=data_fmt title="Data" />
-  <Column id=registro title="Registro" wrap=true />
-  <Column id=documento title="Documento" />
-  <Column id=url_fonte title="Fonte oficial" contentType=link linkLabel="PDF ↗" openInNewTab=true />
-</DataTable>
+```sql faltas_mensal_tabela
+select
+  strftime(mes, '%m/%Y') as mes_fmt,
+  strftime(mes, '%Y-%m') as mes_ordem,
+  sessoes_devidas,
+  faltas,
+  sessoes_justificadas,
+  sessoes_licenca
+from cmpa.mart_efetividade_vereador
+where vereador_id = '${params.vereador_id}'
+order by mes desc
+```
 
-</Details>
+<details class="cs-howto cs-howto--wide">
+<summary>Tabela com os números de cada mês</summary>
+
+<CsTable
+  data={faltas_mensal_tabela}
+  name="faltas_mensal_tabela"
+  caption="Faltas, justificativas e licenças de {vereador_info[0]?.nome_parlamentar} por mês"
+  emptyMessage="Sem registros nos relatórios de efetividade para este parlamentar."
+  columns={[
+    { id: 'mes_fmt', title: 'Mês', sortBy: 'mes_ordem', rowHeader: true },
+    { id: 'sessoes_devidas', title: 'Sessões', format: 'int', description: 'Sessões ordinárias e extraordinárias em que exercia o mandato, sem contar as de licença.' },
+    { id: 'faltas', title: 'Faltas', format: 'int' },
+    { id: 'sessoes_justificadas', title: 'Justificadas', format: 'int' },
+    { id: 'sessoes_licenca', title: 'Em licença', format: 'int' }
+  ]}
+/>
+
+</details>
+
+<details class="cs-howto cs-howto--wide">
+<summary>Todos os registros, dia a dia</summary>
+
+
+<CsTable
+  data={registros_efetividade}
+  name="registros_efetividade"
+  caption="Faltas, licenças e justificativas de {vereador_info[0]?.nome_parlamentar}, dia a dia"
+  limit={20}
+  emptyMessage="Nenhuma falta, licença ou justificativa registrada."
+  columns={[
+    { id: 'data_fmt', title: 'Data', sortBy: 'data_ordem', rowHeader: true },
+    { id: 'registro', title: 'Registro', wrap: true },
+    { id: 'documento', title: 'Documento' },
+    { id: 'url_fonte', title: 'Fonte oficial', type: 'link', text: 'PDF ↗' }
+  ]}
+/>
+
+</details>
 
 ```sql faltas_recentes
 select faltas from cmpa.efetividade_ano where vereador_id = '${params.vereador_id}'
@@ -513,16 +622,24 @@ group by 1
   emptyMessage="Sem proposições registradas para este parlamentar no período."
 />
 
-<DataTable data={proposicoes_por_tipo} emptySet=pass emptyMessage="Sem proposições registradas para este parlamentar.">
-  <Column id=tipo_sigla title="Sigla" />
-  <Column id=tipo_nome title="Tipo de proposição" />
-  <Column id=total_proposicoes title="Total" fmt="#,##0" />
-  <Column id=autor_principal title="Autor principal" fmt="#,##0" />
-  <Column id=coautoria title="Coautoria" fmt="#,##0" />
-  <Column id=viraram_lei title="Viraram lei" fmt="#,##0" />
-  <Column id=taxa_lei title="Conversão %" contentType=bar fmt="pct1" barColor="var(--cs-bar-positive)" backgroundColor="var(--cs-bar-track)" />
-  <Column id=url_fonte title="Fonte" contentType=link linkLabel="CMPA ↗" openInNewTab=true />
-</DataTable>
+<ChartNote data={proposicoes_por_tipo_chart} table="proposicoes_por_tipo" label="tabela de proposições por tipo" />
+
+<CsTable
+  data={proposicoes_por_tipo}
+  name="proposicoes_por_tipo"
+  caption="Proposições de {vereador_info[0]?.nome_parlamentar} por tipo, {vereador_kpis[0]?.periodo_proposicoes}"
+  emptyMessage="Sem proposições registradas para este parlamentar."
+  columns={[
+    { id: 'tipo_sigla', title: 'Sigla', rowHeader: true },
+    { id: 'tipo_nome', title: 'Tipo de proposição', wrap: true },
+    { id: 'total_proposicoes', title: 'Total', format: 'int' },
+    { id: 'autor_principal', title: 'Autor principal', format: 'int' },
+    { id: 'coautoria', title: 'Coautoria', format: 'int' },
+    { id: 'viraram_lei', title: 'Viraram lei', format: 'int' },
+    { id: 'taxa_lei', title: 'Conversão %', format: 'pct1', bar: true },
+    { id: 'url_fonte', title: 'Fonte', type: 'link', text: 'CMPA ↗' }
+  ]}
+/>
 
 ---
 
@@ -561,6 +678,7 @@ with urls_mes as (
 select
   g.competencia,
   strftime(g.competencia, '%m/%Y') as competencia_label,
+  strftime(g.competencia, '%Y-%m') as mes_ordem,
   sum(g.valor_bruto) as valor_bruto,
   sum(g.valor_estornos) as valor_estornos,
   sum(g.valor_total) as valor_liquido,
@@ -591,6 +709,8 @@ order by g.competencia asc
   emptyMessage="Sem gastos QBM registrados para este parlamentar."
 />
 
+<ChartNote data={gastos_por_categoria} table="gastos_por_categoria" label="tabela de gastos por categoria" />
+
 <GastosCategoriaList
   data={gastos_por_categoria}
   title="Lista de gastos por categoria (QBM)"
@@ -611,27 +731,43 @@ order by g.competencia asc
   emptyMessage="Sem série mensal de gastos QBM para este parlamentar."
 />
 
-<Details title="Detalhamento por categoria oficial e série mensal QBM">
+<ChartNote data={gastos_evolucao_mensal} table="gastos_evolucao_mensal" label="tabela de gastos mês a mês" />
 
-<DataTable data={gastos_por_categoria} emptySet=pass emptyMessage="Sem gastos por categoria.">
-  <Column id=categoria title="Categoria oficial" description="Classificação raiz da despesa na Quota Básica Mensal (QBM)." />
-  <Column id=lancamentos title="Lançamentos" fmt="#,##0" />
-  <Column id=valor_bruto title="Débitos brutos" fmt="brl2" description="Soma dos débitos positivos apropriados na cota QBM antes de estornos." />
-  <Column id=valor_estornos title="Estornos" fmt="brl2" description="Ajustes e devoluções abatidos da categoria no período." />
-  <Column id=valor_liquido title="Valor líquido" contentType=bar fmt="brl2" barColor="var(--cs-bar-info)" backgroundColor="var(--cs-bar-track)" description="Débitos brutos menos estornos (regime operacional QBM)." />
-</DataTable>
+<details class="cs-howto cs-howto--wide">
+<summary>Detalhamento por categoria oficial e série mensal QBM</summary>
 
-<DataTable data={gastos_evolucao_mensal} rows=24 emptySet=pass emptyMessage="Sem lançamentos mensais para este parlamentar.">
-  <Column id=competencia_label title="Competência" />
-  <Column id=valor_bruto title="Débitos brutos" fmt="brl2" description="Soma dos débitos positivos apropriados no mês." />
-  <Column id=valor_estornos title="Estornos" fmt="brl2" description="Ajustes positivos e estornos abatidos no mês." />
-  <Column id=valor_liquido title="Valor líquido" fmt="brl2" description="Débitos brutos menos estornos calculados no modelo." />
-  <Column id=total_portal title="Total no portal" fmt="brl2" description="Agregado mensal informado diretamente pela portal-api da CMPA." />
-  <Column id=cota_mensal title="Cota mensal" fmt="brl2" description="Valor total da Quota Básica Mensal disponível ao gabinete no mês." />
-  <Column id=url_fonte title="Fonte (API QBM)" contentType=link linkLabel="JSON CMPA ↗" openInNewTab=true />
-</DataTable>
 
-</Details>
+<CsTable
+  data={gastos_por_categoria}
+  name="gastos_por_categoria"
+  caption="Gastos de {vereador_info[0]?.nome_parlamentar} por categoria, {vereador_kpis[0]?.periodo_gastos}"
+  emptyMessage="Sem gastos por categoria."
+  columns={[
+    { id: 'categoria', title: 'Categoria oficial', wrap: true, rowHeader: true, description: 'Classificação raiz da despesa na Quota Básica Mensal (QBM).' },
+    { id: 'lancamentos', title: 'Lançamentos', format: 'int' },
+    { id: 'valor_bruto', title: 'Débitos brutos', format: 'brl', description: 'Soma dos débitos positivos apropriados na cota QBM antes de estornos.' },
+    { id: 'valor_estornos', title: 'Estornos', format: 'brl', description: 'Ajustes e devoluções abatidos da categoria no período.' },
+    { id: 'valor_liquido', title: 'Valor líquido', format: 'brl', bar: true, description: 'Débitos brutos menos estornos (regime operacional QBM).' }
+  ]}
+/>
+
+<CsTable
+  data={gastos_evolucao_mensal}
+  name="gastos_evolucao_mensal"
+  caption="Gastos de {vereador_info[0]?.nome_parlamentar} mês a mês, {vereador_kpis[0]?.periodo_gastos}"
+  emptyMessage="Sem lançamentos mensais para este parlamentar."
+  columns={[
+    { id: 'competencia_label', title: 'Competência', sortBy: 'mes_ordem', rowHeader: true },
+    { id: 'valor_bruto', title: 'Débitos brutos', format: 'brl', description: 'Soma dos débitos positivos apropriados no mês.' },
+    { id: 'valor_estornos', title: 'Estornos', format: 'brl', description: 'Ajustes positivos e estornos abatidos no mês.' },
+    { id: 'valor_liquido', title: 'Valor líquido', format: 'brl', description: 'Débitos brutos menos estornos calculados no modelo.' },
+    { id: 'total_portal', title: 'Total no portal', format: 'brl', empty: 'Sem registro', description: 'Agregado mensal informado diretamente pela portal-api da CMPA.' },
+    { id: 'cota_mensal', title: 'Cota mensal', format: 'brl', empty: 'Sem registro', description: 'Valor total da Quota Básica Mensal disponível ao gabinete no mês.' },
+    { id: 'url_fonte', title: 'Fonte oficial', type: 'link', text: 'JSON CMPA ↗' }
+  ]}
+/>
+
+</details>
 
 {#if vereador_info[0]?.em_atividade && gastos_evolucao_mensal.length > 0}
 <WriteLink topic="gastos" office={params.vereador_id} label="Perguntar sobre um gasto" />
@@ -647,6 +783,7 @@ A Câmara indeniza até 1.900 km por mês a quem usa o próprio carro no mandato
 select
   competencia,
   strftime(competencia, '%m/%Y') as competencia_fmt,
+  strftime(competencia, '%Y-%m') as mes_ordem,
   km,
   valor,
   url_fonte
@@ -674,16 +811,26 @@ order by competencia
   <ReferenceLine y=1900 label="Limite" hideValue=true />
 </BarChart>
 
-<Details title="Quilometragem e valor de cada mês">
+<ChartNote data={km_mensal} table="km_mensal" label="tabela com a quilometragem de cada mês" />
 
-<DataTable data={km_mensal} rows=24 emptySet=pass emptyMessage="Nenhuma indenização por uso de carro particular.">
-  <Column id=competencia_fmt title="Mês" />
-  <Column id=km title="Quilômetros" fmt="#,##0" />
-  <Column id=valor title="Valor" fmt="brl2" />
-  <Column id=url_fonte title="Fonte oficial" contentType=link linkLabel="JSON CMPA ↗" openInNewTab=true />
-</DataTable>
+<details class="cs-howto cs-howto--wide">
+<summary>Quilometragem e valor de cada mês</summary>
 
-</Details>
+
+<CsTable
+  data={km_mensal}
+  name="km_mensal"
+  caption="Quilômetros indenizados a {vereador_info[0]?.nome_parlamentar}, mês a mês"
+  emptyMessage="Nenhuma indenização por uso de carro particular."
+  columns={[
+    { id: 'competencia_fmt', title: 'Mês', sortBy: 'mes_ordem', rowHeader: true },
+    { id: 'km', title: 'Quilômetros', format: 'int' },
+    { id: 'valor', title: 'Valor', format: 'brl' },
+    { id: 'url_fonte', title: 'Fonte oficial', type: 'link', text: 'JSON CMPA ↗' }
+  ]}
+/>
+
+</details>
 
 {#if vereador_info[0]?.em_atividade && km_mensal.length > 0}
 <WriteLink topic="gastos" office={params.vereador_id} expense="veiculo" label="Perguntar sobre a quilometragem" />
@@ -697,11 +844,12 @@ order by competencia
 select
   p.data_protocolo,
   strftime(p.data_protocolo, '%d/%m/%Y') as data_protocolo_fmt,
+  strftime(p.data_protocolo, '%Y-%m-%d') as data_ordem,
   p.tipo_sigla || ' ' || printf('%d', cast(p.numero as bigint)) || '/' || printf('%d', cast(p.ano as bigint)) as proposicao,
   p.ementa,
   case when fa.autor_principal then 'Autor principal' else 'Coautor' end as papel,
   p.situacao,
-  coalesce(p.norma_gerada, '—') as norma_gerada,
+  p.norma_gerada,
   case when v.situacao_atual is not null
     then '/escreva?assunto=proposicao&vereador=' || v.vereador_id || '&proposicao=' || p.proposicao_sk
   end as link_escrever,
@@ -714,13 +862,27 @@ order by p.data_protocolo desc, p.processo_id desc
 limit 100
 ```
 
-<DataTable data={ultimas_proposicoes} search=true rows=15 emptySet=pass emptyMessage="Sem proposições registradas para este parlamentar.">
-  <Column id=data_protocolo_fmt title="Protocolo" />
-  <Column id=proposicao title="Proposição" />
-  <Column id=ementa title="Ementa" wrap=true />
-  <Column id=papel title="Papel" />
-  <Column id=situacao title="Situação" />
-  <Column id=norma_gerada title="Norma" />
-  <Column id=link_escrever title="Opinar" contentType=link linkLabel="Escrever" />
-  <Column id=url_processo title="Processo" contentType=link linkLabel="CMPA ↗" openInNewTab=true />
-</DataTable>
+{#if vereador_kpis[0]?.total_proposicoes > 100}
+<p class="cs-section-note">A tabela traz as 100 mais recentes de {vereador_kpis[0].total_proposicoes}. As demais estão na <a class="markdown" href="https://www.camarapoa.rs.gov.br/processos" target="_blank" rel="noopener noreferrer">busca de processos da Câmara ↗</a>.</p>
+{/if}
+
+<CsTable
+  data={ultimas_proposicoes}
+  name="ultimas_proposicoes"
+  caption="Proposições mais recentes de {vereador_info[0]?.nome_parlamentar}"
+  search={true}
+  limit={15}
+  emptyMessage="Sem proposições registradas para este parlamentar."
+  columns={[
+    { id: 'data_protocolo_fmt', title: 'Protocolo', sortBy: 'data_ordem' },
+    { id: 'proposicao', title: 'Proposição', rowHeader: true },
+    { id: 'ementa', title: 'Ementa', wrap: true },
+    { id: 'papel', title: 'Papel' },
+    { id: 'situacao', title: 'Situação', wrap: true },
+    { id: 'norma_gerada', title: 'Norma', wrap: true, empty: 'Sem norma' },
+    ...(vereador_info[0]?.em_atividade ? [{ id: 'link_escrever', title: 'Opinar', type: 'link', text: 'Escrever' }] : []),
+    { id: 'url_processo', title: 'Processo', type: 'link', text: 'CMPA ↗' }
+  ]}
+/>
+
+{/if}

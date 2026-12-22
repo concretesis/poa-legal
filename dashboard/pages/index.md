@@ -89,7 +89,7 @@ select
   sessoes_extraordinarias,
   url_relatorio,
   url_adendo,
-  case when url_adendo is not null then 'PDF ↗' end as adendo
+  strftime(mes, '%Y-%m') as mes_ordem
 from cmpa.dim_relatorio_efetividade
 where ano = (select max(ano) from cmpa.dim_relatorio_efetividade)
 order by mes desc
@@ -196,6 +196,8 @@ mensal as (
   from cmpa.mart_gastos_vereador mg, ano_ref
   where mg.ano = ano_ref.ano
   group by 1, 2
+  union all
+  select vereador_sk, competencia, gasto_mes, cota_mes from cmpa.gasto_zero, ano_ref where gasto_zero.ano = ano_ref.ano
 ),
 ativos as (
   select
@@ -203,7 +205,7 @@ ativos as (
     v.vereador_id,
     v.nome_parlamentar,
     coalesce(v.partido_sigla_atual, '—') as partido,
-    coalesce(sum(m.gasto_mes), 0.0) as gasto_ano,
+    sum(m.gasto_mes) as gasto_ano,
     coalesce(sum(m.cota_mes), 0.0) as cota_ano,
     count(m.competencia) as meses_com_gasto,
     coalesce(v.url_perfil, 'https://transparencia.camarapoa.rs.gov.br/gastos/vereadores') as url_fonte
@@ -212,8 +214,11 @@ ativos as (
   where v.situacao_atual in ('titular', 'suplente_em_exercicio')
   group by 1, 2, 3, 4, v.url_perfil
 ),
-zeros as (
-  select count(*) as qtd_zero from ativos where gasto_ano <= 0
+sem_registro as (
+  select
+    count(*) filter (where gasto_ano is null) as qtd,
+    count(*) filter (where gasto_ano <= 0) as zerados
+  from ativos
 ),
 menor_pos as (
   select *
@@ -225,13 +230,15 @@ menor_pos as (
 maior as (
   select *
   from ativos
-  order by gasto_ano desc, nome_parlamentar asc
+  order by gasto_ano desc nulls last, nome_parlamentar asc
   limit 1
 )
 select
   menor_pos.nome_parlamentar || ' (' || menor_pos.partido || ')' as menor_headline,
   menor_pos.gasto_ano as menor_metric,
-  printf('%d meses com débito QBM · outros %d sem gasto QBM', cast(menor_pos.meses_com_gasto as bigint), cast(zeros.qtd_zero as bigint)) as menor_sublabel,
+  printf('%d meses com débito QBM', cast(menor_pos.meses_com_gasto as bigint))
+    || case when sem_registro.zerados > 0 then printf(' · outros %d com gasto zero', cast(sem_registro.zerados as bigint)) else '' end
+    || case when sem_registro.qtd > 0 then printf(' · %d sem registro na cota', cast(sem_registro.qtd as bigint)) else '' end as menor_sublabel,
   round((menor_pos.gasto_ano / nullif(menor_pos.cota_ano, 0)) * 100.0, 1) as menor_pct,
   '/vereadores/' || menor_pos.vereador_id as menor_profile_url,
   'https://transparencia.camarapoa.rs.gov.br/gastos/vereadores' as menor_source_url,
@@ -241,7 +248,7 @@ select
   round((maior.gasto_ano / nullif(maior.cota_ano, 0)) * 100.0, 1) as maior_pct,
   '/vereadores/' || maior.vereador_id as maior_profile_url,
   'https://transparencia.camarapoa.rs.gov.br/gastos/vereadores' as maior_source_url
-from menor_pos, maior, zeros
+from menor_pos, maior, sem_registro
 ```
 
 ```sql top10_gastos_ano
@@ -505,6 +512,8 @@ limit 1
   subtitle="Número de sessões, {periodo_faltas[0]?.periodo}"
 />
 
+<ChartNote data={faltas_grafico} table="faltas_tabela" label="tabela com os números de cada vereador" />
+
 <details class="cs-howto">
 <summary>Como esses números são calculados</summary>
 
@@ -520,27 +529,42 @@ Só entram na comparação os vereadores que exerciam o mandato em pelo menos me
 
 </details>
 
-<Details title="Tabela com os números de cada vereador">
-<DataTable data={faltas_tabela} rows=40 search=true sortable=true>
-  <Column id=link_perfil title="Vereador" contentType=link linkLabel=nome_parlamentar />
-  <Column id=partido title="Partido" />
-  <Column id=faltas title="Faltas" fmt="#,##0" />
-  <Column id=taxa_faltas title="% de faltas" fmt="pct1" description="Faltas sobre as sessões em que exercia o mandato, sem contar as de licença." />
-  <Column id=sessoes_justificadas title="Justificadas" fmt="#,##0" />
-  <Column id=sessoes_licenca title="Em licença" fmt="#,##0" />
-  <Column id=faltas_comissao title="Faltas em comissões" fmt="#,##0" description="Reuniões de comissões permanentes. Não entram no gráfico nem no percentual." />
-</DataTable>
-</Details>
+<details class="cs-howto cs-howto--wide">
+<summary>Tabela com os números de cada vereador</summary>
 
-<Details title="Relatórios oficiais usados">
-<DataTable data={relatorios_efetividade} rows=12>
-  <Column id=mes_fmt title="Mês" />
-  <Column id=sessoes_ordinarias title="Ordinárias" fmt="#,##0" />
-  <Column id=sessoes_extraordinarias title="Extraordinárias" fmt="#,##0" />
-  <Column id=url_relatorio title="Relatório" contentType=link linkLabel="PDF ↗" openInNewTab=true />
-  <Column id=url_adendo title="Adendo" contentType=link linkLabel=adendo openInNewTab=true />
-</DataTable>
-</Details>
+<CsTable
+  data={faltas_tabela}
+  name="faltas_tabela"
+  caption="Faltas, justificativas e licenças de cada vereador, {periodo_faltas[0]?.periodo}"
+  search={true}
+  columns={[
+    { id: 'link_perfil', title: 'Vereador', type: 'link', label: 'nome_parlamentar', rowHeader: true },
+    { id: 'partido', title: 'Partido' },
+    { id: 'faltas', title: 'Faltas', format: 'int' },
+    { id: 'taxa_faltas', title: '% de faltas', format: 'pct1', description: 'Faltas sobre as sessões em que exercia o mandato, sem contar as de licença.' },
+    { id: 'sessoes_justificadas', title: 'Justificadas', format: 'int' },
+    { id: 'sessoes_licenca', title: 'Em licença', format: 'int' },
+    { id: 'faltas_comissao', title: 'Faltas em comissões', format: 'int', description: 'Reuniões de comissões permanentes. Não entram no gráfico nem no percentual.' }
+  ]}
+/>
+</details>
+
+<details class="cs-howto cs-howto--wide">
+<summary>Relatórios oficiais usados</summary>
+
+<CsTable
+  data={relatorios_efetividade}
+  name="relatorios_efetividade"
+  caption="Relatórios mensais de efetividade publicados pela Câmara"
+  columns={[
+    { id: 'mes_fmt', title: 'Mês', sortBy: 'mes_ordem', rowHeader: true },
+    { id: 'sessoes_ordinarias', title: 'Ordinárias', format: 'int' },
+    { id: 'sessoes_extraordinarias', title: 'Extraordinárias', format: 'int' },
+    { id: 'url_relatorio', title: 'Relatório', type: 'link', text: 'PDF ↗' },
+    { id: 'url_adendo', title: 'Adendo', type: 'link', text: 'PDF ↗' }
+  ]}
+/>
+</details>
 
 </QuestionSection>
 
@@ -562,6 +586,34 @@ Só entram na comparação os vereadores que exerciam o mandato em pelo menos me
   title="Proposições por tipo em {resumo_geral[0]?.ano_referencia}"
   subtitle="Tipos com pelo menos 5 proposições no ano"
 />
+
+<ChartNote data={proposicoes_tipo_nome} table="proposicoes_tipo_tabela" label="tabela com as proposições de cada tipo" />
+
+```sql proposicoes_tipo_tabela
+select
+  tipo_nome,
+  cast(sum(quantidade) as integer) as total,
+  cast(sum(quantidade) filter (where situacao = 'Virou lei') as integer) as viraram_lei
+from ${proposicoes_tipo_nome}
+group by 1
+order by total desc, tipo_nome
+```
+
+<details class="cs-howto cs-howto--wide">
+<summary>Tabela com as proposições de cada tipo</summary>
+
+<CsTable
+  data={proposicoes_tipo_tabela}
+  name="proposicoes_tipo_tabela"
+  caption="Proposições por tipo em {resumo_geral[0]?.ano_referencia}, nos tipos com pelo menos 5 no ano"
+  columns={[
+    { id: 'tipo_nome', title: 'Tipo', rowHeader: true, wrap: true },
+    { id: 'total', title: 'Total', format: 'int' },
+    { id: 'viraram_lei', title: 'Viraram lei', format: 'int' }
+  ]}
+/>
+
+</details>
 
 <details class="cs-howto">
 <summary>O que conta como proposição</summary>
@@ -592,6 +644,32 @@ Proposição é todo documento que um vereador ou o Executivo apresenta para a C
   subtitle="De {periodo_gastos_mensais[0]?.intervalo}. O mês em curso entra quando fechar."
 />
 
+<ChartNote data={gastos_mensais_camara} table="gastos_mensais_tabela" label="tabela com os gastos de cada mês" />
+
+```sql gastos_mensais_tabela
+select
+  strftime(competencia, '%m/%Y') as mes,
+  strftime(competencia, '%Y-%m') as mes_ordem,
+  gasto_total_mes
+from ${gastos_mensais_camara}
+order by competencia desc
+```
+
+<details class="cs-howto cs-howto--wide">
+<summary>Tabela com os gastos de cada mês</summary>
+
+<CsTable
+  data={gastos_mensais_tabela}
+  name="gastos_mensais_tabela"
+  caption="Gastos de todos os gabinetes na cota mensal, de {periodo_gastos_mensais[0]?.intervalo}"
+  columns={[
+    { id: 'mes', title: 'Mês', sortBy: 'mes_ordem', rowHeader: true },
+    { id: 'gasto_total_mes', title: 'Gasto', format: 'brl' }
+  ]}
+/>
+
+</details>
+
 <GastosCategoriaList
   data={gastos_por_categoria_camara}
   title="Com o que o dinheiro foi gasto em {resumo_geral[0]?.ano_referencia}"
@@ -612,6 +690,23 @@ Proposição é todo documento que um vereador ou o Executivo apresenta para a C
   title="Os 10 gabinetes que mais usaram a cota em {resumo_geral[0]?.ano_referencia}"
   subtitle="Período: {resumo_geral[0]?.periodo_gastos}"
 />
+
+<ChartNote data={top10_gastos_ano} table="top10_gastos_ano" label="tabela com os valores dos 10 gabinetes" />
+
+<details class="cs-howto cs-howto--wide">
+<summary>Tabela com os valores dos 10 gabinetes</summary>
+
+<CsTable
+  data={top10_gastos_ano}
+  name="top10_gastos_ano"
+  caption="Gabinetes que mais usaram a cota mensal, {resumo_geral[0]?.periodo_gastos}"
+  columns={[
+    { id: 'parlamentar', title: 'Gabinete', rowHeader: true },
+    { id: 'gasto_total', title: 'Gasto', format: 'brl' }
+  ]}
+/>
+
+</details>
 
 <details class="cs-howto">
 <summary>O que é a cota mensal</summary>

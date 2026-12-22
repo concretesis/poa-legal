@@ -110,6 +110,8 @@ gasto_mensal as (
   from cmpa.mart_gastos_vereador mg, ano_ref
   where mg.ano = ano_ref.ano
   group by 1, 2
+  union all
+  select vereador_sk, competencia, gasto_mes, cota_mes from cmpa.gasto_zero, ano_ref where gasto_zero.ano = ano_ref.ano
 ),
 gasto_agg as (
   select
@@ -146,11 +148,13 @@ select
     when 'licenciado' then 'Licenciado'
     else 'Histórico / outro'
   end as situacao,
-  e.faltas,
-  e.taxa_faltas,
+  -- Sem sessão no mandato, zero falta não quer dizer nada: fica nulo e vira "Sem registro".
+  case when e.sessoes_devidas > 0 then e.faltas end as faltas,
+  case when e.sessoes_devidas > 0 then e.taxa_faltas end as taxa_faltas,
   coalesce(pr.proposicoes_ano, 0) as proposicoes_ano,
-  coalesce(g.gasto_ano, 0.0) as gasto_ano,
-  coalesce(g.uso_cota_pct, 0.0) as uso_cota_pct,
+  -- Nulo vira "Sem registro" na tabela; zero só quando a Câmara informa zero (gasto_zero).
+  g.gasto_ano,
+  g.uso_cota_pct,
   nullif(trim(both ' · ' from concat_ws(' · ',
     case when e.comparavel and e.faltas = 0 then 'Nenhuma Falta' end,
     case when e.comparavel and e.faltas > 0 and e.faltas = extremos.max_faltas then 'Mais Faltas' end,
@@ -158,7 +162,8 @@ select
     case when pr.proposicoes_ano = extremos.max_props and pr.proposicoes_ano > 0 then 'Mais Proposições' end,
     case when v.situacao_atual in ('titular', 'suplente_em_exercicio') and g.gasto_ano >= extremos.max_gasto_ativo and g.gasto_ano > 0 then 'Maior QBM' end,
     case when v.situacao_atual in ('titular', 'suplente_em_exercicio') and g.gasto_ano is not null and g.gasto_ano > 0 and g.gasto_ano <= extremos.min_gasto_pos_ativo + 0.01 then 'Menor QBM' end,
-    case when v.situacao_atual in ('titular', 'suplente_em_exercicio') and coalesce(g.gasto_ano, 0) <= 0 then 'R$ 0 QBM' end,
+    case when v.situacao_atual in ('titular', 'suplente_em_exercicio') and g.gasto_ano is null then 'Sem registro na cota' end,
+    case when v.situacao_atual in ('titular', 'suplente_em_exercicio') and g.gasto_ano <= 0 then 'R$ 0 QBM' end,
     case when tp.vereador_sk is not null then 'Troca de Partido' end
   )), '') as destaques_raw,
   coalesce(nullif(trim(both ' · ' from concat_ws(' · ',
@@ -168,7 +173,8 @@ select
     case when pr.proposicoes_ano = extremos.max_props and pr.proposicoes_ano > 0 then 'Mais Proposições' end,
     case when v.situacao_atual in ('titular', 'suplente_em_exercicio') and g.gasto_ano >= extremos.max_gasto_ativo and g.gasto_ano > 0 then 'Maior QBM' end,
     case when v.situacao_atual in ('titular', 'suplente_em_exercicio') and g.gasto_ano is not null and g.gasto_ano > 0 and g.gasto_ano <= extremos.min_gasto_pos_ativo + 0.01 then 'Menor QBM' end,
-    case when v.situacao_atual in ('titular', 'suplente_em_exercicio') and coalesce(g.gasto_ano, 0) <= 0 then 'R$ 0 QBM' end,
+    case when v.situacao_atual in ('titular', 'suplente_em_exercicio') and g.gasto_ano is null then 'Sem registro na cota' end,
+    case when v.situacao_atual in ('titular', 'suplente_em_exercicio') and g.gasto_ano <= 0 then 'R$ 0 QBM' end,
     case when tp.vereador_sk is not null then 'Troca de Partido' end
   )), ''), '—') as destaques,
   coalesce(v.url_perfil, 'https://www.camarapoa.rs.gov.br/vereadores') as url_fonte
@@ -198,27 +204,35 @@ select printf('%d', count(*)) as qtd from ${lista_vereadores}
 
 <p class="cs-section-note">{total_listados[0]?.qtd} parlamentares no filtro atual. A busca aceita nome, partido ou destaque (por exemplo, "Mais Leis").</p>
 
-<DataTable data={lista_vereadores} search=true sortable=true rows=50 emptyMessage="Nenhum vereador encontrado para o filtro selecionado.">
-  <Column id=url_foto title="Foto" contentType=image height=36px alt=nome_parlamentar />
-  <Column id=link_perfil title="Vereador" contentType=link linkLabel=nome_parlamentar />
-  <Column id=partido title="Partido" />
-  <Column id=destaques title="Destaques" wrap=true />
-  <Column id=situacao title="Situação" wrap=true />
-  <Column id=faltas title="Faltas" fmt="#,##0" description="Faltas em sessões ordinárias e extraordinárias, {periodos_vereadores[0]?.periodo_faltas}." />
-  <Column id=taxa_faltas title="% de faltas" fmt="pct1" description="Faltas sobre as sessões em que exercia o mandato, sem contar as de licença." />
-  <Column id=proposicoes_ano title="Proposições" description="Protocoladas em {periodos_vereadores[0]?.ano_referencia}, como autor ou coautor." contentType=bar fmt="#,##0" barColor="var(--cs-bar-info)" backgroundColor="var(--cs-bar-track)" />
-  <Column id=gasto_ano title="Gasto QBM" fmt="brl2" description="Ano de {periodos_vereadores[0]?.ano_referencia}. Soma líquida de débitos na Quota Básica Mensal (QBM), descontados estornos. Distinto de empenhado/pago orçamentário." />
-  <Column id=uso_cota_pct title="Uso cota" contentType=bar fmt="pct1" barColor="var(--cs-bar-info)" backgroundColor="var(--cs-bar-track)" description="Percentual utilizado da soma das cotas mensais (QBM) nos meses em que o gabinete teve lançamentos." />
-  <Column id=url_fonte title="Fonte" contentType=link linkLabel="CMPA ↗" openInNewTab=true />
-</DataTable>
+<CsTable
+  data={lista_vereadores}
+  name="lista_vereadores"
+  caption="Faltas ({periodos_vereadores[0]?.periodo_faltas}), proposições ({periodos_vereadores[0]?.ano_referencia}) e gastos ({periodos_vereadores[0]?.periodo_gastos}) de cada vereador"
+  search={true}
+  searchLabel="Buscar por nome, partido ou destaque"
+  emptyMessage="Nenhum vereador encontrado para o filtro selecionado."
+  columns={[
+    { id: 'url_foto', title: 'Foto', type: 'image' },
+    { id: 'link_perfil', title: 'Vereador', type: 'link', label: 'nome_parlamentar', rowHeader: true },
+    { id: 'partido', title: 'Partido' },
+    { id: 'destaques', title: 'Destaques', wrap: true },
+    { id: 'situacao', title: 'Situação', wrap: true },
+    { id: 'faltas', title: 'Faltas', format: 'int', empty: 'Sem registro' },
+    { id: 'taxa_faltas', title: '% de faltas', format: 'pct1', empty: 'Sem registro' },
+    { id: 'proposicoes_ano', title: 'Proposições', format: 'int', bar: true },
+    { id: 'gasto_ano', title: 'Gasto QBM', format: 'brl', empty: 'Sem registro' },
+    { id: 'uso_cota_pct', title: 'Uso cota', format: 'pct1', bar: true, empty: 'Sem registro' },
+    { id: 'url_fonte', title: 'Fonte', type: 'link', text: 'CMPA ↗' }
+  ]}
+/>
 
 <details class="cs-howto">
 <summary>Como ler a tabela</summary>
 
-- **Faltas**: ausências registradas como falta no relatório mensal de efetividade da Câmara. Sessões justificadas ou em licença ficam de fora.
+- **Faltas**: ausências registradas como falta no relatório mensal de efetividade da Câmara. Sessões justificadas ou em licença ficam de fora. "Sem registro" quer dizer que não houve sessão no período em que exercia o mandato.
 - **% de faltas**: faltas sobre as sessões em que o vereador exercia o mandato, sem contar as de licença. Os destaques de faltas só comparam quem exercia o mandato em pelo menos metade das sessões do ano, para não colocar suplentes de passagem ao lado de titulares.
 - **Proposições**: protocoladas no ano de referência com o vereador como autor ou coautor.
-- **Gasto QBM**: soma dos débitos na Quota Básica Mensal do gabinete, já descontados os estornos. Não é o mesmo que despesa empenhada ou paga no orçamento.
+- **Gasto QBM**: soma dos débitos na Quota Básica Mensal do gabinete, já descontados os estornos. Não é o mesmo que despesa empenhada ou paga no orçamento. R$ 0,00 é o gasto informado pela Câmara; "Sem registro" quer dizer que o gabinete não aparece na fonte. Nenhum dos dois entra no uso médio da cota, que só conta meses com lançamentos.
 - **Uso cota**: quanto do total das cotas mensais foi usado, contando só os meses em que o gabinete teve lançamentos.
 - **Destaques**: marcas factuais (maior ou menor valor do período, troca de partido). Não são juízo de valor.
 
@@ -273,16 +287,24 @@ from cmpa.km_veiculo
   <ReferenceLine y=1900 label="Limite" hideValue=true />
 </BarChart>
 
-<DataTable data={km_vereador} search=true sortable=true rows=50>
-  <Column id=link_perfil title="Vereador" contentType=link linkLabel=nome_parlamentar />
-  <Column id=partido title="Partido" />
-  <Column id=meses title="Meses com pedido" fmt="#,##0" />
-  <Column id=km_medio title="Média (km)" fmt="#,##0" />
-  <Column id=km_menor title="Menor (km)" fmt="#,##0" />
-  <Column id=km_maior title="Maior (km)" fmt="#,##0" />
-  <Column id=meses_limite title="Meses no limite" fmt="#,##0" description="Meses com 1.900 km, o máximo que a Câmara indeniza." />
-  <Column id=valor_total title="Total recebido" fmt="brl2" />
-</DataTable>
+<ChartNote data={km_vereador} table="km_vereador" label="tabela de quilômetros por vereador" />
+
+<CsTable
+  data={km_vereador}
+  name="km_vereador"
+  caption="Quilômetros indenizados por vereador"
+  search={true}
+  columns={[
+    { id: 'link_perfil', title: 'Vereador', type: 'link', label: 'nome_parlamentar', rowHeader: true },
+    { id: 'partido', title: 'Partido' },
+    { id: 'meses', title: 'Meses com pedido', format: 'int' },
+    { id: 'km_medio', title: 'Média (km)', format: 'int' },
+    { id: 'km_menor', title: 'Menor (km)', format: 'int' },
+    { id: 'km_maior', title: 'Maior (km)', format: 'int' },
+    { id: 'meses_limite', title: 'Meses no limite', format: 'int', description: 'Meses com 1.900 km, o máximo que a Câmara indeniza.' },
+    { id: 'valor_total', title: 'Total recebido', format: 'brl' }
+  ]}
+/>
 
 <details class="cs-howto">
 <summary>Como ler esses números</summary>
@@ -301,23 +323,22 @@ from cmpa.km_veiculo
 select
   vereador_id,
   nome_parlamentar,
-  coalesce(partido_sigla_atual, '—') as partido,
+  partido_sigla_atual as partido,
   '/vereadores/' || vereador_id as link_perfil
 from cmpa.dim_vereador
-order by nome_parlamentar asc
+order by strip_accents(nome_parlamentar) asc
 ```
 
-<nav class="sr-only" aria-label="Índice completo de perfis parlamentares">
+<QuestionSection id="perfis" question="Todos os perfis">
+
+<p class="cs-answer">Inclui suplentes que já assumiram e nomes que só aparecem em registros antigos ou em coautorias.</p>
+
+<nav class="cs-profile-index" aria-label="Todos os perfis">
+<ul>
 {#each todos_perfis_link as item}
-  <Link url={'/vereadores/' + item.vereador_id} label={item.nome_parlamentar} />
+<li><a href={item.link_perfil}>{item.nome_parlamentar}</a>{item.partido ? ` (${item.partido})` : ''}</li>
 {/each}
+</ul>
 </nav>
 
-<Details title="Índice completo de perfis individuais (inclui suplentes e registros históricos)">
-
-<DataTable data={todos_perfis_link} search=true rows=100>
-  <Column id=link_perfil title="Vereador" contentType=link linkLabel=nome_parlamentar />
-  <Column id=partido title="Partido" />
-</DataTable>
-
-</Details>
+</QuestionSection>

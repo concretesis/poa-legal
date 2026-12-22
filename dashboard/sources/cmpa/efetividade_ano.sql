@@ -34,7 +34,7 @@ select
   cast(sum(m.faltas_comissao) as integer) as faltas_comissao,
   cast(sum(m.faltas) as double) / nullif(sum(m.sessoes_devidas), 0) as taxa_faltas,
   -- Suplente de passagem não entra em comparação nem em destaque.
-  sum(m.sessoes_periodo) >= ceil(max(p.sessoes_ano) * 0.5) as comparavel
+  sum(m.sessoes_periodo) >= ceil(max(p.sessoes_ano) * 0.5) and sum(m.sessoes_devidas) > 0 as comparavel
 from read_parquet('../data/export/mart_efetividade_vereador.parquet') m
 join periodo p on m.ano = p.ano
 cross join meses

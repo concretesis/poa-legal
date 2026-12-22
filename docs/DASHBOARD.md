@@ -21,9 +21,11 @@ Segue o **Concretesis Design System** (`Light / Monochrome` como padrão — fun
 - Seção "Como cada vereador aparece nos registros?" com filtro de situação e a tabela: foto, nome, partido, destaques, situação, faltas, % de faltas, proposições no ano (barra), gasto QBM no ano, uso da cota % (barra) e link para a CMPA
 - Ordenável e com busca (inclusive por destaque); "Como ler a tabela" recolhível explica cada coluna
 - Seção "Quantos quilômetros cada um declara por mês?": média mensal de quilômetros indenizados por vereador, com o limite de 1.900 km, e tabela com menor, maior, meses no limite e total recebido
-- Cabeçalhos curtos (o ano vai na dica da coluna) para a tabela caber sem rolagem lateral no desktop
+- Cabeçalhos curtos (o período vai na legenda da tabela) para a tabela caber sem rolagem lateral no desktop
+- Seção "Todos os perfis": índice visível com link para cada perfil publicado, inclusive suplentes e registros históricos
 
 ### `/vereadores/[vereador_id]` Perfil
+- Resumo citável logo abaixo do nome (`ProfileSummary.svelte`), com link para as fontes e para `/como-funciona`; ver "Dados no HTML"
 - Faixa de badges factuais do parlamentar e 3 barras de porcentagem de resumo (faltas, conversão em lei, uso da cota QBM)
 - Histórico de partidos (linha do tempo)
 - Faltas, justificativas e licenças mês a mês (barras empilhadas) e todos os registros, com link para o PDF
@@ -77,6 +79,18 @@ Segue o **Concretesis Design System** (`Light / Monochrome` como padrão — fun
 - O script marca o HTML como `pt-BR` (o modelo do Evidence é fixo em inglês) e usa o `og.title` no `<title>`; o `title` do frontmatter continua curto, para o menu e o topo da página. O layout repete o título no navegador.
 - Se o Evidence mudar o modelo de HTML, o build para com um erro `seo:`. Ajuste o script e `tests/seo.test.js`.
 - Endereço canônico e dados estruturados ficam em `pages/+layout.svelte` e `components/site.js`. O `/dbt/` recebe `noindex` no `pipeline.yml`.
+
+## Dados no HTML (buscadores e robôs sem JavaScript)
+
+- **Tabelas:** use sempre `components/CsTable.svelte`, nunca o `DataTable` do Evidence. No build, o `DataTable` monta as linhas antes de conhecer as colunas e publica a tabela vazia. O `CsTable` recebe as colunas prontas e põe todas as linhas no HTML, com `<caption>`, `<thead>` e `<th scope>`. Formato, busca, ordem e CSV ficam em `components/tableData.js`.
+- **Tabelas longas:** `limit={15}` mostra as primeiras linhas e o botão "Mostrar todas". As outras já estão no HTML, e sem JavaScript aparecem todas.
+- **Recolhíveis:** use `<details class="cs-howto cs-howto--wide">`. O `<Details>` do Evidence só gera o conteúdo depois do clique.
+- **Gráficos:** o Evidence só os desenha no navegador. Todo gráfico precisa ter os mesmos números em um `CsTable` da página e, logo abaixo, um `<ChartNote data={consulta} table="nome" label="tabela com ..." />`: a legenda visível que leva à tabela. `scripts/seo.mjs` tira do HTML o "Loading..." oculto do Evidence.
+- **Zero e "Sem registro" na cota:** R$ 0,00 só aparece quando a Câmara informa zero no ano inteiro (`sources/cmpa/gasto_zero.sql`, a partir de `mart_cota_vereador`). Gabinete que não está na fonte aparece como "Sem registro" na tabela, no CSV, nos cartões e no selo. Nenhum dos dois entra no uso médio nem no menor gasto. Use `empty: 'Sem registro'` na coluna e não aplique `coalesce(..., 0)` ao gasto.
+- **Faltas sem sessão:** o período das faltas só conta meses com `sessoes_periodo > 0`. Em `/vereadores`, quem não tem sessão devida no ano aparece como "Sem registro", não com 0 falta.
+- **Perfil incompleto:** `profileData()` só devolve dados com as duas consultas carregadas, sem erro, do mesmo vereador e com nome e data de coleta. Até lá, a página mostra um aviso no lugar do conteúdo.
+- **CSV:** UTF-8 com BOM, separado por vírgula, decimal com ponto, dinheiro com 2 casas e porcentagem de 0 a 1.
+- **Resumo, título e descrição do perfil:** `components/profileSummary.js`, a partir da consulta `vereador_kpis`, a mesma dos cartões. A base das faltas é `sessoes_devidas` (ordinárias e extraordinárias no exercício do mandato, sem licenças). Cada dado leva o seu período. Sem dado, a frase não aparece, e o cartão mostra "Sem registro".
 
 ## Regras
 

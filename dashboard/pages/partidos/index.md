@@ -71,12 +71,14 @@ prop_partido as (
   group by 1
 ),
 gasto_partido as (
-  select
-    g.partido_sigla,
-    sum(g.valor_total) as gasto_ano
-  from cmpa.mart_gastos_vereador g, ano_ref
+  select partido_sigla, sum(valor) as gasto_ano
+  from (
+    select partido_sigla, ano, valor_total as valor from cmpa.mart_gastos_vereador
+    union all
+    select partido_sigla, ano, gasto_mes from cmpa.gasto_zero
+  ) g, ano_ref
   where g.ano = ano_ref.ano
-    and g.partido_sigla is not null
+    and partido_sigla is not null
   group by 1
 ),
 partidos_com_dados as (
@@ -97,7 +99,7 @@ select
   coalesce(pp.proposicoes_ano, 0) as proposicoes_ano,
   coalesce(pp.autor_principal_ano, 0) as autor_principal_ano,
   coalesce(pp.leis_ano, 0) as leis_ano,
-  coalesce(gp.gasto_ano, 0.0) as gasto_ano,
+  gp.gasto_ano,
   'https://www.camarapoa.rs.gov.br/vereadores' as url_fonte
 from partidos_com_dados d
 left join cmpa.dim_partido dp on d.partido_sigla = dp.sigla
@@ -136,6 +138,7 @@ order by gasto_ano desc, sigla asc
 ```
 
 <Grid cols=2>
+  <div>
   <BarChart
     data={faltas_por_partido}
     x=sigla
@@ -147,6 +150,9 @@ order by gasto_ano desc, sigla asc
     title="Faltas em sessões por partido"
     subtitle="Parcela das sessões, sem contar licenças, {periodos_partidos[0]?.periodo_faltas}"
   />
+  <ChartNote data={faltas_por_partido} table="resumo_partidos" label="tabela consolidada por partido" />
+  </div>
+  <div>
   <BarChart
     data={producao_por_partido}
     x=sigla
@@ -157,6 +163,8 @@ order by gasto_ano desc, sigla asc
     title="Proposições por partido ({periodos_partidos[0]?.ano_referencia})"
     subtitle="Autoria e coautoria no ano"
   />
+  <ChartNote data={producao_por_partido} table="resumo_partidos" label="tabela consolidada por partido" />
+  </div>
 </Grid>
 
 <BarChart
@@ -170,18 +178,25 @@ order by gasto_ano desc, sigla asc
   subtitle="Período: {periodos_partidos[0]?.periodo_gastos} (cor uniforme neutra)"
 />
 
+<ChartNote data={gastos_por_partido} table="resumo_partidos" label="tabela consolidada por partido" />
+
 ## Consolidado por partido
 
-<DataTable data={resumo_partidos} sortable=true rows=30>
-  <Column id=sigla title="Sigla" />
-  <Column id=nome_partido title="Partido" />
-  <Column id=vereadores_em_exercicio title="Em exercício" fmt="#,##0" />
-  <Column id=taxa_faltas title="% de faltas" fmt="pct1" description="Faltas em sessões ordinárias e extraordinárias sobre as sessões a que os vereadores do partido deviam ir, sem contar licenças. Fica vazio para siglas que só tiveram suplentes de passagem." />
-  <Column id=proposicoes_ano title="Proposições ({periodos_partidos[0]?.ano_referencia})" contentType=bar fmt="#,##0" barColor="var(--cs-bar-info)" backgroundColor="var(--cs-bar-track)" />
-  <Column id=leis_ano title="Viraram lei ({periodos_partidos[0]?.ano_referencia})" fmt="#,##0" />
-  <Column id=gasto_ano title="Gasto QBM ({periodos_partidos[0]?.ano_referencia})" fmt="brl2" description="Soma líquida de débitos na Quota Básica Mensal (QBM) dos parlamentares do partido no ano, descontados estornos." />
-  <Column id=url_fonte title="Fonte" contentType=link linkLabel="CMPA ↗" openInNewTab=true />
-</DataTable>
+<CsTable
+  data={resumo_partidos}
+  name="resumo_partidos"
+  caption="Faltas ({periodos_partidos[0]?.periodo_faltas}), proposições ({periodos_partidos[0]?.ano_referencia}) e gastos ({periodos_partidos[0]?.periodo_gastos}) por partido"
+  columns={[
+    { id: 'sigla', title: 'Sigla', rowHeader: true },
+    { id: 'nome_partido', title: 'Partido', wrap: true },
+    { id: 'vereadores_em_exercicio', title: 'Em exercício', format: 'int' },
+    { id: 'taxa_faltas', title: '% de faltas', format: 'pct1', description: 'Faltas em sessões ordinárias e extraordinárias sobre as sessões a que os vereadores do partido deviam ir, sem contar licenças. Fica vazio para siglas que só tiveram suplentes de passagem.' },
+    { id: 'proposicoes_ano', title: 'Proposições', format: 'int', bar: true },
+    { id: 'leis_ano', title: 'Viraram lei', format: 'int' },
+    { id: 'gasto_ano', title: 'Gasto QBM', format: 'brl', empty: 'Sem registro', description: 'Soma líquida de débitos na Quota Básica Mensal (QBM) dos parlamentares do partido no ano, descontados estornos. Vereadores sem registro na cota não entram na soma.' },
+    { id: 'url_fonte', title: 'Fonte', type: 'link', text: 'CMPA ↗' }
+  ]}
+/>
 
 ---
 
@@ -213,6 +228,7 @@ select
   partido_anterior,
   partido_novo,
   data_observada_fmt,
+  strftime(data_observada, '%Y-%m-%d') as data_ordem,
   evidencia,
   url_fonte
 from seq
@@ -221,11 +237,17 @@ where partido_anterior is not null
 order by data_observada desc, nome_parlamentar asc
 ```
 
-<DataTable data={trocas_partido} emptySet=pass emptyMessage="Nenhuma troca de partido registrada no período coletado.">
-  <Column id=link_perfil title="Vereador" contentType=link linkLabel=nome_parlamentar />
-  <Column id=partido_anterior title="Partido anterior" />
-  <Column id=partido_novo title="Partido novo" />
-  <Column id=data_observada_fmt title="Data observada" />
-  <Column id=evidencia title="Evidência" />
-  <Column id=url_fonte title="Fonte" contentType=link linkLabel="CMPA ↗" openInNewTab=true />
-</DataTable>
+<CsTable
+  data={trocas_partido}
+  name="trocas_partido"
+  caption="Trocas de partido observadas na legislatura"
+  emptyMessage="Nenhuma troca de partido registrada no período coletado."
+  columns={[
+    { id: 'link_perfil', title: 'Vereador', type: 'link', label: 'nome_parlamentar', rowHeader: true },
+    { id: 'partido_anterior', title: 'Partido anterior' },
+    { id: 'partido_novo', title: 'Partido novo' },
+    { id: 'data_observada_fmt', title: 'Data observada', sortBy: 'data_ordem' },
+    { id: 'evidencia', title: 'Evidência' },
+    { id: 'url_fonte', title: 'Fonte', type: 'link', text: 'CMPA ↗' }
+  ]}
+/>

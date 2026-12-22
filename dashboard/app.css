@@ -709,6 +709,23 @@
 	color: var(--cs-text-secondary);
 }
 
+/* "Sem registro" quebra em duas linhas para não alargar a coluna. */
+.cs-table :is(th, td).is-missing {
+	white-space: normal;
+}
+
+.cs-chart-note {
+	margin: 0.25rem 0 1.25rem;
+	max-width: 68ch;
+	font-size: 0.85rem;
+	color: var(--cs-text-secondary);
+}
+
+/* O alvo da legenda não fica atrás do cabeçalho fixo. */
+.cs-table-scroll {
+	scroll-margin-top: 5rem;
+}
+
 .cs-kpis {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -825,6 +842,250 @@
 .cs-howto p {
 	color: var(--cs-text-secondary);
 	line-height: 1.55;
+}
+
+/* Tabelas (CsTable.svelte) */
+.cs-table-wrap {
+	margin: 1.25rem 0 1.75rem;
+}
+
+.cs-table-scroll {
+	container-type: inline-size;
+	overflow-x: auto;
+}
+
+.cs-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.82rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.cs-table caption {
+	padding-bottom: 0.6rem;
+	text-align: left;
+	font-size: 0.9rem;
+	color: var(--cs-text-secondary);
+}
+
+/* A legenda acompanha a rolagem lateral e quebra na largura visível. */
+.cs-table caption span {
+	position: sticky;
+	left: 0;
+	display: block;
+	width: fit-content;
+	max-width: 100cqw;
+}
+
+.cs-table :is(th, td) {
+	padding: 0.35rem 0.6rem 0.35rem 0;
+	text-align: left;
+	font-weight: 400;
+	white-space: nowrap;
+	border-bottom: 1px solid var(--cs-surface-elevated);
+	color: var(--cs-fg);
+}
+
+.cs-table thead th {
+	vertical-align: bottom;
+	font-weight: 600;
+	white-space: normal;
+	border-bottom-color: var(--cs-border);
+}
+
+.cs-table .is-number {
+	text-align: right;
+}
+
+.cs-table .is-wrap {
+	min-width: 6.5rem;
+	white-space: normal;
+}
+
+.cs-table td.is-bar {
+	min-width: 4.5rem;
+	padding-left: 0.35rem;
+	text-align: left;
+	background: linear-gradient(var(--cs-bar-info), var(--cs-bar-info)) 0 50% / calc(var(--bar) - 0.6rem) 70% no-repeat;
+}
+
+.cs-table img {
+	display: block;
+	width: auto;
+	height: 36px;
+	max-width: none;
+	margin: 0;
+}
+
+.cs-table a {
+	text-decoration: underline;
+	text-decoration-color: var(--cs-border);
+	text-underline-offset: 0.2em;
+}
+
+.cs-table a:hover {
+	text-decoration-color: currentColor;
+}
+
+.cs-table th button {
+	padding: 0;
+	font: inherit;
+	text-align: inherit;
+	cursor: pointer;
+}
+
+.cs-table th button:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+.cs-table__arrow {
+	margin-left: 0.2em;
+}
+
+/* Linhas além do limite ficam atrás de "Mostrar todas". Sem JavaScript, o layout as exibe. */
+.cs-table--collapsed .is-extra {
+	display: none;
+}
+
+@media print {
+	.cs-table--collapsed .is-extra {
+		display: table-row;
+	}
+
+	.cs-table-search,
+	.cs-table-actions {
+		display: none;
+	}
+}
+
+.cs-table-search {
+	display: block;
+	max-width: 22rem;
+	margin-bottom: 1rem;
+	font-size: 0.85rem;
+	color: var(--cs-text-secondary);
+}
+
+.cs-table-search input {
+	display: block;
+	width: 100%;
+	min-height: 2.75rem;
+	margin-top: 0.25rem;
+	padding: 0.4rem 0.75rem;
+	font-size: 1rem;
+	color: var(--cs-fg);
+	background: var(--cs-surface);
+	border: 1px solid var(--cs-border-input);
+	border-radius: 4px;
+}
+
+.cs-table-status,
+.cs-table-empty {
+	margin: 0.75rem 0;
+	font-size: 0.9rem;
+	color: var(--cs-text-secondary);
+}
+
+.cs-table-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1.5rem;
+	margin-top: 0.25rem;
+}
+
+.cs-table-actions button {
+	min-height: 2.75rem;
+	font-size: 0.85rem;
+	font-weight: 500;
+	color: var(--cs-fg);
+	text-decoration: underline;
+	text-decoration-color: var(--cs-border);
+	text-underline-offset: 0.2em;
+	cursor: pointer;
+}
+
+.cs-table-actions button:hover {
+	text-decoration-color: currentColor;
+}
+
+:is(.cs-table-scroll, .cs-table th button, .cs-table-search input, .cs-table-actions button):focus-visible {
+	outline: 2px solid var(--cs-fg);
+	outline-offset: 2px;
+}
+
+.cs-table-notes {
+	margin: 0;
+	font-size: 0.9rem;
+	line-height: 1.5;
+}
+
+.cs-table-notes > div {
+	margin-top: 0.5rem;
+}
+
+.cs-table-notes dt {
+	font-weight: 500;
+	color: var(--cs-fg);
+}
+
+.cs-table-notes dd {
+	margin: 0;
+	color: var(--cs-text-secondary);
+}
+
+/* Recolhível com tabela dentro: mesma marca do "como ler", sem limite de largura */
+.cs-howto--wide {
+	max-width: none;
+	margin: 1.25rem 0;
+}
+
+/* Resumo do perfil, logo abaixo do nome */
+.cs-summary {
+	max-width: 68ch;
+	margin: 0.5rem 0 1.5rem;
+}
+
+.cs-summary__text {
+	margin: 0;
+	font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
+	line-height: 1.5;
+	color: var(--cs-fg);
+}
+
+.cs-summary__sources {
+	margin: 0.6rem 0 0;
+	font-size: 0.9rem;
+	color: var(--cs-text-secondary);
+}
+
+.cs-summary a,
+.cs-profile-index a {
+	color: var(--cs-fg);
+	text-decoration: underline;
+	text-decoration-color: var(--cs-border);
+	text-underline-offset: 0.2em;
+}
+
+.cs-summary a:hover,
+.cs-profile-index a:hover {
+	text-decoration-color: currentColor;
+}
+
+/* Índice com todos os perfis, em /vereadores */
+.cs-profile-index ul {
+	columns: 14rem;
+	column-gap: 2rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.cs-profile-index li {
+	padding: 0.3rem 0;
+	break-inside: avoid;
+	font-size: 0.95rem;
+	color: var(--cs-text-secondary);
 }
 
 /* Convite para avisar sobre erros, no fim de todas as páginas */
