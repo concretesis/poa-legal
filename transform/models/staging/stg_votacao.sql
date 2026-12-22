@@ -40,7 +40,8 @@ logical as (
         cast(numero as varchar) as numero,
         cast(numero_processo as varchar) as numero_processo,
         nullif(trim(cast(emenda as varchar)), '') as emenda,
-        nullif(trim(cast(emenda as varchar)), '') is not null as e_emenda,
+        -- O portal usa o mesmo lugar do título para veto e mensagem retificativa.
+        coalesce(regexp_matches(upper(trim(cast(emenda as varchar))), '^(SUBEMENDA|EMENDA|BLOCO)\b'), false) as e_emenda,
         cast(data as date) as data,
         nullif(trim(cast(autoria as varchar)), '') as autoria,
         nullif(trim(cast(resultado as varchar)), '') as resultado,

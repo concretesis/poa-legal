@@ -37,7 +37,7 @@ Segue o **Concretesis Design System** (`Light / Monochrome` como padrão — fun
 - Lista das últimas proposições com link para a CMPA
 
 ### `/votacoes`
-- Votações nominais de projetos e emendas desde 01/08/2026, no padrão de perguntas da visão geral, com quatro números (votações, aprovadas, rejeitadas, participação)
+- Votações nominais de projetos e emendas desde 01/08/2026, no padrão de perguntas da visão geral, com quatro números (votações, aprovadas, rejeitadas, participação). Votações de veto são contadas à parte, e as anuladas saem em `sources/cmpa/dim_votacao.sql`
 - "O que foi votado, e o que passou?": votações por mês e resultado, e tabela de todas as votações com link para o portal
 - "Como cada vereador votou?": barras 100% por vereador (sim, não, abstenção, sem voto) e tabela com participação e votos do lado vencedor
 - "Quais votações dividiram mais o plenário?": as dez com menor diferença entre sim e não
@@ -82,6 +82,13 @@ Segue o **Concretesis Design System** (`Light / Monochrome` como padrão — fun
 - `static/llms.txt` resume o site para assistentes de IA e é copiado para a raiz no build. O texto é fixo: revise ao mudar fontes, período coberto, frequência da coleta ou endereço das páginas.
 - Se o Evidence mudar o modelo de HTML, o build para com um erro `seo:`. Ajuste o script e `tests/seo.test.js`.
 - Endereço canônico e dados estruturados ficam em `pages/+layout.svelte` e `components/site.js`. O `/dbt/` recebe `noindex` no `pipeline.yml`.
+
+## Visitas (Cloudflare Web Analytics)
+
+- `scripts/seo.mjs` põe o contador no fim de cada página pública no `npm run build`. Não entra no `npm run dev` nem no `/dbt/`.
+- O token fica em `CF_ANALYTICS_TOKEN`, em `components/site.js`. É público, não é segredo. Vazio, o contador não entra.
+- O site é servido direto pelo GitHub Pages (o Cloudflare só faz o DNS), por isso a instalação automática do Cloudflare não funciona aqui: é preciso o script no HTML.
+- Os números ficam no painel do Cloudflare, em Web Analytics.
 
 ## Dados no HTML (buscadores e robôs sem JavaScript)
 

@@ -1,4 +1,4 @@
-"""Parser for the roll-call vote listing at votacoes.camarapoa.rs.gov.br/votacoes."""
+"""Parsers for the roll-call vote listing and vote pages at votacoes.camarapoa.rs.gov.br."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from selectolax.lexbor import LexborHTMLParser
 _VOTACAO_HREF_RE = re.compile(r"/votacoes/(\d+)")
 # Votes on a bill carry its process number; quorum checks and the like do not.
 _PROPOSICAO_RE = re.compile(r"\bPROC\.\s*\d+/\d+", re.IGNORECASE)
+_DATE_RE = re.compile(r"\d{2}/\d{2}/\d{4}")
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,6 +29,20 @@ class ListingRow:
     @property
     def e_proposicao(self) -> bool:
         """True when the vote is on a bill or amendment (only those have a CSV export)."""
+        return bool(_PROPOSICAO_RE.search(self.titulo))
+
+
+@dataclass(frozen=True, slots=True)
+class VoteDetail:
+    """What the page of a single vote says about it."""
+
+    data: date
+    titulo: str
+    nominal: bool
+
+    @property
+    def e_proposicao(self) -> bool:
+        """True when the vote is on a bill or amendment."""
         return bool(_PROPOSICAO_RE.search(self.titulo))
 
 
@@ -68,3 +83,22 @@ def has_next_page(raw: bytes) -> bool:
         return False
     classes = (node.attributes.get("class") or "").split()
     return "disabled" not in classes and (node.attributes.get("href") or "#") != "#"
+
+
+def parse_detail(raw: bytes) -> VoteDetail:
+    """Return the date, title and type of a vote from its own page."""
+    tree = LexborHTMLParser(raw.decode("utf-8", errors="replace"))
+    fields = {
+        dt.text(strip=True): re.sub(r"\s+", " ", dd.text()).strip()
+        for dt, dd in zip(tree.css("dl.dados dt"), tree.css("dl.dados dd"), strict=False)
+    }
+    date_match = _DATE_RE.search(fields.get("Sessão", ""))
+    titulo = fields.get("Proposição")
+    tipo = fields.get("Tipo de votação")
+    if date_match is None or not titulo or not tipo:
+        raise ValueError("Page has no vote detail")
+    return VoteDetail(
+        data=datetime.strptime(date_match.group(), "%d/%m/%Y").date(),
+        titulo=titulo,
+        nominal=tipo.lower().startswith("nominal"),
+    )

@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 from datetime import date, time
+from pathlib import Path
 
 import pytest
 
 from cmpa.parsers.votacoes_csv import normalize_voto, parse_votacao_csv
-from cmpa.parsers.votacoes_html import has_next_page, parse_listing
+from cmpa.parsers.votacoes_html import has_next_page, parse_detail, parse_listing
+
+FIXTURES = Path(__file__).parent / "fixtures" / "votacoes"
 
 LISTING_HTML = """
 <html><body>
@@ -126,3 +129,43 @@ def test_parse_votacao_csv_rejects_html_error_page() -> None:
 )
 def test_normalize_voto(original: str, expected: str) -> None:
     assert normalize_voto(original) == expected
+
+
+@pytest.mark.parametrize(
+    ("filename", "titulo", "data", "nominal", "e_proposicao"),
+    [
+        (
+            "votacao_19076_2026_emenda.html",
+            "PLL 238/25 - PROC. 0575/25 - EMENDA 03",
+            date(2026, 12, 16),
+            True,
+            True,
+        ),
+        (
+            "votacao_18756_2026_simbolica.html",
+            "PLL 168/26 - PROC. 0268/26 - EMENDA 01",
+            date(2026, 8, 12),
+            False,
+            True,
+        ),
+        (
+            "votacao_19040_2026_chamada.html",
+            "CHAMADA PARA ORDEM DO DIA",
+            date(2026, 12, 14),
+            True,
+            False,
+        ),
+    ],
+)
+def test_parse_detail_of_official_pages(
+    filename: str, titulo: str, data: date, nominal: bool, e_proposicao: bool
+) -> None:
+    detail = parse_detail((FIXTURES / filename).read_bytes())
+
+    assert (detail.titulo, detail.data) == (titulo, data)
+    assert (detail.nominal, detail.e_proposicao) == (nominal, e_proposicao)
+
+
+def test_parse_detail_rejects_a_page_without_vote_data() -> None:
+    with pytest.raises(ValueError, match="vote detail"):
+        parse_detail(b"<html><body>Erro</body></html>")
