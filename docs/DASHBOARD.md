@@ -37,7 +37,7 @@ Segue o **Concretesis Design System** (`Light / Monochrome` como padrão — fun
 - Lista das últimas proposições com link para a CMPA
 
 ### `/votacoes`
-- Votações nominais de projetos e emendas desde 01/08/2026, no padrão de perguntas da visão geral, com quatro números (votações, aprovadas, rejeitadas, participação)
+- Votações nominais de projetos e emendas desde 01/08/2026, no padrão de perguntas da visão geral, com quatro números (votações, aprovadas, rejeitadas, participação). Votações de veto são contadas à parte, e as anuladas saem em `sources/cmpa/dim_votacao.sql`
 - "O que foi votado, e o que passou?": votações por mês e resultado, e tabela de todas as votações com link para o portal
 - "Como cada vereador votou?": barras 100% por vereador (sim, não, abstenção, sem voto) e tabela com participação e votos do lado vencedor
 - "Quais votações dividiram mais o plenário?": as dez com menor diferença entre sim e não

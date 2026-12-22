@@ -935,15 +935,18 @@ models:
           - unique
           - not_null
       - name: resultado_categoria
-        description: Resultado agrupado (aprovado, rejeitado ou outro).
+        description: >
+          Resultado agrupado. veto: votação sobre veto, que não aprova nem rejeita a matéria;
+          invalida: votação anulada ou chamada para a ordem do dia, fora de fct_voto;
+          outro: texto ainda não reconhecido.
         data_tests:
           - accepted_values:
               arguments:
-                values: ["aprovado", "rejeitado", "outro"]
+                values: ["aprovado", "rejeitado", "veto", "invalida", "outro"]
 
   - name: fct_voto
     description: >
-      Fato de voto no grão um registro de vereador em uma votação nominal. vereador_sk
+      Fato de voto no grão um registro de vereador em uma votação nominal válida. vereador_sk
       fica nulo quando o nome do CSV não é resolvido (ver int_nomes_nao_resolvidos).
     columns:
       - name: voto_sk
@@ -960,7 +963,7 @@ models:
                 to: ref('dim_votacao')
                 field: votacao_sk
       - name: votou_com_resultado
-        description: Verdadeiro se votou do lado vencedor (sim em aprovada, não em rejeitada); nulo para quem não votou sim ou não.
+        description: Verdadeiro se votou do lado vencedor (sim em aprovada, não em rejeitada); nulo em votação de veto e para quem não votou sim ou não.
 
   - name: mart_votos_vereador
     description: Resumo de votos por vereador nas votações nominais do período.

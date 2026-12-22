@@ -44,6 +44,8 @@ logical as (
         v.autoria,
         v.resultado,
         case
+            when regexp_matches(v.resultado, '\b(NULA|ANULADA)\b|^CHAM|PARA OD$', 'i') then 'invalida'
+            when regexp_matches(v.titulo, '\bVETO\b', 'i') then 'veto'
             when lower(v.resultado) like 'aprovad%' then 'aprovado'
             when lower(v.resultado) like 'rejeitad%' then 'rejeitado'
             else 'outro'
