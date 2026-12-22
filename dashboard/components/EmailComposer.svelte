@@ -1,6 +1,7 @@
 <script>
 	import { browser } from '$app/environment';
 	import { page } from '$app/stores';
+	import { isReady } from './queryState.js';
 	import {
 		STANCES,
 		TOPICS,
@@ -51,7 +52,7 @@
 		edited = false;
 	}
 
-	const rows = (query) => Array.from(query ?? []);
+	const rows = (query) => (isReady(query) ? Array.from(query) : []);
 	const ofOffice = (query, id) => rows(query).filter((row) => row.vereador_id === id);
 
 	$: officeRow = rows(offices).find((row) => row.vereador_id === officeId);
@@ -71,7 +72,7 @@
 	$: billRow = officeBills.find((row) => row.id === billId);
 
 	$: officeVotes = ofOffice(votes, officeId);
-	$: officeVotings = office
+	$: officeVotings = office && isReady(votes)
 		? rows(votings).filter((row) => officeVotes.some((vote) => vote.id === row.id))
 		: rows(votings);
 	$: votingRow = officeVotings.find((row) => row.id === votingId);
@@ -189,7 +190,7 @@
 					{/each}
 				</select>
 			</div>
-		{:else}
+		{:else if isReady(bills)}
 			<p class="cs-field-note">Não há propostas registradas para este gabinete.</p>
 		{/if}
 		<fieldset class="cs-field">
@@ -229,7 +230,7 @@
 					{/each}
 				</select>
 			</div>
-		{:else}
+		{:else if isReady(expenses)}
 			<p class="cs-field-note">Não há gastos registrados para este gabinete nos últimos 12 meses.</p>
 		{/if}
 	{/if}

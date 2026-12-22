@@ -1,5 +1,6 @@
 <script>
 	import { addBasePath } from '@evidence-dev/sdk/utils/svelte';
+	import { isReady } from './queryState.js';
 	import BadgePill from './BadgePill.svelte';
 	import ProgressBar from './ProgressBar.svelte';
 
@@ -16,6 +17,8 @@
 	export let profileUrl = '';
 	export let profileLabel = 'Perfil';
 	export let sourceUrl = '';
+	/** Consulta do destaque. Se ela falhar, ficam só o nome do destaque e o link da fonte. */
+	export let query = null;
 
 	const validTones = new Set(['positive', 'info', 'danger', 'neutral']);
 	$: safeTone = validTones.has(tone) ? tone : 'neutral';
@@ -46,13 +49,15 @@
 		<BadgePill label={tag} tone={safeTone} {icon} />
 	</div>
 
-	<div>
-		<div class="cs-card__metric">{formattedMetric}</div>
-		<div class="cs-card__headline">{headline}</div>
-		{#if sublabel}
-			<div class="cs-card__sublabel">{sublabel}</div>
-		{/if}
-	</div>
+	{#if query === null || isReady(query)}
+		<div>
+			<div class="cs-card__metric">{formattedMetric}</div>
+			<div class="cs-card__headline">{headline}</div>
+			{#if sublabel}
+				<div class="cs-card__sublabel">{sublabel}</div>
+			{/if}
+		</div>
+	{/if}
 
 	{#if hasPercent}
 		<ProgressBar
@@ -65,7 +70,7 @@
 	{/if}
 
 	<div class="cs-card__footer">
-		<span>{period}</span>
+		<span>{period ?? ''}</span>
 		<span class="cs-card__links">
 			{#if resolvedProfileUrl}
 				<a class="cs-card__link" href={resolvedProfileUrl}>{profileLabel}</a>

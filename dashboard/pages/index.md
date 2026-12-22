@@ -7,6 +7,10 @@ og:
 hide_toc: true
 ---
 
+<script>
+	import { fill } from '../components/queryState.js';
+</script>
+
 <h1 class="title">Câmara Municipal de Porto Alegre</h1>
 
 ```sql resumo_geral
@@ -397,13 +401,15 @@ limit 1
 
 <p class="cs-lead">Faltas, propostas e gastos dos vereadores de Porto Alegre, a partir dos documentos oficiais da Câmara. Cada número leva ao documento de onde saiu.</p>
 
-<p class="cs-meta">Ano de referência: {resumo_geral[0]?.ano_referencia}. Última coleta de dados: {ultima_coleta[0]?.data} (<a href="/sobre">ver por fonte</a>; <a href="/como-funciona">como estes dados chegam aqui</a>). Registro mais recente: {resumo_geral[0]?.registro_mais_recente}.</p>
+<DataNotice queries={[resumo_geral, ultima_coleta, periodo_faltas, relatorios_efetividade, destaque_faltas, destaque_producao_extremos, destaque_gastos_extremos, top10_gastos_ano, gastos_mensais_camara, periodo_gastos_mensais, gastos_por_categoria_camara, faltas_grafico, faltas_tabela, resposta_faltas, proposicoes_tipo_nome, resposta_proposicoes, resposta_gastos, proposicoes_tipo_tabela, gastos_mensais_tabela]} />
+
+<p class="cs-meta">{fill`Ano de referência: ${resumo_geral[0]?.ano_referencia}. `}{fill`Última coleta de dados: ${ultima_coleta[0]?.data}` || 'Coleta dos dados'} (<a href="/sobre">ver por fonte</a>; <a href="/como-funciona">como estes dados chegam aqui</a>).{fill` Registro mais recente: ${resumo_geral[0]?.registro_mais_recente}.`}</p>
 
 <div class="cs-kpis-wrap"><div class="cs-kpis">
-  <Kpi label="vereadores em exercício" value={resumo_geral[0]?.vereadores_em_exercicio} href="https://www.camarapoa.rs.gov.br/vereadores" />
-  <Kpi label="sessões plenárias em {resumo_geral[0]?.ano_referencia}" value={resumo_geral[0]?.sessoes_no_ano} note={resumo_geral[0]?.periodo_sessoes} href="https://www.camarapoa.rs.gov.br/sessoes_plenarias" />
-  <Kpi label="proposições protocoladas" value={resumo_geral[0]?.proposicoes_no_ano} note={resumo_geral[0]?.periodo_proposicoes} href="https://www.camarapoa.rs.gov.br/processos" />
-  <Kpi label="gastos dos gabinetes na cota mensal" value={resumo_geral[0]?.gasto_total_ano} format="brl" note={resumo_geral[0]?.periodo_gastos} href="https://transparencia.camarapoa.rs.gov.br/gastos/vereadores" />
+  <Kpi query={resumo_geral} label="vereadores em exercício" value={resumo_geral[0]?.vereadores_em_exercicio} href="https://www.camarapoa.rs.gov.br/vereadores" />
+  <Kpi query={resumo_geral} label="sessões plenárias{fill` em ${resumo_geral[0]?.ano_referencia}`}" value={resumo_geral[0]?.sessoes_no_ano} note={resumo_geral[0]?.periodo_sessoes} href="https://www.camarapoa.rs.gov.br/sessoes_plenarias" />
+  <Kpi query={resumo_geral} label="proposições protocoladas" value={resumo_geral[0]?.proposicoes_no_ano} note={resumo_geral[0]?.periodo_proposicoes} href="https://www.camarapoa.rs.gov.br/processos" />
+  <Kpi query={resumo_geral} label="gastos dos gabinetes na cota mensal" value={resumo_geral[0]?.gasto_total_ano} format="brl" note={resumo_geral[0]?.periodo_gastos} href="https://transparencia.camarapoa.rs.gov.br/gastos/vereadores" />
 </div></div>
 
 ## Destaques do período
@@ -412,6 +418,7 @@ limit 1
 
 <div class="cs-highlights-grid">
   <HighlightCard
+    query={destaque_faltas}
     tag="Nenhuma falta"
     tone="neutral"
     icon="check"
@@ -426,6 +433,7 @@ limit 1
     sourceUrl="https://transparencia.camarapoa.rs.gov.br/vereadores/efetividade"
   />
   <HighlightCard
+    query={destaque_faltas}
     tag="Mais faltas"
     tone="neutral"
     icon="alert"
@@ -439,6 +447,7 @@ limit 1
     sourceUrl="https://transparencia.camarapoa.rs.gov.br/vereadores/efetividade"
   />
   <HighlightCard
+    query={destaque_producao_extremos}
     tag="Mais Leis Sancionadas"
     tone="neutral"
     icon="law"
@@ -447,11 +456,12 @@ limit 1
     sublabel={destaque_producao_extremos[0]?.leis_sublabel}
     percent={destaque_producao_extremos[0]?.leis_pct}
     percentLabel="Taxa de conversão em lei"
-    period="Ano {resumo_geral[0]?.ano_referencia}"
+    period={fill`Ano ${resumo_geral[0]?.ano_referencia}`}
     profileUrl={destaque_producao_extremos[0]?.leis_profile_url}
-    sourceUrl={destaque_producao_extremos[0]?.leis_source_url}
+    sourceUrl={destaque_producao_extremos[0]?.leis_source_url ?? 'https://www.camarapoa.rs.gov.br/processos'}
   />
   <HighlightCard
+    query={destaque_producao_extremos}
     tag="Mais Proposições"
     tone="neutral"
     icon="doc"
@@ -460,11 +470,12 @@ limit 1
     sublabel={destaque_producao_extremos[0]?.props_sublabel}
     percent={destaque_producao_extremos[0]?.props_pct}
     percentLabel="Autoria principal"
-    period="Ano {resumo_geral[0]?.ano_referencia}"
+    period={fill`Ano ${resumo_geral[0]?.ano_referencia}`}
     profileUrl={destaque_producao_extremos[0]?.props_profile_url}
-    sourceUrl={destaque_producao_extremos[0]?.props_source_url}
+    sourceUrl={destaque_producao_extremos[0]?.props_source_url ?? 'https://www.camarapoa.rs.gov.br/processos'}
   />
   <HighlightCard
+    query={destaque_gastos_extremos}
     tag="Menor Gasto QBM"
     tone="neutral"
     icon="coin"
@@ -476,9 +487,10 @@ limit 1
     percentLabel="Uso da cota nos meses com débito"
     period={resumo_geral[0]?.periodo_gastos}
     profileUrl={destaque_gastos_extremos[0]?.menor_profile_url}
-    sourceUrl={destaque_gastos_extremos[0]?.menor_source_url}
+    sourceUrl={destaque_gastos_extremos[0]?.menor_source_url ?? 'https://transparencia.camarapoa.rs.gov.br/gastos/vereadores'}
   />
   <HighlightCard
+    query={destaque_gastos_extremos}
     tag="Maior Gasto QBM"
     tone="neutral"
     icon="coin"
@@ -490,13 +502,19 @@ limit 1
     percentLabel="Uso da cota nos meses com débito"
     period={resumo_geral[0]?.periodo_gastos}
     profileUrl={destaque_gastos_extremos[0]?.maior_profile_url}
-    sourceUrl={destaque_gastos_extremos[0]?.maior_source_url}
+    sourceUrl={destaque_gastos_extremos[0]?.maior_source_url ?? 'https://transparencia.camarapoa.rs.gov.br/gastos/vereadores'}
   />
 </div>
 
 <QuestionSection id="presenca" question="Os vereadores vão às sessões?">
 
+<WhenLoaded queries={[resposta_faltas]}>
+
 <p class="cs-answer"><Value data={resposta_faltas} column=texto /></p>
+
+</WhenLoaded>
+
+<WhenLoaded queries={[faltas_grafico]}>
 
 <BarChart
   data={faltas_grafico}
@@ -509,10 +527,12 @@ limit 1
   seriesOrder={['Faltas', 'Justificadas', 'Em licença']}
   seriesColors={{ 'Faltas': 'accent', 'Justificadas': 'info', 'Em licença': 'base-300' }}
   title="Faltas, justificativas e licenças de cada vereador"
-  subtitle="Número de sessões, {periodo_faltas[0]?.periodo}"
+  subtitle="Número de sessões{fill`, ${periodo_faltas[0]?.periodo}`}"
 />
 
-<ChartNote data={faltas_grafico} table="faltas_tabela" label="tabela com os números de cada vereador" />
+</WhenLoaded>
+
+<ChartNote data={faltas_grafico} source={faltas_tabela} table="faltas_tabela" label="tabela com os números de cada vereador" />
 
 <details class="cs-howto">
 <summary>Como esses números são calculados</summary>
@@ -529,13 +549,15 @@ Só entram na comparação os vereadores que exerciam o mandato em pelo menos me
 
 </details>
 
+<WhenLoaded queries={[faltas_tabela]}>
+
 <details class="cs-howto cs-howto--wide">
 <summary>Tabela com os números de cada vereador</summary>
 
 <CsTable
   data={faltas_tabela}
   name="faltas_tabela"
-  caption="Faltas, justificativas e licenças de cada vereador, {periodo_faltas[0]?.periodo}"
+  caption="Faltas, justificativas e licenças de cada vereador{fill`, ${periodo_faltas[0]?.periodo}`}"
   search={true}
   columns={[
     { id: 'link_perfil', title: 'Vereador', type: 'link', label: 'nome_parlamentar', rowHeader: true },
@@ -548,6 +570,10 @@ Só entram na comparação os vereadores que exerciam o mandato em pelo menos me
   ]}
 />
 </details>
+
+</WhenLoaded>
+
+<WhenLoaded queries={[relatorios_efetividade]}>
 
 <details class="cs-howto cs-howto--wide">
 <summary>Relatórios oficiais usados</summary>
@@ -566,11 +592,19 @@ Só entram na comparação os vereadores que exerciam o mandato em pelo menos me
 />
 </details>
 
+</WhenLoaded>
+
 </QuestionSection>
 
 <QuestionSection id="proposicoes" question="O que eles propõem?">
 
+<WhenLoaded queries={[resposta_proposicoes]}>
+
 <p class="cs-answer"><Value data={resposta_proposicoes} column=texto /></p>
+
+</WhenLoaded>
+
+<WhenLoaded queries={[proposicoes_tipo_nome]}>
 
 <BarChart
   data={proposicoes_tipo_nome}
@@ -583,11 +617,13 @@ Só entram na comparação os vereadores que exerciam o mandato em pelo menos me
   swapXY=true
   xLabelWrap=true
   chartAreaHeight=300
-  title="Proposições por tipo em {resumo_geral[0]?.ano_referencia}"
+  title="Proposições por tipo{fill` em ${resumo_geral[0]?.ano_referencia}`}"
   subtitle="Tipos com pelo menos 5 proposições no ano"
 />
 
-<ChartNote data={proposicoes_tipo_nome} table="proposicoes_tipo_tabela" label="tabela com as proposições de cada tipo" />
+</WhenLoaded>
+
+<ChartNote data={proposicoes_tipo_nome} source={proposicoes_tipo_tabela} table="proposicoes_tipo_tabela" label="tabela com as proposições de cada tipo" />
 
 ```sql proposicoes_tipo_tabela
 select
@@ -599,13 +635,15 @@ group by 1
 order by total desc, tipo_nome
 ```
 
+<WhenLoaded queries={[proposicoes_tipo_tabela]}>
+
 <details class="cs-howto cs-howto--wide">
 <summary>Tabela com as proposições de cada tipo</summary>
 
 <CsTable
   data={proposicoes_tipo_tabela}
   name="proposicoes_tipo_tabela"
-  caption="Proposições por tipo em {resumo_geral[0]?.ano_referencia}, nos tipos com pelo menos 5 no ano"
+  caption="Proposições por tipo{fill` em ${resumo_geral[0]?.ano_referencia}`}, nos tipos com pelo menos 5 no ano"
   columns={[
     { id: 'tipo_nome', title: 'Tipo', rowHeader: true, wrap: true },
     { id: 'total', title: 'Total', format: 'int' },
@@ -614,6 +652,8 @@ order by total desc, tipo_nome
 />
 
 </details>
+
+</WhenLoaded>
 
 <details class="cs-howto">
 <summary>O que conta como proposição</summary>
@@ -626,7 +666,13 @@ Proposição é todo documento que um vereador ou o Executivo apresenta para a C
 
 <QuestionSection id="gastos" question="Quanto os gabinetes gastam, e com quê?">
 
+<WhenLoaded queries={[resumo_geral, resposta_gastos]}>
+
 <p class="cs-answer">Em {resumo_geral[0]?.ano_referencia}, os gabinetes usaram <Value data={resposta_gastos} column=total fmt=brl2 /> da cota mensal. <Value data={resposta_gastos} column=maior_categoria /> responde por <Value data={resposta_gastos} column=parcela fmt=pct0 /> desse valor.</p>
+
+</WhenLoaded>
+
+<WhenLoaded queries={[gastos_mensais_camara]}>
 
 <AreaChart
   data={gastos_mensais_camara}
@@ -641,10 +687,12 @@ Proposição é todo documento que um vereador ou o Executivo apresenta para a C
   markers=true
   chartAreaHeight=320
   title="Gastos de todos os gabinetes, mês a mês"
-  subtitle="De {periodo_gastos_mensais[0]?.intervalo}. O mês em curso entra quando fechar."
+  subtitle="{fill`De ${periodo_gastos_mensais[0]?.intervalo}. `}O mês em curso entra quando fechar."
 />
 
-<ChartNote data={gastos_mensais_camara} table="gastos_mensais_tabela" label="tabela com os gastos de cada mês" />
+</WhenLoaded>
+
+<ChartNote data={gastos_mensais_camara} source={gastos_mensais_tabela} table="gastos_mensais_tabela" label="tabela com os gastos de cada mês" />
 
 ```sql gastos_mensais_tabela
 select
@@ -655,13 +703,15 @@ from ${gastos_mensais_camara}
 order by competencia desc
 ```
 
+<WhenLoaded queries={[gastos_mensais_tabela]}>
+
 <details class="cs-howto cs-howto--wide">
 <summary>Tabela com os gastos de cada mês</summary>
 
 <CsTable
   data={gastos_mensais_tabela}
   name="gastos_mensais_tabela"
-  caption="Gastos de todos os gabinetes na cota mensal, de {periodo_gastos_mensais[0]?.intervalo}"
+  caption="Gastos de todos os gabinetes na cota mensal{fill`, de ${periodo_gastos_mensais[0]?.intervalo}`}"
   columns={[
     { id: 'mes', title: 'Mês', sortBy: 'mes_ordem', rowHeader: true },
     { id: 'gasto_total_mes', title: 'Gasto', format: 'brl' }
@@ -670,11 +720,15 @@ order by competencia desc
 
 </details>
 
+</WhenLoaded>
+
 <GastosCategoriaList
   data={gastos_por_categoria_camara}
-  title="Com o que o dinheiro foi gasto em {resumo_geral[0]?.ano_referencia}"
+  title="Com o que o dinheiro foi gasto{fill` em ${resumo_geral[0]?.ano_referencia}`}"
   period={resumo_geral[0]?.periodo_gastos}
 />
+
+<WhenLoaded queries={[top10_gastos_ano]}>
 
 <BarChart
   data={top10_gastos_ano}
@@ -687,11 +741,15 @@ order by competencia desc
   fillColor="info"
   rightPadding=72
   chartAreaHeight=320
-  title="Os 10 gabinetes que mais usaram a cota em {resumo_geral[0]?.ano_referencia}"
-  subtitle="Período: {resumo_geral[0]?.periodo_gastos}"
+  title="Os 10 gabinetes que mais usaram a cota{fill` em ${resumo_geral[0]?.ano_referencia}`}"
+  subtitle={fill`Período: ${resumo_geral[0]?.periodo_gastos}`}
 />
 
+</WhenLoaded>
+
 <ChartNote data={top10_gastos_ano} table="top10_gastos_ano" label="tabela com os valores dos 10 gabinetes" />
+
+<WhenLoaded queries={[top10_gastos_ano]}>
 
 <details class="cs-howto cs-howto--wide">
 <summary>Tabela com os valores dos 10 gabinetes</summary>
@@ -699,7 +757,7 @@ order by competencia desc
 <CsTable
   data={top10_gastos_ano}
   name="top10_gastos_ano"
-  caption="Gabinetes que mais usaram a cota mensal, {resumo_geral[0]?.periodo_gastos}"
+  caption="Gabinetes que mais usaram a cota mensal{fill`, ${resumo_geral[0]?.periodo_gastos}`}"
   columns={[
     { id: 'parlamentar', title: 'Gabinete', rowHeader: true },
     { id: 'gasto_total', title: 'Gasto', format: 'brl' }
@@ -707,6 +765,8 @@ order by competencia desc
 />
 
 </details>
+
+</WhenLoaded>
 
 <details class="cs-howto">
 <summary>O que é a cota mensal</summary>

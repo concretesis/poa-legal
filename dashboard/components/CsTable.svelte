@@ -3,6 +3,7 @@
 	// de conhecer as colunas e publica a tabela vazia. Aqui as colunas chegam prontas, e
 	// todas as linhas saem no HTML. As regras (formato, busca, ordem, CSV) ficam em tableData.js.
 	import { addBasePath } from '@evidence-dev/sdk/utils/svelte';
+	import { hasFailed, isReady } from './queryState.js';
 	import { EMPTY, cellText, isMissing, filterRows, sortRows, toCsv } from './tableData.js';
 
 	export let data;
@@ -18,6 +19,7 @@
 
 	let rows = [];
 	let failed = false;
+	let loaded = false;
 	let term = '';
 	let sortId = null;
 	let direction = 1;
@@ -25,8 +27,11 @@
 
 	$: if (data?.fetch) data.fetch();
 	// Enquanto uma nova consulta carrega (filtro da página), as linhas anteriores ficam na tela.
-	$: failed = Boolean(data?.error);
-	$: if (data && !failed && (data.dataLoaded ?? true)) rows = Array.from(data);
+	$: failed = hasFailed(data);
+	$: if (isReady(data)) {
+		rows = Array.from(data);
+		loaded = true;
+	}
 
 	$: sortColumn = columns.find((column) => column.id === sortId);
 	$: found = filterRows(rows, columns, term);
@@ -54,8 +59,9 @@
 	}
 </script>
 
-{#if failed}
-	<p class="cs-table-empty" role="alert">Não foi possível carregar esta tabela. Recarregue a página para tentar de novo.</p>
+<!-- Na falha não escreve nada: o aviso é um só por página (DataNotice). -->
+{#if failed || !loaded}
+	<!-- sem dados para mostrar -->
 {:else if rows.length === 0}
 	<p class="cs-table-empty" data-empty-table={name}>{emptyMessage}</p>
 {:else}

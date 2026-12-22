@@ -92,6 +92,8 @@ where v.situacao_atual is not null
 
 <p class="cs-lead">Escolha o assunto, complete o texto e envie pelo seu próprio e-mail. O site não envia a mensagem nem guarda o que você escreve.</p>
 
+<DataNotice queries={[gabinetes, faltas_gabinete, gastos_gabinete, propostas_gabinete, votacoes_lista, votos_gabinete]} />
+
 <EmailComposer
   offices={gabinetes}
   absences={faltas_gabinete}

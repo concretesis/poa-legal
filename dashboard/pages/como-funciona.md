@@ -7,6 +7,10 @@ sidebar_position: 98
 hide_toc: true
 ---
 
+<script>
+	import { fill } from '../../components/queryState.js';
+</script>
+
 ```sql ultima_coleta
 select strftime(max(data_coleta), '%d/%m/%Y') as data from cmpa.coleta
 ```
@@ -34,6 +38,8 @@ select
 
 <p class="cs-lead">Os documentos usados neste site já são públicos. Só que cada um fica num lugar, num formato, e às vezes traz nomes diferentes para a mesma pessoa.</p>
 
+<DataNotice queries={[ultima_coleta, relatorio_exemplo, volume]} />
+
 <p class="cs-answer">Juntar isso sem perder nem inventar nada é trabalho de engenharia de dados. Funciona mais ou menos como o tratamento de água: alguém capta, limpa, testa e só então abre a torneira. Aqui, a água são documentos públicos.</p>
 
 <h2 class="cs-section-title">O caminho, em cinco etapas</h2>
@@ -44,7 +50,7 @@ select
 
 <p>Uma vez por semana, um programa visita os sites da Câmara e copia o que há de novo: relatórios de faltas, atas, projetos, votações e gastos. Ele faz no máximo um pedido por segundo, para não atrapalhar quem está usando esses sites.</p>
 
-<p>A última visita foi em {ultima_coleta[0]?.data}. A data de cada fonte está em <a href="/sobre">Sobre e metodologia</a>. Essa etapa se chama <strong>coleta</strong>.</p>
+<p>{fill`A última visita foi em ${ultima_coleta[0]?.data}. `}A data de cada fonte está em <a href="/sobre">Sobre e metodologia</a>. Essa etapa se chama <strong>coleta</strong>.</p>
 
 </Step>
 
@@ -69,6 +75,7 @@ select
 </table>
 <p class="cs-compare__source">Trecho do <a href="https://transparencia.camarapoa.rs.gov.br/uploads/efetividade_vereadores/2026/efetividade_11_2026.pdf" target="_blank" rel="noopener">relatório de novembro de 2026</a></p>
 </figure>
+<WhenLoaded queries={[relatorio_exemplo]}>
 <figure>
 <figcaption>No banco de dados do site</figcaption>
 <table>
@@ -80,6 +87,7 @@ select
 </tbody>
 </table>
 </figure>
+</WhenLoaded>
 </div>
 
 <p>Com uma linha por dia, o computador consegue contar, comparar e somar. Essa etapa se chama <strong>extração</strong>.</p>
@@ -112,7 +120,9 @@ select
 
 <p>Com os dados conferidos, o site é montado de novo: gráficos, tabelas e perfis. Aqueles dias de novembro, somados aos dos outros meses, aparecem no <a href="/vereadores/karen-santos">perfil de Karen Santos</a>, com link para o relatório de onde saíram.</p>
 
-<p>Hoje o site reúne {Number(volume[0]?.faltas ?? 0).toLocaleString('pt-BR')} registros de faltas, licenças e justificativas, {Number(volume[0]?.votos ?? 0).toLocaleString('pt-BR')} registros de voto, {Number(volume[0]?.propostas ?? 0).toLocaleString('pt-BR')} propostas e {Number(volume[0]?.gastos ?? 0).toLocaleString('pt-BR')} lançamentos de gastos.</p>
+<WhenLoaded queries={[volume]}>
+<p>Hoje o site reúne {Number(volume[0]?.faltas).toLocaleString('pt-BR')} registros de faltas, licenças e justificativas, {Number(volume[0]?.votos).toLocaleString('pt-BR')} registros de voto, {Number(volume[0]?.propostas).toLocaleString('pt-BR')} propostas e {Number(volume[0]?.gastos).toLocaleString('pt-BR')} lançamentos de gastos.</p>
+</WhenLoaded>
 
 </Step>
 

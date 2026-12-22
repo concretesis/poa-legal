@@ -7,6 +7,10 @@ hide_toc: true
 sidebar_position: 2
 ---
 
+<script>
+	import { fill } from '../../components/queryState.js';
+</script>
+
 ```sql periodos_partidos
 with ano_ref as (
   select max(ano) as ano from cmpa.dim_proposicao
@@ -33,7 +37,13 @@ from ano_ref, faltas_per, gasto_per
 
 Indicadores agregados por bancada partidária e histórico de trocas de filiação observadas na legislatura. Todos os gráficos usam a mesma cor para evitar associação visual partidária.
 
+<DataNotice queries={[periodos_partidos, resumo_partidos, faltas_por_partido, producao_por_partido, gastos_por_partido, trocas_partido]} />
+
+<WhenLoaded queries={[periodos_partidos]}>
+
 **Períodos considerados:** Faltas de **{periodos_partidos[0]?.periodo_faltas}** ({periodos_partidos[0]?.sessoes_ano} sessões) · Produção legislativa de **{periodos_partidos[0]?.ano_referencia}** · Gastos QBM de **{periodos_partidos[0]?.periodo_gastos}**.
+
+</WhenLoaded>
 
 ```sql resumo_partidos
 with ano_ref as (
@@ -139,6 +149,8 @@ order by gasto_ano desc, sigla asc
 
 <Grid cols=2>
   <div>
+  <WhenLoaded queries={[faltas_por_partido]}>
+
   <BarChart
     data={faltas_por_partido}
     x=sigla
@@ -148,11 +160,15 @@ order by gasto_ano desc, sigla asc
     swapXY=true
     fillColor="info"
     title="Faltas em sessões por partido"
-    subtitle="Parcela das sessões, sem contar licenças, {periodos_partidos[0]?.periodo_faltas}"
+    subtitle="Parcela das sessões, sem contar licenças{fill`, ${periodos_partidos[0]?.periodo_faltas}`}"
   />
-  <ChartNote data={faltas_por_partido} table="resumo_partidos" label="tabela consolidada por partido" />
+
+  </WhenLoaded>
+  <ChartNote data={faltas_por_partido} source={resumo_partidos} table="resumo_partidos" label="tabela consolidada por partido" />
   </div>
   <div>
+  <WhenLoaded queries={[producao_por_partido]}>
+
   <BarChart
     data={producao_por_partido}
     x=sigla
@@ -160,12 +176,16 @@ order by gasto_ano desc, sigla asc
     yFmt="#,##0"
     swapXY=true
     fillColor="info"
-    title="Proposições por partido ({periodos_partidos[0]?.ano_referencia})"
+    title="Proposições por partido{fill` (${periodos_partidos[0]?.ano_referencia})`}"
     subtitle="Autoria e coautoria no ano"
   />
-  <ChartNote data={producao_por_partido} table="resumo_partidos" label="tabela consolidada por partido" />
+
+  </WhenLoaded>
+  <ChartNote data={producao_por_partido} source={resumo_partidos} table="resumo_partidos" label="tabela consolidada por partido" />
   </div>
 </Grid>
+
+<WhenLoaded queries={[gastos_por_partido]}>
 
 <BarChart
   data={gastos_por_partido}
@@ -174,18 +194,20 @@ order by gasto_ano desc, sigla asc
   yFmt="brl0k"
   swapXY=true
   fillColor="info"
-  title="Gasto líquido QBM por partido ({periodos_partidos[0]?.ano_referencia})"
-  subtitle="Período: {periodos_partidos[0]?.periodo_gastos} (cor uniforme neutra)"
+  title="Gasto líquido QBM por partido{fill` (${periodos_partidos[0]?.ano_referencia})`}"
+  subtitle="{fill`Período: ${periodos_partidos[0]?.periodo_gastos} `}(cor uniforme neutra)"
 />
 
-<ChartNote data={gastos_por_partido} table="resumo_partidos" label="tabela consolidada por partido" />
+</WhenLoaded>
+
+<ChartNote data={gastos_por_partido} source={resumo_partidos} table="resumo_partidos" label="tabela consolidada por partido" />
 
 ## Consolidado por partido
 
 <CsTable
   data={resumo_partidos}
   name="resumo_partidos"
-  caption="Faltas ({periodos_partidos[0]?.periodo_faltas}), proposições ({periodos_partidos[0]?.ano_referencia}) e gastos ({periodos_partidos[0]?.periodo_gastos}) por partido"
+  caption="Faltas{fill` (${periodos_partidos[0]?.periodo_faltas})`}, proposições{fill` (${periodos_partidos[0]?.ano_referencia})`} e gastos{fill` (${periodos_partidos[0]?.periodo_gastos})`} por partido"
   columns={[
     { id: 'sigla', title: 'Sigla', rowHeader: true },
     { id: 'nome_partido', title: 'Partido', wrap: true },

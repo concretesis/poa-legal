@@ -1,5 +1,6 @@
 // Resumo, título e descrição de cada perfil, montados a partir das métricas da página
 // (consulta "vereador_kpis"). Sem dado, a frase não aparece: ausência não vira zero.
+import { isReady } from './queryState.js';
 import { formatNumber } from './tableData.js';
 
 const CMPA = 'segundo dados da Câmara Municipal de Porto Alegre';
@@ -7,7 +8,7 @@ const CMPA = 'segundo dados da Câmara Municipal de Porto Alegre';
 // Uma consulta só vale depois de carregada, sem erro e com linha.
 const firstRow = (query) => {
 	const row = query?.[0]; // ler a linha é o que faz o Evidence buscar os dados
-	return row && !query.error && (query.dataLoaded ?? true) ? row : undefined;
+	return row && isReady(query) ? row : undefined;
 };
 
 /** Junta identificação e métricas do mesmo vereador; indefinido enquanto faltar algo. */

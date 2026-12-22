@@ -16,6 +16,8 @@ Para uma explicação sem termos técnicos, veja [Como funciona](/como-funciona)
 
 A coleta é feita uma vez por semana. A data é a do último dia em que a fonte respondeu, mesmo sem publicação nova.
 
+<DataNotice queries={[coleta_por_fonte]} />
+
 ```sql coleta_por_fonte
 select
   case fonte

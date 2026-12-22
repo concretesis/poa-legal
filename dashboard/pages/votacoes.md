@@ -7,6 +7,10 @@ sidebar_position: 3
 hide_toc: true
 ---
 
+<script>
+	import { fill } from '../../components/queryState.js';
+</script>
+
 ```sql periodo_votacoes
 select
   strftime(min(data), '%d/%m/%Y') as data_ini,
@@ -172,18 +176,26 @@ limit 10
 
 <p class="cs-lead">Como os vereadores votaram nos projetos e emendas que passaram por votação nominal no plenário. Cada votação leva à página oficial com o voto de cada um.</p>
 
-<p class="cs-meta">Última coleta: {ultima_coleta[0]?.data}. Período: {periodo_votacoes[0]?.data_ini} a {periodo_votacoes[0]?.data_fim}. Chamadas, verificações de quórum e eleições internas ficam de fora.</p>
+<DataNotice queries={[periodo_votacoes, ultima_coleta, resumo_votacoes, resposta_resultado, votacoes_por_mes, lista_votacoes, votos_por_vereador, resposta_vereadores, tabela_vereadores, mais_divididas, votacoes_mes_tabela]} />
+
+<p class="cs-meta">{fill`Última coleta: ${ultima_coleta[0]?.data}. `}{fill`Período: ${periodo_votacoes[0]?.data_ini} a ${periodo_votacoes[0]?.data_fim}. `}Chamadas, verificações de quórum e eleições internas ficam de fora.</p>
 
 <div class="cs-kpis-wrap"><div class="cs-kpis">
-  <Kpi label="votações nominais" value={resumo_votacoes[0]?.total} note="projetos e emendas" href="https://votacoes.camarapoa.rs.gov.br/votacoes?filtro=nominais" />
-  <Kpi label="aprovadas" value={resumo_votacoes[0]?.aprovadas} note="a matéria passou" />
-  <Kpi label="rejeitadas" value={resumo_votacoes[0]?.rejeitadas} note="a matéria não passou" />
-  <Kpi label="participação dos vereadores" value={resumo_votacoes[0]?.participacao_pct} format="pct" note="registros com sim, não ou abstenção" />
+  <Kpi query={resumo_votacoes} label="votações nominais" value={resumo_votacoes[0]?.total} note="projetos e emendas" href="https://votacoes.camarapoa.rs.gov.br/votacoes?filtro=nominais" />
+  <Kpi query={resumo_votacoes} label="aprovadas" value={resumo_votacoes[0]?.aprovadas} note="a matéria passou" />
+  <Kpi query={resumo_votacoes} label="rejeitadas" value={resumo_votacoes[0]?.rejeitadas} note="a matéria não passou" />
+  <Kpi query={resumo_votacoes} label="participação dos vereadores" value={resumo_votacoes[0]?.participacao_pct} format="pct" note="registros com sim, não ou abstenção" />
 </div></div>
 
 <QuestionSection id="resultados" question="O que foi votado, e o que passou?">
 
+<WhenLoaded queries={[resposta_resultado]}>
+
 <p class="cs-answer"><Value data={resposta_resultado} column=texto /></p>
+
+</WhenLoaded>
+
+<WhenLoaded queries={[votacoes_por_mes]}>
 
 <BarChart
   data={votacoes_por_mes}
@@ -198,7 +210,9 @@ limit 10
   seriesColors={{ 'Aprovada': 'primary', 'Rejeitada': 'info', 'Outro desfecho': 'accent' }}
 />
 
-<ChartNote data={votacoes_por_mes} table="votacoes_mes_tabela" label="tabela com as votações de cada mês" />
+</WhenLoaded>
+
+<ChartNote data={votacoes_por_mes} source={votacoes_mes_tabela} table="votacoes_mes_tabela" label="tabela com as votações de cada mês" />
 
 ```sql votacoes_mes_tabela
 select
@@ -212,6 +226,8 @@ from ${votacoes_por_mes}
 group by 1, 2
 order by mes_ordem
 ```
+
+<WhenLoaded queries={[votacoes_mes_tabela]}>
 
 <details class="cs-howto cs-howto--wide">
 <summary>Tabela com as votações de cada mês</summary>
@@ -231,10 +247,12 @@ order by mes_ordem
 
 </details>
 
+</WhenLoaded>
+
 <CsTable
   data={lista_votacoes}
   name="lista_votacoes"
-  caption="Votações nominais de {periodo_votacoes[0]?.data_ini} a {periodo_votacoes[0]?.data_fim}, da mais recente para a mais antiga"
+  caption="Votações nominais{fill` de ${periodo_votacoes[0]?.data_ini} a ${periodo_votacoes[0]?.data_fim}`}, da mais recente para a mais antiga"
   search={true}
   limit={15}
   emptyMessage="Nenhuma votação no período."
@@ -265,7 +283,13 @@ order by mes_ordem
 
 <QuestionSection id="vereadores" question="Como cada vereador votou?">
 
+<WhenLoaded queries={[resposta_vereadores]}>
+
 <p class="cs-answer"><Value data={resposta_vereadores} column=texto /></p>
+
+</WhenLoaded>
+
+<WhenLoaded queries={[votos_por_vereador]}>
 
 <BarChart
   data={votos_por_vereador}
@@ -281,12 +305,14 @@ order by mes_ordem
   seriesColors={{ 'Sim': 'primary', 'Não': 'info', 'Abstenção': 'accent', 'Sem voto registrado': 'base-300' }}
 />
 
-<ChartNote data={votos_por_vereador} table="votos_vereadores" label="tabela com os votos de cada vereador" />
+</WhenLoaded>
+
+<ChartNote data={votos_por_vereador} source={tabela_vereadores} table="votos_vereadores" label="tabela com os votos de cada vereador" />
 
 <CsTable
   data={tabela_vereadores}
   name="votos_vereadores"
-  caption="Votos de cada vereador em exercício, {periodo_votacoes[0]?.data_ini} a {periodo_votacoes[0]?.data_fim}"
+  caption="Votos de cada vereador em exercício{fill`, ${periodo_votacoes[0]?.data_ini} a ${periodo_votacoes[0]?.data_fim}`}"
   search={true}
   columns={[
     { id: 'link_perfil', title: 'Vereador', type: 'link', label: 'nome_parlamentar', rowHeader: true },
@@ -313,7 +339,7 @@ order by mes_ordem
 
 <QuestionSection id="divididas" question="Quais votações dividiram mais o plenário?">
 
-<p class="cs-answer">As dez votações com menor diferença entre votos sim e não. {resumo_votacoes[0]?.apertadas} votações do período foram decididas por três votos ou menos.</p>
+<p class="cs-answer">As dez votações com menor diferença entre votos sim e não. {fill`${resumo_votacoes[0]?.apertadas} votações do período foram decididas por três votos ou menos.`}</p>
 
 <CsTable
   data={mais_divididas}

@@ -318,6 +318,8 @@ order by ordem asc
 <p class="cs-table-empty" role="status">{vereador_info.error || vereador_kpis.error ? 'Não foi possível carregar os dados deste perfil. Recarregue a página para tentar de novo.' : 'Carregando os dados do perfil.'}</p>
 {:else}
 
+<DataNotice queries={[vereador_badges, historico_partidos, faltas_mensal, registros_efetividade, faltas_mensal_tabela, faltas_recentes, proposicoes_por_tipo, proposicoes_por_tipo_chart, gastos_por_categoria, gastos_evolucao_mensal, km_mensal, ultimas_proposicoes]} />
+
 {#if vereador_info.length > 0 && vereador_info[0].url_foto}
 <Image url={vereador_info[0].url_foto} description="Foto oficial de {vereador_info[0].nome_parlamentar}" width="110px" align="left" border=true />
 {/if}

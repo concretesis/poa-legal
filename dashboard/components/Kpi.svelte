@@ -1,9 +1,13 @@
 <script>
+	import { isReady } from './queryState.js';
+
 	export let label;
 	export let value;
 	export let format = 'int'; // 'int' | 'brl' | 'pct' (pct recebe 0–100)
 	export let note = '';
 	export let href = '';
+	/** Consulta do valor. Se ela falhar, ficam só o rótulo e o link da fonte. */
+	export let query = null;
 
 	const intFmt = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 	// Valores grandes em forma compacta ("R$ 717,9 mil"); o valor exato fica no title.
@@ -32,9 +36,11 @@
 </script>
 
 <div class="cs-kpi">
-	<div class="cs-kpi__value" title={format === 'brl' && Number.isFinite(num) ? brlExact.format(num) : undefined}>
-		{shown}
-	</div>
+	{#if query === null || isReady(query)}
+		<div class="cs-kpi__value" title={format === 'brl' && Number.isFinite(num) ? brlExact.format(num) : undefined}>
+			{shown}
+		</div>
+	{/if}
 	<div class="cs-kpi__label">
 		{#if href}
 			<a href={href} target="_blank" rel="noopener noreferrer">{label}</a>

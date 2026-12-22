@@ -1,5 +1,6 @@
 <script>
 	import { onMount } from 'svelte';
+	import { isReady } from './queryState.js';
 
 	export let data = [];
 	export let title = 'Gastos por categoria (QBM)';
@@ -36,7 +37,7 @@
 	let hoveredIndex = null;
 	let rootEl;
 
-	$: rawRows = Array.isArray(data) ? data : data ? Array.from(data) : [];
+	$: rawRows = isReady(data) ? Array.from(data) : [];
 	$: rows = [...rawRows]
 		.map((r) => ({
 			categoria: r.categoria ?? 'Sem categoria',

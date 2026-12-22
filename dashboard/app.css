@@ -1420,6 +1420,10 @@ aside > .fixed > span.sticky::after {
 	margin: 0;
 }
 
+.cs-notice[data-load-error] {
+	margin: 1rem 0;
+}
+
 .cs-actions {
 	display: flex;
 	flex-wrap: wrap;

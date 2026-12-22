@@ -7,6 +7,10 @@ hide_toc: true
 sidebar_position: 1
 ---
 
+<script>
+	import { fill } from '../../components/queryState.js';
+</script>
+
 ```sql periodos_vereadores
 with ano_ref as (
   select max(ano) as ano from cmpa.dim_proposicao
@@ -69,13 +73,15 @@ from faltas_resumo, gasto_resumo
 
 <p class="cs-lead">Quem são os vereadores de Porto Alegre e como cada um aparece nos registros oficiais de faltas, proposições e uso da cota do gabinete.</p>
 
-<p class="cs-meta">Faltas: {periodos_vereadores[0]?.periodo_faltas} ({periodos_vereadores[0]?.sessoes_ano} sessões). Proposições: {periodos_vereadores[0]?.ano_referencia}. Gastos: {periodos_vereadores[0]?.periodo_gastos}.</p>
+<DataNotice queries={[periodos_vereadores, indicadores_coletivos, lista_vereadores, total_listados, km_vereador, resposta_km, todos_perfis_link]} />
+
+<p class="cs-meta">{fill`Faltas: ${periodos_vereadores[0]?.periodo_faltas} (${periodos_vereadores[0]?.sessoes_ano} sessões). `}{fill`Proposições: ${periodos_vereadores[0]?.ano_referencia}. `}{fill`Gastos: ${periodos_vereadores[0]?.periodo_gastos}.`}</p>
 
 <div class="cs-kpis-wrap"><div class="cs-kpis">
-  <Kpi label="vereadores em exercício" value={indicadores_coletivos[0]?.em_exercicio} note="titulares e suplentes" href="https://www.camarapoa.rs.gov.br/vereadores" />
-  <Kpi label="de faltas nas sessões" value={indicadores_coletivos[0]?.taxa_faltas_pct} format="pct" note={periodos_vereadores[0]?.periodo_faltas} href="https://transparencia.camarapoa.rs.gov.br/vereadores/efetividade" />
-  <Kpi label="sem nenhuma falta" value={indicadores_coletivos[0]?.sem_faltas} note="de {indicadores_coletivos[0]?.comparados ?? '—'} com metade ou mais das sessões" />
-  <Kpi label="uso médio da cota mensal" value={indicadores_coletivos[0]?.uso_medio_cota_pct} format="pct" note="nos meses com lançamentos" />
+  <Kpi query={indicadores_coletivos} label="vereadores em exercício" value={indicadores_coletivos[0]?.em_exercicio} note="titulares e suplentes" href="https://www.camarapoa.rs.gov.br/vereadores" />
+  <Kpi query={indicadores_coletivos} label="de faltas nas sessões" value={indicadores_coletivos[0]?.taxa_faltas_pct} format="pct" note={periodos_vereadores[0]?.periodo_faltas} href="https://transparencia.camarapoa.rs.gov.br/vereadores/efetividade" />
+  <Kpi query={indicadores_coletivos} label="sem nenhuma falta" value={indicadores_coletivos[0]?.sem_faltas} note={fill`de ${indicadores_coletivos[0]?.comparados} com metade ou mais das sessões`} />
+  <Kpi query={indicadores_coletivos} label="uso médio da cota mensal" value={indicadores_coletivos[0]?.uso_medio_cota_pct} format="pct" note="nos meses com lançamentos" />
 </div></div>
 
 <QuestionSection id="lista" question="Como cada vereador aparece nos registros?">
@@ -202,12 +208,12 @@ order by
 select printf('%d', count(*)) as qtd from ${lista_vereadores}
 ```
 
-<p class="cs-section-note">{total_listados[0]?.qtd} parlamentares no filtro atual. A busca aceita nome, partido ou destaque (por exemplo, "Mais Leis").</p>
+<p class="cs-section-note">{fill`${total_listados[0]?.qtd} parlamentares no filtro atual. `}A busca aceita nome, partido ou destaque (por exemplo, "Mais Leis").</p>
 
 <CsTable
   data={lista_vereadores}
   name="lista_vereadores"
-  caption="Faltas ({periodos_vereadores[0]?.periodo_faltas}), proposições ({periodos_vereadores[0]?.ano_referencia}) e gastos ({periodos_vereadores[0]?.periodo_gastos}) de cada vereador"
+  caption="Faltas{fill` (${periodos_vereadores[0]?.periodo_faltas})`}, proposições{fill` (${periodos_vereadores[0]?.ano_referencia})`} e gastos{fill` (${periodos_vereadores[0]?.periodo_gastos})`} de cada vereador"
   search={true}
   searchLabel="Buscar por nome, partido ou destaque"
   emptyMessage="Nenhum vereador encontrado para o filtro selecionado."
@@ -268,7 +274,13 @@ from cmpa.km_veiculo
 
 <QuestionSection id="quilometragem" question="Quantos quilômetros cada um declara por mês?">
 
+<WhenLoaded queries={[resposta_km]}>
+
 <p class="cs-answer"><Value data={resposta_km} column=texto /></p>
+
+</WhenLoaded>
+
+<WhenLoaded queries={[km_vereador]}>
 
 <BarChart
   data={km_vereador}
@@ -286,6 +298,8 @@ from cmpa.km_veiculo
 >
   <ReferenceLine y=1900 label="Limite" hideValue=true />
 </BarChart>
+
+</WhenLoaded>
 
 <ChartNote data={km_vereador} table="km_vereador" label="tabela de quilômetros por vereador" />
 
@@ -333,6 +347,8 @@ order by strip_accents(nome_parlamentar) asc
 
 <p class="cs-answer">Inclui suplentes que já assumiram e nomes que só aparecem em registros antigos ou em coautorias.</p>
 
+<WhenLoaded queries={[todos_perfis_link]}>
+
 <nav class="cs-profile-index" aria-label="Todos os perfis">
 <ul>
 {#each todos_perfis_link as item}
@@ -340,5 +356,7 @@ order by strip_accents(nome_parlamentar) asc
 {/each}
 </ul>
 </nav>
+
+</WhenLoaded>
 
 </QuestionSection>
