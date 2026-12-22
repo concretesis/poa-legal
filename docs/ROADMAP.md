@@ -77,5 +77,6 @@ Marque `[x]` ao concluir. Cada fase termina com algo funcionando de ponta a pont
 
 - [x] Faltas pelos relatórios oficiais de efetividade (`fct_efetividade`)
 - [x] Votações nominais (`fct_voto`), a partir de 01/08/2026
+- [ ] `check-html.mjs`: reprovar perfil com dados cujas tabelas saíram trocadas pelo aviso de "sem registros". Hoje o aviso (`data-empty-table`) é aceito no lugar de qualquer tabela do perfil, sem conferir se a consulta tem linhas
 - [ ] Assets Dagster para estudo
 - [ ] Post técnico contando 2 ou 3 problemas reais resolvidos

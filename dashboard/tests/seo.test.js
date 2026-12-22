@@ -35,6 +35,11 @@ test('o HTML sai em português e com o título descritivo da prévia', () => {
 	assert.match(html, /<title>Como votam \| POA Legal<\/title>/);
 });
 
+test('o "Loading..." oculto dos gráficos sai do HTML, sem outro texto no lugar', () => {
+	const html = finishHtml('<html lang="en"><head><title>x</title><meta property="og:title" content="y"></head><div role="status"><span class="sr-only" data-svelte-h="a">Loading...</span></div>');
+	assert.match(html, /<div role="status"><\/div>/);
+});
+
 test('HTML fora do formato esperado interrompe o build, em vez de publicar sem ajuste', () => {
 	assert.throws(() => finishHtml('<html><head><title>x</title></head></html>'), /lang/);
 	assert.throws(() => finishHtml('<html lang="en"><head><title>x</title></head></html>'), /og:title/);
