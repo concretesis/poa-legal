@@ -5,7 +5,7 @@
 ## Fontes e período
 - Faltas e licenças: relatórios mensais de frequência da Câmara (PDF), 2025–2026.
 - Proposições: sistema de processo legislativo da Câmara, 2025–2026.
-- Votações: atas e registros de votação nominal, 2025–2026. Votações simbólicas não têm registro individual.
+- Votações: portal de votações da Câmara, só votações nominais de projetos e emendas, desde agosto de 2026. Votações simbólicas não têm registro individual.
 - Gastos de gabinete e km: portal da transparência da Câmara, com defasagem de publicação declarada no site.
 - Coleta semanal; data da última coleta e do registro mais recente aparecem na home.
 
