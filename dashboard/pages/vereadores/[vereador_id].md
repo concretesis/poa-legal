@@ -5,6 +5,8 @@ sidebar_link: false
 
 <script>
 	// No build, o Evidence move esta página para uma pasta própria: por isso três níveis.
+	import { hasOpenLeave } from '../../../components/leaves.js';
+	import { loadedRows } from '../../../components/queryState.js';
 	import { profileData, profileDescription, profileTitle } from '../../../components/profileSummary.js';
 
 	// Identificação e métricas do perfil, base do resumo, do título e da descrição.
@@ -37,6 +39,21 @@ select
   v.partido_sigla_atual as partido
 from cmpa.dim_vereador v
 where v.vereador_id = '${params.vereador_id}'
+```
+
+```sql afastamentos
+select
+  tipo,
+  cargo,
+  strftime(data_inicio, '%d/%m/%Y') as inicio,
+  strftime(data_fim, '%d/%m/%Y') as fim,
+  strftime(mes_relatorio_inicio, '%m/%Y') as relatorio_inicio,
+  url_inicio,
+  strftime(mes_relatorio_fim, '%m/%Y') as relatorio_fim,
+  url_fim
+from cmpa.dim_vereador_afastamento
+where vereador_id = '${params.vereador_id}'
+order by data_inicio
 ```
 
 ```sql vereador_kpis
@@ -312,13 +329,13 @@ order by ordem asc
 
 # {vereador_info[0]?.nome_parlamentar ?? 'Perfil parlamentar'}
 
-<ProfileSummary data={resumo} />
+<ProfileSummary data={resumo} leaves={loadedRows(afastamentos)} />
 
 {#if !resumo}
 <p class="cs-table-empty" role="status">{vereador_info.error || vereador_kpis.error ? 'Não foi possível carregar os dados deste perfil. Recarregue a página para tentar de novo.' : 'Carregando os dados do perfil.'}</p>
 {:else}
 
-<DataNotice queries={[vereador_badges, historico_partidos, faltas_mensal, registros_efetividade, faltas_mensal_tabela, faltas_recentes, proposicoes_por_tipo, proposicoes_por_tipo_chart, gastos_por_categoria, gastos_evolucao_mensal, km_mensal, ultimas_proposicoes]} />
+<DataNotice queries={[afastamentos, vereador_badges, historico_partidos, faltas_mensal, registros_efetividade, faltas_mensal_tabela, faltas_recentes, proposicoes_por_tipo, proposicoes_por_tipo_chart, gastos_por_categoria, gastos_evolucao_mensal, km_mensal, ultimas_proposicoes]} />
 
 {#if vereador_info.length > 0 && vereador_info[0].url_foto}
 <Image url={vereador_info[0].url_foto} description="Foto oficial de {vereador_info[0].nome_parlamentar}" width="110px" align="left" border=true />
@@ -326,7 +343,7 @@ order by ordem asc
 
 - **Nome civil:** {vereador_info[0]?.nome_civil}
 - **Partido atual:** {vereador_info[0]?.partido_atual}
-- **Situação:** {vereador_info[0]?.situacao_label}{#if vereador_info.length > 0 && vereador_info[0].substituindo} (substituindo {vereador_info[0].substituindo}){/if}
+- **Situação:** {vereador_info[0]?.situacao_label}{#if vereador_info.length > 0 && vereador_info[0].substituindo} (substituindo {vereador_info[0].substituindo}){/if}{#if hasOpenLeave(loadedRows(afastamentos))}, segundo a listagem atual da Câmara{/if}<LeaveList leaves={loadedRows(afastamentos)} />
 - **Observado nas coletas:** {vereador_info[0]?.primeira_aparicao} a {vereador_info[0]?.ultima_aparicao}
 - **Fontes oficiais:** <Link url={vereador_info[0]?.url_perfil_fonte} label="Perfil na CMPA ↗" newTab=true /> · <a href="https://transparencia.camarapoa.rs.gov.br/gastos/vereadores" target="_blank" rel="noopener noreferrer">Extrato QBM (Transparência CMPA) ↗</a> · [Voltar para vereadores](/vereadores)
 

@@ -1,5 +1,6 @@
 // Resumo, título e descrição de cada perfil, montados a partir das métricas da página
 // (consulta "vereador_kpis"). Sem dado, a frase não aparece: ausência não vira zero.
+import { leavesSentence } from './leaves.js';
 import { isReady } from './queryState.js';
 import { formatNumber } from './tableData.js';
 
@@ -73,16 +74,17 @@ function activityClause(d) {
 
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
-export function profileSummary(d) {
+/** "leaves" são as linhas da consulta de afastamentos; sem elas, o resumo sai sem essa frase. */
+export function profileSummary(d, leaves = []) {
 	const collected = between(d.coleta_ini, d.coleta_fim);
 	const activity = activityClause(d);
 	if (!hasSessions(d) && !activity) {
-		return `Não há registros de sessões, proposições ou gastos de ${who(d)} nos dados da Câmara Municipal de Porto Alegre coletados ${collected}.`;
+		return [`Não há registros de sessões, proposições ou gastos de ${who(d)} nos dados da Câmara Municipal de Porto Alegre coletados ${collected}.`, leavesSentence(leaves)].filter(Boolean).join(' ');
 	}
 	const sentences = hasSessions(d)
 		? [`${who(d)} ${sessionsClause(d)}.`, activity && `${capitalize(activity)}.`]
 		: [`${who(d)} ${activity}, ${CMPA}.`];
-	return [...sentences, `Dados coletados ${collected}.`].filter(Boolean).join(' ');
+	return [...sentences, leavesSentence(leaves), `Dados coletados ${collected}.`].filter(Boolean).join(' ');
 }
 
 // Do primeiro ao último ano com algum dado; sem dados, os anos em que o nome apareceu.

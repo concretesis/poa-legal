@@ -31,6 +31,10 @@ create table cmpa.dim_vereador (
     vereador_sk text, vereador_id text, nome_parlamentar text, partido_sigla_atual text,
     situacao_atual text, url_foto text, url_perfil text
 );
+create table cmpa.dim_vereador_afastamento (
+    vereador_id text, tipo text, cargo text, data_inicio date, data_fim date,
+    mes_relatorio_inicio date, url_inicio text, mes_relatorio_fim date, url_fim text
+);
 create table cmpa.dim_vereador_partido (vereador_sk text, partido_sigla text);
 create table cmpa.efetividade_ano (
     vereador_sk text, faltas int, taxa_faltas double, sessoes_devidas int, comparavel boolean
@@ -103,6 +107,24 @@ def test_profile_metrics_carry_id_and_collection_dates(conn):
     row = kpis(conn)
     assert row["vereador_id"] == "a"
     assert (row["coleta_ini"], row["coleta_fim"]) == ("17/12/2026", "19/12/2026")
+
+
+def test_profile_leaves_come_in_order_and_only_from_the_same_person(conn):
+    conn.execute("""
+        insert into cmpa.dim_vereador_afastamento values
+            ('a', 'licenca_cargo_publico', null, '2026-11-18', null, '2026-11-01', 'n', null, null),
+            ('a', 'licenca_cargo_publico', 'Cargo', '2026-01-30', '2026-11-16',
+                '2026-02-01', 'f', '2026-11-01', 'n'),
+            ('b', 'mandato_encerrado', null, '2025-12-30', null, '2025-12-01', 'd', null, null)
+    """)
+    sql = page_query("vereadores/[vereador_id].md", "afastamentos", params__vereador_id="a")
+    found = [
+        (r["inicio"], r["fim"], r["relatorio_inicio"], r["relatorio_fim"]) for r in rows(conn, sql)
+    ]
+    assert found == [
+        ("30/01/2026", "16/11/2026", "02/2026", "11/2026"),
+        ("18/11/2026", None, "11/2026", None),
+    ]
 
 
 def test_list_has_no_absences_without_sessions_due(conn):

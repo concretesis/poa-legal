@@ -4,11 +4,12 @@
 	import { profileSummary } from './profileSummary.js';
 
 	export let data;
+	export let leaves = [];
 </script>
 
 {#if data}
 	<div class="cs-summary">
-		<p class="cs-summary__text" data-profile-summary>{profileSummary(data)}</p>
+		<p class="cs-summary__text" data-profile-summary>{profileSummary(data, leaves)}</p>
 		<p class="cs-summary__sources">
 			Fontes oficiais:
 			<a href="https://transparencia.camarapoa.rs.gov.br/vereadores/efetividade" target="_blank" rel="noopener noreferrer">faltas ↗</a>,

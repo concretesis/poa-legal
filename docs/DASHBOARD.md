@@ -28,6 +28,8 @@ Segue o **Concretesis Design System** (`Light / Monochrome` como padrão — fun
 - Resumo citável logo abaixo do nome (`ProfileSummary.svelte`), com link para as fontes e para `/como-funciona`; ver "Dados no HTML"
 - Faixa de badges factuais do parlamentar e 3 barras de porcentagem de resumo (faltas, conversão em lei, uso da cota QBM)
 - Histórico de partidos (linha do tempo)
+- Abaixo de "Situação", as licenças para cargo público e o fim do mandato (`LeaveList.svelte`, textos em `components/leaves.js`), com link para o relatório que informa cada data. O resumo ganha uma frase com os mesmos períodos. O texto da nota nunca aparece: nota sobre saúde fica fora, e a de processo judicial vira só um link para o PDF
+- Com licença em aberto, a situação diz "segundo a listagem atual da Câmara", porque a listagem e o relatório podem divergir
 - Faltas, justificativas e licenças mês a mês (barras empilhadas) e todos os registros, com link para o PDF
 - Proposições por tipo e quantas viraram lei (gráfico empilhado + tabela com barra de conversão)
 - Gastos por categoria e evolução mensal (gráficos + detalhamento com links para a API oficial)

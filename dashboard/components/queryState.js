@@ -11,6 +11,12 @@ export const hasFailed = (query) => Boolean(query?.error);
  */
 export const isReady = (query) => Boolean(query) && !query.error && (query.dataLoaded ?? true);
 
+/** Linhas prontas para mostrar, ou nenhuma. Ler a primeira é o que faz o Evidence buscar os dados. */
+export function loadedRows(query) {
+	void query?.[0];
+	return isReady(query) ? Array.from(query) : [];
+}
+
 const isBlank = (value) => value === null || value === undefined || value === '' || Number.isNaN(value);
 
 /**

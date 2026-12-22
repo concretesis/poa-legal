@@ -1072,6 +1072,24 @@
 	text-decoration-color: currentColor;
 }
 
+/* Afastamentos, dentro do item "Situação" do perfil */
+.cs-leaves {
+	margin: 0.25rem 0 0;
+	padding-inline-start: 1.25rem;
+	list-style: circle;
+}
+
+.cs-leaves a {
+	color: var(--cs-fg);
+	text-decoration: underline;
+	text-decoration-color: var(--cs-border);
+	text-underline-offset: 0.2em;
+}
+
+.cs-leaves a:hover {
+	text-decoration-color: currentColor;
+}
+
 /* Índice com todos os perfis, em /vereadores */
 .cs-profile-index ul {
 	columns: 14rem;
