@@ -42,15 +42,19 @@ for (const file of pages) {
 		assert.deepEqual(list(notices[0][1]).sort(), expected.sort());
 	});
 
-	if (file !== PROFILE) {
-		test(`${file}: nenhum valor solto no texto`, () => assert.deepEqual(unguarded(body), []));
-		test(`${file}: todo gráfico espera a sua consulta`, () => {
-			for (const [chart, data] of body.matchAll(/<(?:Bar|Area|Line)Chart\s+data=\{(\w+)\}/g)) {
-				const before = body.slice(0, body.indexOf(chart)).trimEnd();
-				assert.ok(before.endsWith(`<WhenLoaded queries={[${data}]}>`), data);
-			}
-		});
-	}
+	// No perfil, o conteúdo só é montado depois das duas consultas principais.
+	const ready = file === PROFILE ? PROFILE_BASE : [];
+
+	test(`${file}: nenhum valor solto no texto`, () => {
+		assert.deepEqual(unguarded(body).filter((name) => !ready.includes(name)), []);
+	});
+
+	test(`${file}: todo gráfico espera a sua consulta`, () => {
+		for (const [chart, data] of body.matchAll(/<(?:Bar|Area|Line)Chart\s+data=\{(\w+)\}/g)) {
+			const before = body.slice(0, body.indexOf(chart)).trimEnd();
+			assert.ok(before.endsWith(`<WhenLoaded queries={[${data}]}>`), data);
+		}
+	});
 }
 
 test('a conferência acha valor solto e aceita o protegido', () => {

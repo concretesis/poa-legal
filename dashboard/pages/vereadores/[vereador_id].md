@@ -334,6 +334,8 @@ order by ordem asc
 <WriteLink topic="bairro" office={params.vereador_id} />
 {/if}
 
+<WhenLoaded queries={[vereador_badges]}>
+
 {#if vereador_badges.length > 0}
 <div class="cs-badge-row" aria-label="Badges factuais do parlamentar">
 {#each vereador_badges as b}
@@ -341,6 +343,8 @@ order by ordem asc
 {/each}
 </div>
 {/if}
+
+</WhenLoaded>
 
 <Grid cols=4>
   <BigValue
@@ -490,6 +494,8 @@ where v.vereador_id = '${params.vereador_id}'
 order by e.data desc, registro
 ```
 
+<WhenLoaded queries={[faltas_mensal]}>
+
 <BarChart
   data={faltas_mensal}
   x=mes
@@ -508,7 +514,9 @@ order by e.data desc, registro
   emptyMessage="Sem registros nos relatórios de efetividade para este parlamentar."
 />
 
-<ChartNote data={faltas_mensal} table="faltas_mensal_tabela" label="tabela com os números de cada mês" />
+</WhenLoaded>
+
+<ChartNote data={faltas_mensal} source={faltas_mensal_tabela} table="faltas_mensal_tabela" label="tabela com os números de cada mês" />
 
 ```sql faltas_mensal_tabela
 select
@@ -522,6 +530,8 @@ from cmpa.mart_efetividade_vereador
 where vereador_id = '${params.vereador_id}'
 order by mes desc
 ```
+
+<WhenLoaded queries={[faltas_mensal_tabela]}>
 
 <details class="cs-howto cs-howto--wide">
 <summary>Tabela com os números de cada mês</summary>
@@ -542,6 +552,10 @@ order by mes desc
 
 </details>
 
+</WhenLoaded>
+
+<WhenLoaded queries={[registros_efetividade]}>
+
 <details class="cs-howto cs-howto--wide">
 <summary>Todos os registros, dia a dia</summary>
 
@@ -561,6 +575,8 @@ order by mes desc
 />
 
 </details>
+
+</WhenLoaded>
 
 ```sql faltas_recentes
 select faltas from cmpa.efetividade_ano where vereador_id = '${params.vereador_id}'
@@ -610,6 +626,8 @@ where vereador_id = '${params.vereador_id}'
 group by 1
 ```
 
+<WhenLoaded queries={[proposicoes_por_tipo_chart]}>
+
 <BarChart
   data={proposicoes_por_tipo_chart}
   x=tipo_sigla
@@ -624,7 +642,9 @@ group by 1
   emptyMessage="Sem proposições registradas para este parlamentar no período."
 />
 
-<ChartNote data={proposicoes_por_tipo_chart} table="proposicoes_por_tipo" label="tabela de proposições por tipo" />
+</WhenLoaded>
+
+<ChartNote data={proposicoes_por_tipo_chart} source={proposicoes_por_tipo} table="proposicoes_por_tipo" label="tabela de proposições por tipo" />
 
 <CsTable
   data={proposicoes_por_tipo}
@@ -696,6 +716,8 @@ group by g.competencia
 order by g.competencia asc
 ```
 
+<WhenLoaded queries={[gastos_por_categoria]}>
+
 <BarChart
   data={gastos_por_categoria}
   x=categoria_curta
@@ -711,6 +733,8 @@ order by g.competencia asc
   emptyMessage="Sem gastos QBM registrados para este parlamentar."
 />
 
+</WhenLoaded>
+
 <ChartNote data={gastos_por_categoria} table="gastos_por_categoria" label="tabela de gastos por categoria" />
 
 <GastosCategoriaList
@@ -718,6 +742,8 @@ order by g.competencia asc
   title="Lista de gastos por categoria (QBM)"
   period={vereador_kpis[0]?.periodo_gastos}
 />
+
+<WhenLoaded queries={[gastos_evolucao_mensal]}>
 
 <BarChart
   data={gastos_evolucao_mensal}
@@ -732,6 +758,8 @@ order by g.competencia asc
   emptySet=pass
   emptyMessage="Sem série mensal de gastos QBM para este parlamentar."
 />
+
+</WhenLoaded>
 
 <ChartNote data={gastos_evolucao_mensal} table="gastos_evolucao_mensal" label="tabela de gastos mês a mês" />
 
@@ -794,6 +822,8 @@ where vereador_id = '${params.vereador_id}'
 order by competencia
 ```
 
+<WhenLoaded queries={[km_mensal]}>
+
 <BarChart
   data={km_mensal}
   x=competencia
@@ -813,7 +843,11 @@ order by competencia
   <ReferenceLine y=1900 label="Limite" hideValue=true />
 </BarChart>
 
+</WhenLoaded>
+
 <ChartNote data={km_mensal} table="km_mensal" label="tabela com a quilometragem de cada mês" />
+
+<WhenLoaded queries={[km_mensal]}>
 
 <details class="cs-howto cs-howto--wide">
 <summary>Quilometragem e valor de cada mês</summary>
@@ -833,6 +867,8 @@ order by competencia
 />
 
 </details>
+
+</WhenLoaded>
 
 {#if vereador_info[0]?.em_atividade && km_mensal.length > 0}
 <WriteLink topic="gastos" office={params.vereador_id} expense="veiculo" label="Perguntar sobre a quilometragem" />
