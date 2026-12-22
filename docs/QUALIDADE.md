@@ -26,6 +26,7 @@ Ver `INGESTAO.md`. Fixture real + saída esperada para cada parser.
 | Um único período `atual = true` por vereador | `dim_vereador_partido` | error |
 | `int_nomes_nao_resolvidos` vazio | intermediate | warn |
 | Valor de gasto > 0 | `fct_gasto` | error |
+| Meses com débito iguais nos dois marts de gastos | `mart_cota_vereador` | error |
 | Gasto mensal do vereador < 5× a mediana dele (outlier) | `mart_gastos_vereador` | warn |
 | Sigla de partido existe na seed | staging | error |
 

@@ -821,6 +821,58 @@ models:
               arguments:
                 values: ["debito_qbm"]
 
+  - name: mart_cota_vereador
+    description: >
+      Cota mensal (QBM) de cada gabinete no grão vereador x mês, com o crédito e o gasto
+      informados pela portal-api. Inclui os meses sem nenhum débito, que não existem em
+      mart_gastos_vereador: distingue gasto zero informado pela Câmara de falta de registro.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ["vereador_sk", "competencia"]
+    columns:
+      - name: cota_mes_sk
+        description: Chave substituta única do vereador no mês.
+        data_tests:
+          - unique
+          - not_null
+      - name: vereador_sk
+        description: Chave estrangeira para dim_vereador.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_vereador')
+                field: vereador_sk
+      - name: vereador_id
+        description: Identificador natural do vereador.
+        data_tests:
+          - not_null
+      - name: nome_parlamentar
+        description: Nome parlamentar do vereador.
+      - name: ano
+        description: Ano da competência.
+        data_tests:
+          - not_null
+      - name: competencia
+        description: Primeiro dia do mês de competência.
+        data_tests:
+          - not_null
+      - name: quota_mes
+        description: Crédito mensal de QBM do gabinete em decimal(12,2).
+      - name: gastos_mes_portal
+        description: Gasto do mês informado pela portal-api em decimal(12,2); 0,00 é zero informado pela fonte.
+        data_tests:
+          - not_null
+      - name: qtd_debitos
+        description: Lançamentos de débito de despesa no mês; 0 quando só houve crédito ou ajuste.
+        data_tests:
+          - not_null
+      - name: url_origem
+        description: URL do JSON oficial do mês.
+        data_tests:
+          - not_null
+
   - name: dim_votacao
     description: >
       Dimensão de votações nominais de proposições (projetos e emendas) a partir de

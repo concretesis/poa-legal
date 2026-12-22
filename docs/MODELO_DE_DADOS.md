@@ -158,6 +158,7 @@ Grão: um vereador. Contagens por tipo de voto, taxa_participacao (sim, não ou 
 | `mart_efetividade_vereador` | vereador × mês | Sessões do período, em licença, justificadas e devidas; faltas em ordinárias, extraordinárias e comissões |
 | `mart_producao_legislativa` | vereador × ano × tipo | Contagem de proposições e % que virou lei |
 | `mart_gastos_vereador` | vereador × mês × categoria | Evolução de gastos (`valor_bruto`, `valor_estornos`, `valor_total`, `total_mes_vereador`, `gastos_mes_portal`, `quota_mes`) |
+| `mart_cota_vereador` | vereador × mês | Cota e gasto informados pela Câmara, com os meses sem débito (`quota_mes`, `gastos_mes_portal`, `qtd_debitos`): separa gasto zero de falta de registro |
 | `mart_perfil_vereador` | vereador | Página de perfil com todos os indicadores |
 
 ## Seeds
