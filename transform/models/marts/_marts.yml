@@ -347,6 +347,51 @@ models:
               arguments:
                 values: ["snapshot_site", "anais"]
 
+  - name: dim_vereador_afastamento
+    description: >
+      Licenças para cargo público e fins de mandato de cada vereador, com o relatório da CMPA que
+      informa o começo e o fim. O tipo nota_relatorio só aponta o PDF.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "data_fim is null or data_fim >= data_inicio"
+    columns:
+      - name: afastamento_sk
+        description: Chave substituta de vereador, data de início e tipo.
+        data_tests:
+          - unique
+          - not_null
+      - name: vereador_sk
+        description: Chave estrangeira para dim_vereador.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_vereador')
+                field: vereador_sk
+      - name: vereador_id
+        description: Identificador natural do vereador.
+      - name: data_inicio
+        description: Primeiro dia do afastamento, ou dia em que o mandato terminou.
+      - name: data_fim
+        description: Último dia do afastamento; nulo quando nenhum relatório informa o retorno.
+      - name: tipo
+        description: licenca_cargo_publico, mandato_encerrado ou nota_relatorio.
+      - name: cargo
+        description: Cargo público, só quando a nota informa.
+      - name: mes_relatorio_inicio
+        description: Mês do relatório que informa o começo.
+        data_tests:
+          - not_null
+      - name: url_inicio
+        description: PDF do relatório que informa o começo.
+        data_tests:
+          - not_null
+      - name: mes_relatorio_fim
+        description: Mês do relatório que informa o fim.
+      - name: url_fim
+        description: PDF do relatório que informa o fim.
+
   - name: mart_efetividade_vereador
     description: >
       Faltas, justificativas e licenças de cada vereador por mês, dos relatórios de efetividade da

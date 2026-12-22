@@ -174,7 +174,12 @@ Escrita: `pyarrow` → `data/extracted/{fonte}/{entidade}/part-{sha256[:12]}.par
 - Coleta em `src/cmpa/sources/efetividade.py`: lê a listagem e verifica todos os PDFs desde 2025 a cada execução (cerca de 30), porque a Câmara pode trocar um relatório já publicado.
 - `parse_report` devolve vereadores, registros e sessões. Recusa o PDF se o total de sessões declarado não fechar com as datas ou se houver falta em dia sem sessão.
 - `parse_amendment` só guarda o texto do adendo. Adendo novo: ler o PDF, lançar as linhas em `seed_efetividade_adendos.csv` e rodar o dbt. Enquanto isso, `assert_efetividade_adendos_revisados` avisa.
-- Saídas em `extracted/efetividade/{vereador,registro,sessao,adendo}/`.
+- `parse_report` também guarda as notas de rodapé (desde a versão 1.1.0 do parser). Nota nova, ou com texto diferente, faz `assert_efetividade_notas_revisadas` avisar. Para conferir:
+  1. Ver as pendentes: `cd transform && uv run dbt show -s assert_efetividade_notas_revisadas --output json`
+  2. Se alguém assumiu ou deixou o mandato no meio do mês, lançar os dias em `seed_efetividade_exercicio.csv`.
+  3. Se for licença para cargo público ou fim de mandato, lançar em `seed_afastamentos.csv`. Num retorno, preencher `data_fim` e `arquivo_fim` da linha aberta.
+  4. Acrescentar o `nota_hash` em `seed_efetividade_notas_revisadas.csv`, sem copiar o texto da nota.
+- Saídas em `extracted/efetividade/{vereador,registro,sessao,nota,adendo}/`.
 
 ## Testes
 

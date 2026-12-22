@@ -116,6 +116,68 @@ seeds:
       - name: registro_novo
         description: Registro que entra no lugar; vazio quando o adendo só cancela.
 
+  - name: seed_efetividade_notas_revisadas
+    description: >
+      Notas dos relatórios de efetividade já lidas. Guarda só o hash do texto, porque a nota pode
+      citar saúde ou processo judicial.
+    config:
+      column_types:
+        nota_hash: varchar
+        primeiro_relatorio: varchar
+        conferencia: varchar
+    columns:
+      - name: nota_hash
+        description: MD5 do texto da nota, como em stg_efetividade_nota.
+        data_tests:
+          - unique
+          - not_null
+      - name: conferencia
+        description: O que a leitura da nota gerou, sem repetir o conteúdo dela.
+        data_tests:
+          - not_null
+
+  - name: seed_afastamentos
+    description: >
+      Afastamentos longos e fins de mandato que explicam a ausência de sessões no perfil, lançados
+      à mão a partir das notas dos relatórios. Licença de saúde não entra aqui.
+    config:
+      column_types:
+        vereador_id: varchar
+        data_inicio: date
+        data_fim: date
+        tipo: varchar
+        cargo: varchar
+        arquivo_inicio: varchar
+        arquivo_fim: varchar
+    columns:
+      - name: vereador_id
+        description: Vereador afastado.
+        data_tests:
+          - not_null
+      - name: data_inicio
+        description: Primeiro dia do afastamento, ou dia em que o mandato terminou.
+        data_tests:
+          - not_null
+      - name: data_fim
+        description: Último dia do afastamento; vazio quando nenhum relatório informa o retorno.
+      - name: tipo
+        description: >
+          licenca_cargo_publico, mandato_encerrado ou nota_relatorio (o perfil só leva ao PDF, sem
+          dizer o assunto).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["licenca_cargo_publico", "mandato_encerrado", "nota_relatorio"]
+      - name: cargo
+        description: Cargo público, só quando a nota informa.
+      - name: arquivo_inicio
+        description: PDF do relatório que informa o começo.
+        data_tests:
+          - not_null
+      - name: arquivo_fim
+        description: PDF do relatório que informa o fim.
+
   - name: seed_efetividade_exercicio
     description: >
       Dias em exercício de quem assumiu ou deixou o mandato no meio do mês, conforme as notas de

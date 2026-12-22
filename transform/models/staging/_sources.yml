@@ -61,6 +61,10 @@ sources:
         description: Sessões ordinárias e extraordinárias realizadas em cada dia, segundo a tabela III dos relatórios de efetividade.
         config:
           external_location: "../data/extracted/efetividade/sessao/*.parquet"
+      - name: efetividade_nota
+        description: Notas de rodapé dos relatórios de efetividade, que explicam licenças e trocas.
+        config:
+          external_location: "../data/extracted/efetividade/nota/*.parquet"
       - name: efetividade_adendo
         description: Texto dos adendos que corrigem relatórios de efetividade já publicados.
         config:

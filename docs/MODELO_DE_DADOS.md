@@ -56,6 +56,9 @@ Histórico de filiação. Montada a partir de: (1) snapshots da página de verea
 | atual | boolean | |
 | fonte_evidencia | varchar | `snapshot_site` ou `anais` |
 
+### `dim_vereador_afastamento`
+Licenças para cargo público e fins de mandato que explicam a falta de sessões no perfil. Colunas: afastamento_sk, vereador_sk, vereador_id, data_inicio, data_fim (nula quando nenhum relatório informa o retorno), tipo, cargo (só quando a nota informa), mes_relatorio_inicio, url_inicio, mes_relatorio_fim, url_fim. Vem de `seed_afastamentos.csv`, lançada à mão. O tipo `nota_relatorio` só leva ao PDF: serve para notas que o site não deve resumir, como as de processo judicial. Licença de saúde não entra.
+
 ### `dim_sessao`
 | Coluna | Tipo | Descrição |
 |---|---|---|
@@ -171,6 +174,8 @@ Grão: um vereador. Contagens por tipo de voto, taxa_participacao (sim, não ou 
 | `seed_legislaturas.csv` | número, início, fim |
 | `seed_efetividade_adendos.csv` | Correções dos adendos aos relatórios de efetividade, lançadas à mão a partir de cada PDF |
 | `seed_efetividade_exercicio.csv` | Trocas de titular e suplente no meio do mês, descritas nas notas de rodapé dos relatórios |
+| `seed_efetividade_notas_revisadas.csv` | Notas de rodapé já conferidas, pelo hash do texto (nunca o texto: ver `FONTES.md`) |
+| `seed_afastamentos.csv` | Licenças para cargo público e fins de mandato, com o PDF que informa cada data |
 | `seed_meses_pt.csv` | `JAN`→1 ... `DEZ`→12 |
 
 ## Resolução de nomes (o problema mais difícil)

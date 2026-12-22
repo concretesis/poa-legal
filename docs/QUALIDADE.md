@@ -22,6 +22,8 @@ Ver `INGESTAO.md`. Fixture real + saída esperada para cada parser.
 | Nenhuma falta do relatório se perde no mart (`assert_efetividade_faltas_preservadas`) | `mart_efetividade_vereador` | error |
 | Todo adendo está na seed (`assert_efetividade_adendos_revisados`) | `seed_efetividade_adendos` | warn |
 | Toda troca no meio do mês está na seed (`assert_efetividade_trocas_revisadas`) | `seed_efetividade_exercicio` | warn |
+| Toda nota de rodapé foi conferida, e todo relatório tem nota lida (`assert_efetividade_notas_revisadas`) | `seed_efetividade_notas_revisadas` | warn |
+| Ninguém tem sessão em mês inteiro de licença para cargo público ou depois do fim do mandato (`assert_afastamento_sem_sessao`) | `dim_vereador_afastamento` | warn |
 | Períodos de partido não se sobrepõem para o mesmo vereador | `dim_vereador_partido` | error |
 | Um único período `atual = true` por vereador | `dim_vereador_partido` | error |
 | `int_nomes_nao_resolvidos` vazio | intermediate | warn |

@@ -1,0 +1,9 @@
+vereador_id,data_inicio,data_fim,tipo,cargo,arquivo_inicio,arquivo_fim
+professor-vitorino,2025-01-01,2026-01-29,licenca_cargo_publico,,efetividade_01_2025.pdf,efetividade_02_2026.pdf
+fernanda-barth,2025-05-26,2025-11-11,licenca_cargo_publico,,efetividade_05_2025.pdf,efetividade_11_2025.pdf
+fernanda-barth,2025-11-18,2025-12-15,licenca_cargo_publico,,efetividade_11_2025.pdf,efetividade_12_2025.pdf
+professor-tovi,2026-01-05,2026-03-05,licenca_cargo_publico,,efetividade_02_2026.pdf,efetividade_03_2026.pdf
+rafael-fleck,2026-01-30,2026-11-16,licenca_cargo_publico,Secretário Municipal de Serviços Urbanos,efetividade_02_2026.pdf,efetividade_11_2026.pdf
+rafael-fleck,2026-11-18,,licenca_cargo_publico,,efetividade_11_2026.pdf,
+gilvani-o-gringo,2025-12-30,,mandato_encerrado,,efetividade_12_2025.pdf,
+giovane-byl,2026-11-30,2026-11-30,nota_relatorio,,efetividade_11_2026.pdf,

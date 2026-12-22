@@ -594,6 +594,28 @@ models:
         data_tests:
           - not_null
 
+  - name: stg_efetividade_nota
+    description: >
+      Notas de rodapé da tabela de titulares dos relatórios de efetividade, com o texto original.
+      Podem citar saúde ou processo judicial: não saem para os marts nem para o site.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ["_source_url", "ordem"]
+    columns:
+      - name: nota_hash
+        description: MD5 do texto, usado para marcar a nota como conferida.
+        data_tests:
+          - not_null
+      - name: marcador
+        description: Asteriscos que ligam a nota ao nome na tabela.
+        data_tests:
+          - not_null
+      - name: texto
+        description: Texto da nota, sem o marcador.
+        data_tests:
+          - not_null
+
   - name: stg_efetividade_adendo
     description: Adendos aos relatórios de efetividade, com o texto original.
     columns:

@@ -89,7 +89,7 @@ Por isso o step `DNS publico e acesso a CMPA`, antes da coleta, aponta o runner 
 Desde 19/12/2026, até a CMPA voltar a responder ao runner, o agendamento diário está suspenso e a coleta roda uma vez por semana no computador do mantenedor, com as chaves do R2 no `.env`:
 
 1. `CMPA_STORAGE=r2 uv run cmpa run --weekly` coleta as seis fontes, só com o que mudou. Se a última coleta de proposições tiver 14 dias ou mais, varre a legislatura inteira, porque o modo normal só olha os últimos 14 dias.
-2. `uv run cmpa summary` mostra os erros. Os erros de extração da coleta local não chegam ao `cmpa summary --check` do runner, então confira aqui. Se o dbt avisar de adendo ou troca de suplente não revisados, atualize a seed antes de publicar (ver `INGESTAO.md`, `efetividade_pdf.py`).
+2. `uv run cmpa summary` mostra os erros. Os erros de extração da coleta local não chegam ao `cmpa summary --check` do runner, então confira aqui. Se o dbt avisar de adendo, nota ou troca de suplente não revisados, atualize a seed antes de publicar (ver `INGESTAO.md`, `efetividade_pdf.py`).
 3. `gh workflow run pipeline.yml --ref main -f publish_only=true` publica o site. O ambiente `github-pages` só aceita a `main`.
 
 Com `publish_only`, o workflow pula a checagem de acesso e a coleta, baixa do R2 `extracted/` e o manifesto com `cmpa pull` e segue com dbt, release e site.
