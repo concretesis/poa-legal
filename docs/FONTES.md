@@ -235,6 +235,7 @@ Site oficial: https://www.camarapoa.rs.gov.br
 
 - **Listagem:** `https://transparencia.camarapoa.rs.gov.br/vereadores/efetividade`, com links para PDFs mensais em `/uploads/efetividade_vereadores/{ano}/`.
 - **Formato:** PDF com texto. Tabelas de titulares (licença remunerada, não remunerada, justificativa, faltas em sessões e em comissões permanentes), suplentes e sessões realizadas no mês. Notas de rodapé explicam trocas no meio do mês.
+- **Notas de rodapé:** ficam entre a tabela de titulares e o título "Efetividade dos Suplentes", uma por marcador (`*`, `**`...). Nos 22 relatórios de janeiro de 2025 a novembro de 2026 há 43 notas, com 20 textos diferentes: a mesma nota se repete enquanto dura o afastamento. `LDCP` é "Licença para Desempenhar Cargo Público". O cargo nem sempre é informado. As notas também citam licenças de saúde e decisões judiciais, por isso o texto não sai do staging. A coluna "Observações" da tabela de suplentes não é coletada (só um caso no período).
 - **Adendos:** PDFs separados, em texto corrido, que corrigem meses já publicados. O pipeline detecta, mas a correção é lançada à mão na seed.
 - **Atualização:** o relatório sai depois do fim do mês. Janeiro de 2026 não tem relatório.
 - **O que é falta:** pelo art. 227 do Regimento, a falta em sessão ordinária é apurada na Ordem do Dia, e quem estava em reunião, curso ou evento agendado não recebe falta. Por isso a lista de comparecimento (`/assiduidades`, atas) não serve para contar faltas: na comparação de 2026, de 233 ausências da lista, só 73 eram faltas oficiais.

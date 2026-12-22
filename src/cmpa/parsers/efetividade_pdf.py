@@ -15,7 +15,7 @@ import pdfplumber
 import pyarrow as pa
 from selectolax.lexbor import LexborHTMLParser
 
-PARSER_VERSION = "1.0.0"
+PARSER_VERSION = "1.1.0"
 
 _LINEAGE_FIELDS = [
     ("_raw_sha256", pa.string()),
@@ -71,9 +71,24 @@ ADENDO_SCHEMA = pa.schema(
     ]
 )
 
+# One row per note printed below table I, the only place that tells why a seat changed hands.
+NOTA_SCHEMA = pa.schema(
+    [
+        ("ano", pa.int32()),
+        ("mes", pa.int32()),
+        ("ordem", pa.int32()),
+        ("marcador", pa.string()),
+        ("texto", pa.string()),
+        *_LINEAGE_FIELDS,
+    ]
+)
+
 _REPORT_HREF_RE = re.compile(
     r"/uploads/efetividade_vereadores/\d{4}/efetividade_(\d{2})_(\d{4})(_adendo\d*)?\.pdf$"
 )
+
+_NOTES_END = "Efetividade dos Suplentes"
+_NOTE_RE = re.compile(r"\s*(\*+)\s*([^\W\d_].*)")
 
 _ABSENCE_COLUMNS = (
     "falta_ordinaria",
@@ -135,6 +150,7 @@ class EfetividadeReport:
     vereadores: list[dict[str, Any]] = field(default_factory=list)
     registros: list[dict[str, Any]] = field(default_factory=list)
     sessoes: list[dict[str, Any]] = field(default_factory=list)
+    notas: list[dict[str, Any]] = field(default_factory=list)
 
 
 def parse_report_path(path: str) -> ReportLink | None:
@@ -192,6 +208,13 @@ def parse_days(text: str) -> Counter[int]:
     return days
 
 
+def _without_footer(page: pdfplumber.page.Page) -> pdfplumber.page.Page:
+    """Drop the SEI footer (Helvetica), printed over the last table row of the page."""
+    return page.filter(
+        lambda obj: obj.get("object_type") != "char" or "Helvetica" not in obj.get("fontname", "")
+    )
+
+
 def _header_columns(cells: list[str]) -> list[int] | None:
     """Positions of the eight real columns, or ``None`` when ``cells`` is not a header row."""
     joined = " ".join(cells)
@@ -211,13 +234,7 @@ def _report_rows(raw: bytes) -> list[tuple[str, bool, list[str]]]:
     columns: list[int] = []
     with pdfplumber.open(io.BytesIO(raw)) as pdf:
         for page in pdf.pages:
-            # The SEI footer (Helvetica) is printed over the last table row of the page.
-            body = page.filter(
-                lambda obj: (
-                    obj.get("object_type") != "char" or "Helvetica" not in obj.get("fontname", "")
-                )
-            )
-            for grid in body.extract_tables():
+            for grid in _without_footer(page).extract_tables():
                 continues_page = True
                 for raw_cells in grid:
                     # A stray frame around the page yields one cell with the whole page text.
@@ -240,6 +257,26 @@ def _report_rows(raw: bytes) -> list[tuple[str, bool, list[str]]]:
                     rows.append((table, continues_page, cells))
                     continues_page = False
     return rows
+
+
+def _report_notes(raw: bytes) -> list[tuple[str, str]]:
+    """Return ``(marker, text)`` for the notes between table I and the title of table II.
+
+    Without that title there is no telling where the notes end, so none is returned; the dbt
+    test ``assert_efetividade_notas_revisadas`` warns about a report without notes.
+    """
+    notes: list[tuple[str, str]] = []
+    with pdfplumber.open(io.BytesIO(raw)) as pdf:
+        for page in pdf.pages:
+            for line in (_without_footer(page).extract_text() or "").splitlines():
+                if _NOTES_END in line:
+                    return [(marker, _clean(text)) for marker, text in notes]
+                if start := _NOTE_RE.match(line):
+                    notes.append((start.group(1), start.group(2)))
+                elif notes:
+                    marker, text = notes[-1]
+                    notes[-1] = (marker, f"{text} {line}")
+    return []
 
 
 def _is_name_tail(previous: str, current: str) -> bool:
@@ -281,7 +318,7 @@ def _check_consistency(report: EfetividadeReport, declared: dict[str, int]) -> N
 
 
 def parse_report(raw: bytes, *, ano: int, mes: int) -> EfetividadeReport:
-    """Parse one monthly report into people, their records and the sessions held."""
+    """Parse one monthly report into people, their records, the sessions held and the notes."""
     report = EfetividadeReport()
     declared: dict[str, int] = {}
     last_day = calendar.monthrange(ano, mes)[1]
@@ -341,6 +378,10 @@ def parse_report(raw: bytes, *, ano: int, mes: int) -> EfetividadeReport:
     if not report.vereadores or "ordinaria" not in declared:
         raise EfetividadeParseError("report tables not found")
     _check_consistency(report, declared)
+    report.notas.extend(
+        {"ano": ano, "mes": mes, "ordem": ordem, "marcador": marcador, "texto": texto}
+        for ordem, (marcador, texto) in enumerate(_report_notes(raw), start=1)
+    )
     return report
 
 

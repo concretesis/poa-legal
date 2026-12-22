@@ -14,6 +14,7 @@ from tenacity import wait_none
 from cmpa.http import HttpClient
 from cmpa.manifest import Manifest
 from cmpa.parsers.efetividade_pdf import (
+    PARSER_VERSION,
     EfetividadeParseError,
     parse_amendment,
     parse_days,
@@ -60,7 +61,10 @@ SESSOES = [
 
 
 def _pdf(pages: list[list[list[list[str]]]], footer: str = "") -> bytes:
-    """Build a PDF with ruled tables, plus a Helvetica footer printed over the last row."""
+    """Build a PDF with ruled tables, plus a Helvetica footer printed over the last row.
+
+    Rows with a single column become plain text, without rules, like the notes of the report.
+    """
 
     def text(font: str, size: int, x: float, y: float, value: str) -> str:
         escaped = value.replace("\\", r"\\").replace("(", r"\(").replace(")", r"\)")
@@ -72,10 +76,11 @@ def _pdf(pages: list[list[list[list[str]]]], footer: str = "") -> bytes:
         top = 780.0
         for rows in tables:
             width = 1120 / len(rows[0])
-            for row_index in range(len(rows) + 1):
+            ruled = len(rows[0]) > 1
+            for row_index in range(len(rows) + 1 if ruled else 0):
                 y = top - 20 * row_index
                 ops.append(f"20 {y} m 1140 {y} l S")
-            for column in range(len(rows[0]) + 1):
+            for column in range(len(rows[0]) + 1 if ruled else 0):
                 x = 20 + width * column
                 ops.append(f"{x} {top} m {x} {top - 20 * len(rows)} l S")
             for row_index, row in enumerate(rows):
@@ -122,6 +127,13 @@ def _person(name: str, *columns: str) -> list[str]:
     return [name, *columns, *[""] * (7 - len(columns))]
 
 
+NOTES = [
+    ["*Substituindo Carla de Teste, que se encontra em LDCP desde 01/02/2026."],
+    ["** Face à licença do vereador Bruno Modelo, nos dias 03 a"],
+    ["05 de março de 2026, assumiu Ana Exemplo."],
+]
+SUPLENTES_TITLE = [["Efetividade dos Suplentes:"]]
+
 REPORT = _pdf(
     [
         [
@@ -134,6 +146,8 @@ REPORT = _pdf(
         ],
         [
             [_person("Teste"), _person("Davi Fictício", "", "", "02", "", "", "10")],
+            NOTES,
+            SUPLENTES_TITLE,
             [
                 *SUPLENTE_HEADER,
                 ["Edu Suplente", "Bruno Modelo", "03 e 04", "", "04", "", "", ""],
@@ -218,6 +232,44 @@ def test_parse_report_reads_the_three_tables() -> None:
     ]
 
 
+def test_parse_report_keeps_the_notes_below_the_first_table() -> None:
+    raw = _pdf(
+        [
+            [[*TITULAR_HEADER, _person("Ana Exemplo*"), _person("Bruno Modelo**")], NOTES[:2]],
+            [
+                NOTES[2:],
+                SUPLENTES_TITLE,
+                [*SUPLENTE_HEADER, ["Edu Suplente", "Bruno Modelo", "03", "", "", "", "", ""]],
+                SESSOES,
+                [["*DIA 09/03/2026 - REUNIÃO CONJUNTA"]],  # legend of the committees, not a note
+            ],
+        ],
+        footer="Relatório Mensal de Efetividade / pg. 4",
+    )
+    assert parse_report(raw, ano=2026, mes=3).notas == [
+        {
+            "ano": 2026,
+            "mes": 3,
+            "ordem": 1,
+            "marcador": "*",
+            "texto": "Substituindo Carla de Teste, que se encontra em LDCP desde 01/02/2026.",
+        },
+        {
+            "ano": 2026,
+            "mes": 3,
+            "ordem": 2,
+            "marcador": "**",
+            "texto": "Face à licença do vereador Bruno Modelo, nos dias 03 a 05 de março de 2026, "
+            "assumiu Ana Exemplo.",
+        },
+    ]
+
+
+def test_parse_report_without_the_title_that_ends_the_notes_keeps_none() -> None:
+    raw = _pdf([[[*TITULAR_HEADER, _person("Ana Exemplo*")], NOTES, SESSOES]])
+    assert parse_report(raw, ano=2026, mes=3).notas == []
+
+
 def test_parse_report_rejects_an_absence_without_a_session() -> None:
     raw = _pdf([[[*TITULAR_HEADER, _person("Ana Exemplo", "", "", "", "03")], SESSOES]])
     with pytest.raises(EfetividadeParseError, match="absence on a day"):
@@ -289,10 +341,12 @@ def test_ingest_and_extract_end_to_end(tmp_path: Path) -> None:
 
         extracted = extract_efetividade(storage, manifest)
         assert (extracted.extracted, extracted.adendos, extracted.errors) == (3, 2, 0)
-        assert manifest.list_pending_extraction(SOURCE_NAME, "1.0.0") == []
+        assert manifest.list_pending_extraction(SOURCE_NAME, PARSER_VERSION) == []
 
     root = tmp_path / "data/extracted/efetividade"
     assert len(list((root / "adendo").glob("*.parquet"))) == 2
+    notas = pq.read_table(root / "nota").to_pylist()
+    assert [(n["mes"], n["marcador"]) for n in notas] == [(3, "*"), (3, "**")]
     registros = pq.read_table(root / "registro").to_pylist()
     assert {r["data"].month for r in registros} == {3}
     assert registros[0]["data"] >= date(2026, 3, 1)

@@ -15,6 +15,7 @@ from cmpa.logging import get_logger
 from cmpa.manifest import Manifest, compute_content_hash, compute_sha256
 from cmpa.parsers.efetividade_pdf import (
     ADENDO_SCHEMA,
+    NOTA_SCHEMA,
     PARSER_VERSION,
     REGISTRO_SCHEMA,
     SESSAO_SCHEMA,
@@ -59,6 +60,7 @@ class EfetividadeExtractSummary:
     vereador_rows: int = 0
     registro_rows: int = 0
     sessao_rows: int = 0
+    nota_rows: int = 0
     adendos: int = 0
     errors: int = 0
 
@@ -160,7 +162,7 @@ def extract_efetividade(
     *,
     reprocess: bool = False,
 ) -> EfetividadeExtractSummary:
-    """Turn each downloaded PDF into people, records and sessions, or into an amendment text."""
+    """Turn each PDF into people, records, sessions and notes, or into an amendment text."""
     summary = EfetividadeExtractSummary(source=SOURCE_NAME)
 
     for entry in manifest.list_pending_extraction(SOURCE_NAME, PARSER_VERSION, reprocess=reprocess):
@@ -188,6 +190,7 @@ def extract_efetividade(
                     ("vereador", report.vereadores, VEREADOR_SCHEMA),
                     ("registro", report.registros, REGISTRO_SCHEMA),
                     ("sessao", report.sessoes, SESSAO_SCHEMA),
+                    ("nota", report.notas, NOTA_SCHEMA),
                 ):
                     _write_parquet(
                         storage, [{**row, **lineage} for row in rows], schema, entity, part
@@ -195,6 +198,7 @@ def extract_efetividade(
                 summary.vereador_rows += len(report.vereadores)
                 summary.registro_rows += len(report.registros)
                 summary.sessao_rows += len(report.sessoes)
+                summary.nota_rows += len(report.notas)
             manifest.mark_extracted(
                 source=SOURCE_NAME,
                 url=entry.url,
@@ -227,6 +231,7 @@ def extract_efetividade(
         vereador_rows=summary.vereador_rows,
         registro_rows=summary.registro_rows,
         sessao_rows=summary.sessao_rows,
+        nota_rows=summary.nota_rows,
         adendos=summary.adendos,
         errors=summary.errors,
     )
