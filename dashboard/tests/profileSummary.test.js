@@ -21,7 +21,8 @@ const noGarbage = (text) => assert.doesNotMatch(text, /undefined|NaN|null|\s\s|\
 test('perfil completo: cada dado com o seu período, licenças e justificadas separadas', () => {
 	assert.equal(
 		profileSummary(full),
-		'Karen Santos (PSOL) faltou a 23 das 219 sessões plenárias ordinárias e extraordinárias em que exercia o mandato entre 01/2025 e 11/2026, segundo dados da Câmara Municipal de Porto Alegre; outras 2 dessas sessões foram justificadas, e 30 em licença ficaram fora da conta. ' +
+		'Karen Santos (PSOL) faltou a 23 de 219 sessões plenárias ordinárias e extraordinárias entre 01/2025 e 11/2026, segundo dados da Câmara Municipal de Porto Alegre; outras 2 dessas sessões foram justificadas. ' +
+			'A conta parte das 249 sessões do seu período de mandato e desconta 30 em que estava em licença. ' +
 			'Apresentou 32 proposições (2025 a 2026), em autoria ou coautoria, e usou R$ 39.564,17 da cota mensal do gabinete (01/2025 a 12/2026). ' +
 			'Dados coletados entre 17/12/2026 e 19/12/2026.'
 	);
@@ -41,11 +42,24 @@ test('sem faltas, um só mês e singular', () => {
 
 test('uma licença e uma justificativa concordam no singular', () => {
 	const text = profileSummary({ ...full, faltas: 1, sessoes_licenca: 1, sessoes_justificadas: 1 });
-	assert.match(text, /faltou a 1 das 219 sessões/);
-	assert.match(text, /; outra dessas sessões foi justificada, e 1 em licença ficou fora da conta\./);
+	assert.match(text, /faltou a 1 de 219 sessões/);
+	assert.match(text, /; outra dessas sessões foi justificada\. A conta parte das 220 sessões do seu período de mandato e desconta 1 em que estava em licença\./);
 	assert.match(profileSummary({ ...full, sessoes_licenca: 0 }), /; outras 2 dessas sessões foram justificadas\./);
-	assert.match(profileSummary({ ...full, sessoes_justificadas: 0 }), /; 30 sessões em licença ficaram fora da conta\./);
+	assert.match(profileSummary({ ...full, sessoes_justificadas: 0 }), /Porto Alegre\. A conta parte das 249 sessões .* desconta 30 em que estava em licença\./);
 	assert.match(profileSummary({ ...full, faltas: 0, sessoes_licenca: 0 }), /; 2 dessas sessões foram justificadas\./);
+});
+
+test('sem licença, a base são todas as sessões do mandato e não há desconto a explicar', () => {
+	const text = profileSummary({ ...full, sessoes_licenca: 0 });
+	assert.match(text, /faltou a 23 das 219 sessões plenárias ordinárias e extraordinárias em que exercia o mandato entre/);
+	assert.doesNotMatch(text, /A conta parte|licença/);
+});
+
+test('com licença, o resumo não diz que o mandato durou só as sessões da conta', () => {
+	assert.doesNotMatch(profileSummary(full), /exercia o mandato/);
+	const single = profileSummary({ ...full, faltas: 0, sessoes_devidas: 1, sessoes_licenca: 4, sessoes_justificadas: 0 });
+	assert.match(single, /não teve falta registrada na única sessão plenária ordinária ou extraordinária fora de licença entre/);
+	assert.match(single, /A conta parte das 5 sessões do seu período de mandato e desconta 4 em que estava em licença\./);
 });
 
 test('só licenças no período não vira zero falta', () => {

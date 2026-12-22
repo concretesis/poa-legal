@@ -38,25 +38,25 @@ function sessionsClause(d) {
 		const sessions = leave === 1 ? 'na única sessão plenária ordinária ou extraordinária' : `nas ${int(leave)} sessões plenárias ordinárias e extraordinárias`;
 		return `esteve em licença ${sessions} do seu período de mandato ${period}, ${CMPA}`;
 	}
-	const inOffice = `em que exercia o mandato ${period}, ${CMPA}`;
+	// Com licença, a base é menor que o mandato: a frase não pode dizer que são todas as sessões dele.
+	const onLeave = leave > 0;
+	const when = `${period}, ${CMPA}`;
 	let text;
 	if (due === 1) {
-		const session = 'única sessão plenária ordinária ou extraordinária';
-		text = absences === 0 ? `não teve falta registrada na ${session} ${inOffice}` : `faltou à ${session} ${inOffice}`;
+		const session = `única sessão plenária ordinária ou extraordinária ${onLeave ? 'fora de licença' : 'em que exercia o mandato'}`;
+		text = absences === 0 ? `não teve falta registrada na ${session} ${when}` : `faltou à ${session} ${when}`;
 	} else {
-		const sessions = `${int(due)} sessões plenárias ordinárias e extraordinárias`;
-		text = absences === 0 ? `não teve falta registrada nas ${sessions} ${inOffice}` : `faltou a ${int(absences)} das ${sessions} ${inOffice}`;
+		const kind = 'sessões plenárias ordinárias e extraordinárias';
+		const [inSessions, ofSessions] = onLeave
+			? [`em ${int(due)} ${kind}`, `de ${int(due)} ${kind}`]
+			: [`nas ${int(due)} ${kind} em que exercia o mandato`, `das ${int(due)} ${kind} em que exercia o mandato`];
+		text = absences === 0 ? `não teve falta registrada ${inSessions} ${when}` : `faltou a ${int(absences)} ${ofSessions} ${when}`;
 	}
-	const notes = [];
 	if (excused > 0) {
-		if (absences > 0) notes.push(excused === 1 ? 'outra dessas sessões foi justificada' : `outras ${int(excused)} dessas sessões foram justificadas`);
-		else notes.push(plural(excused, 'dessas sessões foi justificada', 'dessas sessões foram justificadas'));
+		if (absences > 0) text += excused === 1 ? '; outra dessas sessões foi justificada' : `; outras ${int(excused)} dessas sessões foram justificadas`;
+		else text += `; ${plural(excused, 'dessas sessões foi justificada', 'dessas sessões foram justificadas')}`;
 	}
-	if (leave > 0) {
-		const noun = notes.length > 0 ? '' : leave === 1 ? 'sessão ' : 'sessões ';
-		notes.push(plural(leave, `${noun}em licença ficou fora da conta`, `${noun}em licença ficaram fora da conta`));
-	}
-	if (notes.length > 0) text += `; ${notes.join(', e ')}`;
+	if (onLeave) text += `. A conta parte das ${int(due + leave)} sessões do seu período de mandato e desconta ${int(leave)} em que estava em licença`;
 	return text;
 }
 
