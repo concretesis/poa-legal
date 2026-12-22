@@ -8,6 +8,7 @@ sidebar_position: 2
 ---
 
 <script>
+	import { axisBRL } from '../../components/ptBRNumbers.js';
 	import { fill } from '../../components/queryState.js';
 </script>
 
@@ -191,8 +192,10 @@ order by gasto_ano desc, sigla asc
   data={gastos_por_partido}
   x=sigla
   y=gasto_ano
-  yFmt="brl0k"
+  yFmt="brl2"
+  echartsOptions={{ xAxis: { axisLabel: { formatter: axisBRL } } }}
   swapXY=true
+  rightPadding=36
   fillColor="info"
   title="Gasto líquido QBM por partido{fill` (${periodos_partidos[0]?.ano_referencia})`}"
   subtitle="{fill`Período: ${periodos_partidos[0]?.periodo_gastos} `}(cor uniforme neutra)"

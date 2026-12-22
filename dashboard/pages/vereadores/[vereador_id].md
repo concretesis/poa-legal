@@ -6,6 +6,7 @@ sidebar_link: false
 <script>
 	// No build, o Evidence move esta página para uma pasta própria: por isso três níveis.
 	import { hasOpenLeave } from '../../../components/leaves.js';
+	import { axisBRL } from '../../../components/ptBRNumbers.js';
 	import { loadedRows } from '../../../components/queryState.js';
 	import { profileData, profileDescription, profileTitle } from '../../../components/profileSummary.js';
 
@@ -739,7 +740,8 @@ order by g.competencia asc
   data={gastos_por_categoria}
   x=categoria_curta
   y=valor_liquido
-  yFmt="brl0k"
+  yFmt="brl2"
+  echartsOptions={{ xAxis: { axisLabel: { formatter: axisBRL } } }}
   swapXY=true
   leftPadding=20
   rightPadding=36
@@ -768,7 +770,8 @@ order by g.competencia asc
   xFmt="mm/yyyy"
   sort=false
   y=valor_liquido
-  yFmt="brl0k"
+  yFmt="brl2"
+  echartsOptions={{ xAxis: { axisLabel: { formatter: '{MM}/{yyyy}', hideOverlap: true } }, yAxis: { axisLabel: { formatter: axisBRL } } }}
   fillColor="primary"
   title="Evolução mensal dos gastos (QBM)"
   subtitle="Período: {vereador_kpis[0]?.periodo_gastos}"

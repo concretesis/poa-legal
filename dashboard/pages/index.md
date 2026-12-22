@@ -8,6 +8,7 @@ hide_toc: true
 ---
 
 <script>
+	import { axisBRL } from '../components/ptBRNumbers.js';
 	import { fill } from '../components/queryState.js';
 </script>
 
@@ -680,7 +681,8 @@ Proposição é todo documento que um vereador ou o Executivo apresenta para a C
   xFmt="mm/yyyy"
   sort=false
   y=gasto_total_mes
-  yFmt="brl0k"
+  yFmt="brl2"
+  echartsOptions={{ xAxis: { axisLabel: { formatter: '{MM}/{yyyy}', hideOverlap: true } }, yAxis: { axisLabel: { formatter: axisBRL } } }}
   fillColor="info"
   lineColor="info"
   fillOpacity=0.18
@@ -734,7 +736,8 @@ order by competencia desc
   data={top10_gastos_ano}
   x=parlamentar
   y=gasto_total
-  yFmt="brl0k"
+  yFmt="brl2"
+  echartsOptions={{ xAxis: { axisLabel: { formatter: axisBRL } } }}
   swapXY=true
   labels=true
   labelFmt="brl0"
