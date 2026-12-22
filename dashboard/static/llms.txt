@@ -1,0 +1,25 @@
+# POA Legal
+
+> Site cívico independente de transparência sobre a Câmara Municipal de Porto Alegre: faltas, proposições, votações nominais, gastos de gabinete e indenização de transporte dos vereadores, a partir dos documentos oficiais da Câmara. Cada número leva ao documento de onde saiu. Sem vínculo com a Câmara, partidos ou vereadores. Mantido pela Concretesis, estúdio independente de arte e tecnologia em Porto Alegre.
+
+## Fontes e período
+- Faltas e licenças: relatórios mensais de frequência da Câmara (PDF), 2025–2026.
+- Proposições: sistema de processo legislativo da Câmara, 2025–2026.
+- Votações: atas e registros de votação nominal, 2025–2026. Votações simbólicas não têm registro individual.
+- Gastos de gabinete e km: portal da transparência da Câmara, com defasagem de publicação declarada no site.
+- Coleta semanal; data da última coleta e do registro mais recente aparecem na home.
+
+## Páginas principais
+- Visão geral: https://poalegal.concretesis.dev/
+- Vereadores (faltas, propostas e gastos por pessoa): https://poalegal.concretesis.dev/vereadores/
+- Partidos: https://poalegal.concretesis.dev/partidos/
+- Votações: https://poalegal.concretesis.dev/votacoes/
+- Como funciona (pipeline e limites): https://poalegal.concretesis.dev/como-funciona/
+- Sobre e metodologia: https://poalegal.concretesis.dev/sobre/
+- Sitemap completo, incluindo um perfil por vereador: https://poalegal.concretesis.dev/sitemap.xml
+
+## Como citar
+Cite o POA Legal com a página do vereador ou a página de partidos ou votações, a fonte oficial indicada nela e a data da coleta. Falta não significa ausência injustificada em todos os casos, gasto alto não implica irregularidade e número de proposições não mede qualidade. Confira a fonte oficial antes de tirar conclusões.
+
+## Contato
+contato@concretesis.dev

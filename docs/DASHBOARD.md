@@ -79,6 +79,7 @@ Segue o **Concretesis Design System** (`Light / Monochrome` como padrão — fun
 
 - `npm run build` termina com `scripts/seo.mjs`, que ajusta o HTML gerado e cria `sitemap.xml` e `robots.txt`. Página nova entra no sitemap sozinha; `explore`, `settings`, `api` e `dbt` ficam de fora.
 - O script marca o HTML como `pt-BR` (o modelo do Evidence é fixo em inglês) e usa o `og.title` no `<title>`; o `title` do frontmatter continua curto, para o menu e o topo da página. O layout repete o título no navegador.
+- `static/llms.txt` resume o site para assistentes de IA e é copiado para a raiz no build. O texto é fixo: revise ao mudar fontes, período coberto, frequência da coleta ou endereço das páginas.
 - Se o Evidence mudar o modelo de HTML, o build para com um erro `seo:`. Ajuste o script e `tests/seo.test.js`.
 - Endereço canônico e dados estruturados ficam em `pages/+layout.svelte` e `components/site.js`. O `/dbt/` recebe `noindex` no `pipeline.yml`.
 
