@@ -404,7 +404,7 @@ limit 1
 
 <DataNotice queries={[resumo_geral, ultima_coleta, periodo_faltas, relatorios_efetividade, destaque_faltas, destaque_producao_extremos, destaque_gastos_extremos, top10_gastos_ano, gastos_mensais_camara, periodo_gastos_mensais, gastos_por_categoria_camara, faltas_grafico, faltas_tabela, resposta_faltas, proposicoes_tipo_nome, resposta_proposicoes, resposta_gastos, proposicoes_tipo_tabela, gastos_mensais_tabela]} />
 
-<p class="cs-meta">{fill`Ano de referência: ${resumo_geral[0]?.ano_referencia}. `}{fill`Última coleta de dados: ${ultima_coleta[0]?.data}` || 'Coleta dos dados'} (<a href="/sobre">ver por fonte</a>; <a href="/como-funciona">como estes dados chegam aqui</a>).{fill` Registro mais recente: ${resumo_geral[0]?.registro_mais_recente}.`}</p>
+<p class="cs-meta">{fill`Ano de referência: ${resumo_geral[0]?.ano_referencia}. `}{fill`Última coleta de dados: ${ultima_coleta[0]?.data}` || 'Coleta dos dados'} (<a href="/sobre">ver por fonte</a>; <a href="/como-funciona">como estes dados chegam aqui</a>). Os números podem divergir dos oficiais (<a href="/sobre#quando-um-dado-pode-divergir">entenda por quê</a>).{fill` Registro mais recente: ${resumo_geral[0]?.registro_mais_recente}.`}</p>
 
 <div class="cs-kpis-wrap"><div class="cs-kpis">
   <Kpi query={resumo_geral} label="vereadores em exercício" value={resumo_geral[0]?.vereadores_em_exercicio} href="https://www.camarapoa.rs.gov.br/vereadores" />

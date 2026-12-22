@@ -45,6 +45,17 @@ order by data_coleta desc, fonte
   ]}
 />
 
+## Quando um dado pode divergir
+
+Os dados saem de documentos oficiais e passam por testes automáticos antes de cada publicação. Mesmo assim, um número daqui pode ser diferente do que a Câmara informa. Isso acontece quando:
+
+- a Câmara publica com atraso, corrige ou troca um documento depois da nossa coleta;
+- o portal traz um registro errado, repetido ou incompleto. Em dezembro de 2026, a lista oficial de votações repetia linhas, e oito votações ficaram de fora do site até corrigirmos a coleta;
+- as fontes não combinam entre si sobre um nome, um partido ou quem está em exercício, e é preciso escolher uma delas;
+- o nosso programa lê ou classifica errado um documento.
+
+Se houver diferença, vale o documento oficial. Antes de usar um número em reportagem, trabalho ou denúncia, confira na fonte. Se encontrar um erro, avise pelo contato no fim da página.
+
 ## Links do projeto
 
 - **Repositório de código e documentação:** [github.com/concretesis/poa-legal](https://github.com/concretesis/poa-legal)
@@ -91,7 +102,10 @@ order by data_coleta desc, fonte
 ### 4. Histórico partidário (SCD Tipo 2)
 - Combina os snapshots datados da listagem do site da CMPA com os registros nominais de partido nas falas dos anais (`anais_pdf.py`) em `dim_vereador_partido`.
 
-### 5. E-mails para a Câmara
+### 5. Quem está em exercício
+- Vale a listagem de vereadores mais recente do site da Câmara. Ela às vezes mantém o titular licenciado entre os titulares, ao lado do suplente. Quando a própria lista diz que alguém está sendo substituído, essa pessoa conta como licenciada.
+
+### 6. E-mails para a Câmara
 - A página [Escreva para a Câmara](/escreva) monta o texto no navegador e abre o programa de e-mail de quem escreve. O site não envia a mensagem, não recebe cópia e não guarda o que foi escrito.
 - Os endereços dos gabinetes são os publicados nos perfis oficiais. Quando o endereço não é encontrado, a mensagem vai para o e-mail geral, com o nome do gabinete no assunto.
 
