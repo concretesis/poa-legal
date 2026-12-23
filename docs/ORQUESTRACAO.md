@@ -98,7 +98,7 @@ Para rodar agendado, sem ninguém para responder, use `./scripts/weekly.sh --una
 
 Os mesmos passos à mão, a partir da `main` atualizada:
 
-1. `CMPA_STORAGE=r2 uv run cmpa run --weekly` coleta as seis fontes, só com o que mudou. Se a última coleta de proposições tiver 14 dias ou mais, varre a legislatura inteira, porque o modo normal só olha os últimos 14 dias.
+1. `CMPA_STORAGE=r2 uv run --extra r2 cmpa run --weekly` coleta as seis fontes, só com o que mudou. Se a última coleta de proposições tiver 14 dias ou mais, varre a legislatura inteira, porque o modo normal só olha os últimos 14 dias.
 2. `uv run cmpa summary` mostra os erros. Os erros de extração da coleta local não chegam ao `cmpa summary --check` do runner, então confira aqui. Se o dbt avisar de adendo, nota ou troca de suplente não revisados, atualize a seed antes de publicar (ver `INGESTAO.md`, `efetividade_pdf.py`).
 3. `gh workflow run pipeline.yml --ref main -f publish_only=true` publica o site. O ambiente `github-pages` só aceita a `main`.
 
