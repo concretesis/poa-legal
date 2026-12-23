@@ -75,7 +75,7 @@ main() {
     step "2/4 Coletar (pode levar mais de meia hora)"
     local awake=()
     command -v caffeinate > /dev/null && awake=(caffeinate -i)
-    CMPA_STORAGE=r2 ${awake[@]+"${awake[@]}"} uv run cmpa run --weekly
+    CMPA_STORAGE=r2 ${awake[@]+"${awake[@]}"} uv run --extra r2 cmpa run --weekly
 
     step "3/4 Conferir"
     uv run cmpa summary
