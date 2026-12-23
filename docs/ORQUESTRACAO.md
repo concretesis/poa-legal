@@ -92,7 +92,11 @@ Desde 19/12/2026, até a CMPA voltar a responder ao runner, o agendamento diári
 ./scripts/weekly.sh
 ```
 
-O script atualiza a `main`, coleta, confere e publica. Ele para em erro de extração e pergunta antes de publicar se alguma fonte teve erro de coleta ou se há PDF novo de efetividade, cujas notas precisam ser conferidas (`INGESTAO.md`). Os mesmos passos à mão, a partir da `main` atualizada:
+O script atualiza a `main`, coleta, confere e publica. Ele para em erro de extração e pergunta antes de publicar se alguma fonte teve erro de coleta ou se há PDF novo de efetividade, cujas notas precisam ser conferidas (`INGESTAO.md`).
+
+Para rodar agendado, sem ninguém para responder, use `./scripts/weekly.sh --unattended`. Nesse modo as perguntas recebem "não": o script para sem publicar e abre uma issue no repositório com o passo e o motivo. Erro inesperado também abre issue. O token do `gh` precisa de permissão de Actions e Issues neste repositório.
+
+Os mesmos passos à mão, a partir da `main` atualizada:
 
 1. `CMPA_STORAGE=r2 uv run cmpa run --weekly` coleta as seis fontes, só com o que mudou. Se a última coleta de proposições tiver 14 dias ou mais, varre a legislatura inteira, porque o modo normal só olha os últimos 14 dias.
 2. `uv run cmpa summary` mostra os erros. Os erros de extração da coleta local não chegam ao `cmpa summary --check` do runner, então confira aqui. Se o dbt avisar de adendo, nota ou troca de suplente não revisados, atualize a seed antes de publicar (ver `INGESTAO.md`, `efetividade_pdf.py`).

@@ -2,16 +2,43 @@
 # Rotina semanal: atualiza a main, coleta para o R2, confere e publica o site.
 # Para no primeiro erro. Se a coleta ficou incompleta ou trouxe relatório novo de efetividade,
 # pergunta antes de publicar. Ver docs/ORQUESTRACAO.md.
+# Com --unattended (agendamento), não pergunta: responde "não", para sem publicar
+# e abre uma issue no repositório com o motivo.
 set -euo pipefail
 
 REPO="concretesis/poa-legal"
+UNATTENDED=0
+CURRENT_STEP="início"
+NOTIFIED=0
 
-step() { printf '\n== %s\n' "$*"; }
-fail() { printf '\nParei: %s\n' "$*" >&2; exit 1; }
+step() { CURRENT_STEP="$*"; printf '\n== %s\n' "$*"; }
+
+# Abre uma issue com o motivo da parada. Só no modo --unattended, uma vez por execução.
+notify() {
+    [[ "$UNATTENDED" == 1 && "$NOTIFIED" == 0 ]] || return 0
+    NOTIFIED=1
+    gh issue create --repo "$REPO" \
+        --title "Coleta semanal parou em $(date +%F)" \
+        --body "$(printf 'Passo: %s\n\nMotivo: %s\n\nNada foi publicado. Ver docs/ORQUESTRACAO.md, "Rotina atual: coleta semanal".' "$CURRENT_STEP" "$1")" \
+        > /dev/null || printf 'Não consegui abrir a issue de aviso.\n' >&2
+}
+
+fail() { printf '\nParei: %s\n' "$*" >&2; notify "$*"; exit 1; }
+
+# Erro inesperado (set -e) também avisa.
+on_exit() {
+    local status=$?
+    [[ "$status" == 0 ]] || notify "o script saiu com código $status."
+}
 
 confirm() {
     local answer=""
     printf '\n%s [s/N] ' "$1"
+    if [[ "$UNATTENDED" == 1 ]]; then
+        printf 'n (--unattended)\n'
+        CURRENT_STEP="$CURRENT_STEP. $1"
+        return 1
+    fi
     read -r answer || true
     [[ "$answer" == [sS] ]]
 }
@@ -31,6 +58,8 @@ PY
 
 # Numa função, o bash lê o script inteiro antes de o git pull poder trocar o arquivo.
 main() {
+    [[ "${1:-}" == "--unattended" ]] && UNATTENDED=1
+    trap on_exit EXIT
     cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
     for tool in git uv gh; do
