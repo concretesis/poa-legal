@@ -176,3 +176,155 @@ def test_extract_votacoes_writes_vote_and_ballot_tables(tmp_path: Path) -> None:
     assert emenda["_source_url"].endswith("votacao_id=903")
     assert len(votos) == 4
     assert {v["voto"] for v in votos} == {"sim", "nao", "nao_votou"}
+
+
+def _detail(data: str, titulo: str, tipo: str) -> bytes:
+    return (
+        f"<dl class='dados'><dt>Sessão</dt><dd>1ª Sessão Ordinaria, de {data}</dd>"
+        f"<dt>Proposição</dt><dd>{titulo}</dd><dt>Tipo de votação</dt><dd>{tipo}</dd></dl>"
+    ).encode()
+
+
+# The portal repeats 914 on page 2 and never lists 913. Of the other missing numbers, 912 was
+# a voice vote and 911 does not exist.
+UNSTABLE_PAGES = {
+    "1": _page(
+        [
+            _row(915, "10/12/2026", "PLL 015/26 - PROC. 0015/26"),
+            _row(914, "10/12/2026", "PLL 014/26 - PROC. 0014/26"),
+        ],
+        has_next=True,
+    ),
+    "2": _page(
+        [
+            _row(914, "10/12/2026", "PLL 014/26 - PROC. 0014/26"),
+            _row(910, "03/08/2026", "PLL 010/26 - PROC. 0010/26"),
+            _row(905, "31/07/2026", "PLL 005/26 - PROC. 0005/26"),
+        ],
+        has_next=False,
+    ),
+}
+UNSTABLE_DETAILS = {
+    "906": _detail("31/07/2026", "PLL 006/26 - PROC. 0006/26", "Nominal"),  # before the cutoff
+    "907": _detail("03/08/2026", "CHAMADA PARA ORDEM DO DIA", "Nominal"),
+    "908": _detail("03/08/2026", "PLL 008/26 - PROC. 0008/26", "Simbólica (?)"),
+    "909": _detail("03/08/2026", "PLL 009/26 - PROC. 0009/26", "Nominal"),
+    "912": _detail("10/12/2026", "PLL 012/26 - PROC. 0012/26", "Simbólica (?)"),
+    "913": _detail("10/12/2026", "PLL 013/26 - PROC. 0013/26", "Nominal"),
+}
+
+
+def _unstable_client(
+    requests_log: list[str],
+    *,
+    broken_csvs: set[str] | None = None,
+    broken_details: set[str] | None = None,
+    broken_pages: set[str] | None = None,
+) -> HttpClient:
+    def handler(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        requests_log.append(f"{path}?{request.url.query.decode()}")
+        if path == "/robots.txt":
+            return httpx.Response(200, content=b"")
+        if path == "/votacoes":
+            page = request.url.params["page"]
+            if page in (broken_pages or set()) or page not in UNSTABLE_PAGES:
+                return httpx.Response(500)
+            return httpx.Response(200, content=UNSTABLE_PAGES[page])
+        if path == "/votacoes/por_votacao.csv":
+            vid = request.url.params["votacao_id"]
+            if vid in (broken_csvs or set()):
+                return httpx.Response(500)
+            titulo = f"PLL {vid}/26 - PROC. {vid}/26"
+            votos = [("Ana Exemplo", "PX", "Sim")]
+            return httpx.Response(200, content=_csv(titulo, "10/12/2026", int(vid), votos))
+        vid = path.rsplit("/", 1)[-1]
+        if vid in (broken_details or set()):
+            return httpx.Response(500)
+        if vid in UNSTABLE_DETAILS:
+            return httpx.Response(200, content=UNSTABLE_DETAILS[vid])
+        return httpx.Response(404)
+
+    return HttpClient(
+        user_agent="cmpa-test/0.1",
+        rate_limit_rps=1000.0,
+        http_cache=False,
+        transport=httpx.MockTransport(handler),
+        retry_wait=wait_none(),
+    )
+
+
+def _csv_ids(requests_log: list[str]) -> list[str]:
+    return sorted(r.rsplit("=", 1)[-1] for r in requests_log if "por_votacao.csv" in r)
+
+
+def test_ingest_votacoes_recovers_votes_the_listing_skipped(tmp_path: Path) -> None:
+    storage = LocalStorage(tmp_path)
+    log: list[str] = []
+    dates = {"since": date(2026, 8, 1), "today": date(2026, 12, 18)}
+
+    with Manifest(tmp_path / "manifest.duckdb") as manifest, _unstable_client(log) as http:
+        summary = ingest_votacoes(http, storage, manifest, **dates)
+
+        # 913 and 909 (just above the cutoff) come from their own pages; 914 is read only once.
+        assert _csv_ids(log) == ["909", "910", "913", "914", "915"]
+        assert summary.repeated_in_listing == 1
+        assert summary.recovered == 2
+        assert summary.votacoes_discovered == 5
+        assert summary.errors == 0  # 911 does not exist, which is not a failure
+
+        # Pages already read are not requested again.
+        log.clear()
+        second = ingest_votacoes(http, storage, manifest, **dates)
+        details = [r for r in log if r.startswith("/votacoes/9")]
+        assert details == ["/votacoes/911?"]
+        assert second.recovered == 2
+        assert second.downloaded == 0
+
+
+def test_ingest_votacoes_retries_the_csv_of_a_recovered_vote(tmp_path: Path) -> None:
+    storage = LocalStorage(tmp_path)
+    dates = {"since": date(2026, 8, 1), "today": date(2026, 12, 18)}
+
+    with Manifest(tmp_path / "manifest.duckdb") as manifest:
+        with _unstable_client([], broken_csvs={"909"}) as http:
+            assert ingest_votacoes(http, storage, manifest, **dates).errors == 1
+        with _unstable_client([]) as http:
+            second = ingest_votacoes(http, storage, manifest, **dates)
+
+    assert second.downloaded == 1
+    assert second.errors == 0
+
+
+def test_ingest_votacoes_reports_a_missing_vote_it_could_not_check(tmp_path: Path) -> None:
+    with (
+        Manifest(tmp_path / "manifest.duckdb") as manifest,
+        _unstable_client([], broken_details={"913"}) as http,
+    ):
+        summary = ingest_votacoes(
+            http,
+            LocalStorage(tmp_path),
+            manifest,
+            since=date(2026, 8, 1),
+            today=date(2026, 12, 18),
+        )
+
+    assert summary.recovered == 1
+    assert summary.errors == 1
+
+
+def test_ingest_votacoes_does_not_look_for_gaps_in_a_partial_listing(tmp_path: Path) -> None:
+    log: list[str] = []
+    with (
+        Manifest(tmp_path / "manifest.duckdb") as manifest,
+        _unstable_client(log, broken_pages={"2"}) as http,
+    ):
+        ingest_votacoes(
+            http,
+            LocalStorage(tmp_path),
+            manifest,
+            since=date(2026, 8, 1),
+            today=date(2026, 12, 18),
+        )
+
+    assert not [r for r in log if r.startswith("/votacoes/9")]

@@ -84,7 +84,7 @@ Licenças para cargo público e fins de mandato que explicam a falta de sessões
 | ano | int | |
 | ementa | varchar | |
 | data_protocolo | date | |
-| situacao | varchar | Última situação conhecida |
+| situacao | varchar | Situação na listagem mais recente; nula para quem não está nela. Titular citado em `substituindo` vira `licenciado` já em `stg_vereador_snapshot` |
 | virou_lei | boolean | |
 
 ### `dim_legislatura`, `dim_data`
@@ -146,10 +146,10 @@ Grão: **um lançamento de débito de gasto na QBM** (`tipo_lancamento = 'despes
 | _raw_sha256 | varchar | Rastreabilidade até o JSON bruto |
 
 ### `dim_votacao`
-Grão: uma votação nominal de proposição (projeto ou emenda) a partir de 01/08/2026. Colunas principais: votacao_sk, votacao_id, data, titulo, tipo_sigla, numero, numero_processo, emenda, e_emenda, ementa e tipo_nome (de `dim_proposicao`), autoria, resultado, resultado_categoria (`aprovado`, `rejeitado`, `outro`), hora_inicio, hora_fim, processo_id, proposicao_sk, contagens (votos_sim, votos_nao, votos_abstencao, votos_nao_votou, votos_ausente, votos_outros, total_registros), url_votacao, url_processo. Chamadas, verificações de quórum e eleições internas ficam de fora (não têm exportação CSV).
+Grão: uma votação nominal de proposição (projeto ou emenda) a partir de 01/08/2026. Colunas principais: votacao_sk, votacao_id, data, titulo, tipo_sigla, numero, numero_processo, emenda, e_emenda, ementa e tipo_nome (de `dim_proposicao`), autoria, resultado, resultado_categoria (`aprovado`, `rejeitado`, `veto`, `invalida` para votação anulada ou chamada para a ordem do dia, `outro` para texto não reconhecido), hora_inicio, hora_fim, processo_id, proposicao_sk, contagens (votos_sim, votos_nao, votos_abstencao, votos_nao_votou, votos_ausente, votos_outros, total_registros), url_votacao, url_processo. Chamadas, verificações de quórum e eleições internas ficam de fora (não têm exportação CSV).
 
 ### `fct_voto`
-Grão: um vereador em uma votação. Colunas: voto_sk, votacao_sk, vereador_sk (resolvido por `int_nomes_resolvidos`), votacao_id, data, nome_encontrado, partido_sigla, voto (`sim`, `nao`, `abstencao`, `nao_votou`, `ausente`, `justificado`, `representacao_externa`...), voto_original, votou_com_resultado (sim em aprovada ou não em rejeitada; nulo fora de sim/não ou de resultado `outro`).
+Grão: um vereador em uma votação válida (as `invalida` de `dim_votacao` ficam de fora). Colunas: voto_sk, votacao_sk, vereador_sk (resolvido por `int_nomes_resolvidos`), votacao_id, data, nome_encontrado, partido_sigla, voto (`sim`, `nao`, `abstencao`, `nao_votou`, `ausente`, `justificado`, `representacao_externa`...), voto_original, votou_com_resultado (sim em aprovada ou não em rejeitada; nulo fora de sim/não, em veto ou em resultado `outro`).
 
 ### `mart_votos_vereador`
 Grão: um vereador. Contagens por tipo de voto, taxa_participacao (sim, não ou abstenção sobre as votações em que o nome aparece) e taxa_alinhamento_resultado.

@@ -23,6 +23,16 @@ import as (
     from {{ source('extracted', 'vereador_snapshot') }}
 ),
 
+-- A listagem pode manter o titular licenciado entre os titulares, ao lado do suplente que o substitui.
+substituidos as (
+    select distinct
+        _raw_sha256,
+        {{ normalizar_nome('substituindo') }} as nome_normalizado
+    from import
+    where origem_html = 'listagem'
+        and nullif(trim(cast(substituindo as varchar)), '') is not null
+),
+
 logical as (
     select
         {{ dbt_utils.generate_surrogate_key(['vereador_id', '_raw_sha256', 'origem_html']) }} as snapshot_sk,
@@ -32,7 +42,16 @@ logical as (
         nullif(trim(cast(nome_civil as varchar)), '') as nome_civil,
         {{ padronizar_sigla_partido('partido_sigla') }} as partido_sigla,
         nullif(trim(cast(partido_nome as varchar)), '') as partido_nome,
-        nullif(trim(cast(situacao as varchar)), '') as situacao,
+        case
+            when situacao = 'titular'
+                and exists (
+                    select 1
+                    from substituidos as s
+                    where s._raw_sha256 = import._raw_sha256
+                        and s.nome_normalizado = {{ normalizar_nome('import.nome_parlamentar') }}
+                ) then 'licenciado'
+            else nullif(trim(cast(situacao as varchar)), '')
+        end as situacao,
         nullif(trim(cast(substituindo as varchar)), '') as substituindo,
         cast(mandato_coletivo as boolean) as mandato_coletivo,
         nullif(trim(cast(url_perfil as varchar)), '') as url_perfil,

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { finishHtml, robotsTxt, routesFrom, sitemapXml } from '../scripts/seo.mjs';
+import { finishHtml, withAnalytics, robotsTxt, routesFrom, sitemapXml } from '../scripts/seo.mjs';
 
 const ORIGIN = 'https://exemplo.test';
 
@@ -43,4 +43,19 @@ test('o "Loading..." oculto dos gráficos sai do HTML, sem outro texto no lugar'
 test('HTML fora do formato esperado interrompe o build, em vez de publicar sem ajuste', () => {
 	assert.throws(() => finishHtml('<html><head><title>x</title></head></html>'), /lang/);
 	assert.throws(() => finishHtml('<html lang="en"><head><title>x</title></head></html>'), /og:title/);
+});
+
+test('o contador de visitas entra uma vez, no fim da página, só quando há token', () => {
+	const page = '<html><body><p>x</p></body></html>';
+	const token = 'a'.repeat(32);
+	assert.equal(withAnalytics(page, ''), page);
+	assert.equal(
+		withAnalytics(page, token),
+		`<html><body><p>x</p><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${token}"}'></script></body></html>`
+	);
+});
+
+test('token malformado ou HTML sem </body> interrompe o build', () => {
+	assert.throws(() => withAnalytics('<body></body>', "x'><script>"), /token/);
+	assert.throws(() => withAnalytics('<p>x</p>', 'a'.repeat(32)), /body/);
 });

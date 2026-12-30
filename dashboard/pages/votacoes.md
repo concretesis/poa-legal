@@ -27,9 +27,10 @@ select
   count(*) as total,
   count(*) filter (where resultado_categoria = 'aprovado') as aprovadas,
   count(*) filter (where resultado_categoria = 'rejeitado') as rejeitadas,
+  count(*) filter (where resultado_categoria = 'veto') as vetos,
   count(*) filter (where resultado_categoria = 'outro') as outras,
   count(*) filter (where e_emenda) as emendas,
-  count(*) filter (where abs(votos_sim - votos_nao) <= 3 and resultado_categoria <> 'outro') as apertadas,
+  count(*) filter (where abs(votos_sim - votos_nao) <= 3) as apertadas,
   round(
     100.0 * sum(votos_sim + votos_nao + votos_abstencao) / nullif(sum(total_registros), 0),
     1
@@ -39,10 +40,10 @@ from cmpa.dim_votacao
 
 ```sql resposta_resultado
 select
-  'Foram ' || total || ' votações nominais no período: ' || aprovadas || ' aprovaram a matéria e '
-    || rejeitadas || ' a rejeitaram'
-    || case when outras > 0 then ', e ' || outras || ' tiveram outro registro de resultado, como veto mantido ou votação anulada' else '' end
-    || '. ' || emendas || ' delas foram sobre emendas, não sobre o projeto inteiro.' as texto
+  'Foram ' || total || ' votações nominais no período. Em projetos e emendas, ' || aprovadas
+    || ' aprovaram a matéria e ' || rejeitadas || ' a rejeitaram. Outras ' || vetos || ' decidiram sobre vetos do prefeito'
+    || case when outras > 0 then ', e ' || outras || ' tiveram outro registro de resultado' else '' end
+    || '. Do total, ' || emendas || ' foram sobre emendas, não sobre o projeto inteiro.' as texto
 from ${resumo_votacoes}
 ```
 
@@ -54,6 +55,7 @@ select
   case resultado_categoria
     when 'aprovado' then 'Aprovada'
     when 'rejeitado' then 'Rejeitada'
+    when 'veto' then 'Sobre veto'
     else 'Outro desfecho'
   end as resultado,
   count(*) as votacoes
@@ -169,7 +171,6 @@ select
   abs(votos_sim - votos_nao) as diferenca,
   url_votacao
 from cmpa.dim_votacao
-where resultado_categoria <> 'outro'
 order by diferenca, data desc
 limit 10
 ```
@@ -178,12 +179,12 @@ limit 10
 
 <DataNotice queries={[periodo_votacoes, ultima_coleta, resumo_votacoes, resposta_resultado, votacoes_por_mes, lista_votacoes, votos_por_vereador, resposta_vereadores, tabela_vereadores, mais_divididas, votacoes_mes_tabela]} />
 
-<p class="cs-meta">{fill`Última coleta: ${ultima_coleta[0]?.data}. `}{fill`Período: ${periodo_votacoes[0]?.data_ini} a ${periodo_votacoes[0]?.data_fim}. `}Chamadas, verificações de quórum e eleições internas ficam de fora.</p>
+<p class="cs-meta">{fill`Última coleta: ${ultima_coleta[0]?.data}. `}{fill`Período: ${periodo_votacoes[0]?.data_ini} a ${periodo_votacoes[0]?.data_fim}. `}Chamadas, verificações de quórum, eleições internas e votações anuladas ficam de fora.</p>
 
 <div class="cs-kpis-wrap"><div class="cs-kpis">
-  <Kpi query={resumo_votacoes} label="votações nominais" value={resumo_votacoes[0]?.total} note="projetos e emendas" href="https://votacoes.camarapoa.rs.gov.br/votacoes?filtro=nominais" />
-  <Kpi query={resumo_votacoes} label="aprovadas" value={resumo_votacoes[0]?.aprovadas} note="a matéria passou" />
-  <Kpi query={resumo_votacoes} label="rejeitadas" value={resumo_votacoes[0]?.rejeitadas} note="a matéria não passou" />
+  <Kpi query={resumo_votacoes} label="votações nominais" value={resumo_votacoes[0]?.total} note="projetos, emendas e vetos" href="https://votacoes.camarapoa.rs.gov.br/votacoes?filtro=nominais" />
+  <Kpi query={resumo_votacoes} label="aprovadas" value={resumo_votacoes[0]?.aprovadas} note="projetos e emendas" />
+  <Kpi query={resumo_votacoes} label="rejeitadas" value={resumo_votacoes[0]?.rejeitadas} note="sem contar vetos" />
   <Kpi query={resumo_votacoes} label="participação dos vereadores" value={resumo_votacoes[0]?.participacao_pct} format="pct" note="registros com sim, não ou abstenção" />
 </div></div>
 
@@ -207,7 +208,7 @@ limit 10
   title="Votações nominais por mês"
   subtitle="Pelo resultado de cada votação"
   chartAreaHeight=280
-  seriesColors={{ 'Aprovada': 'primary', 'Rejeitada': 'info', 'Outro desfecho': 'accent' }}
+  seriesColors={{ 'Aprovada': 'primary', 'Rejeitada': 'info', 'Sobre veto': 'accent', 'Outro desfecho': 'base-300' }}
 />
 
 </WhenLoaded>
@@ -221,6 +222,7 @@ select
   cast(sum(votacoes) as integer) as total,
   cast(coalesce(sum(votacoes) filter (where resultado = 'Aprovada'), 0) as integer) as aprovadas,
   cast(coalesce(sum(votacoes) filter (where resultado = 'Rejeitada'), 0) as integer) as rejeitadas,
+  cast(coalesce(sum(votacoes) filter (where resultado = 'Sobre veto'), 0) as integer) as vetos,
   cast(coalesce(sum(votacoes) filter (where resultado = 'Outro desfecho'), 0) as integer) as outras
 from ${votacoes_por_mes}
 group by 1, 2
@@ -241,6 +243,7 @@ order by mes_ordem
     { id: 'total', title: 'Total', format: 'int' },
     { id: 'aprovadas', title: 'Aprovadas', format: 'int' },
     { id: 'rejeitadas', title: 'Rejeitadas', format: 'int' },
+    { id: 'vetos', title: 'Sobre veto', format: 'int' },
     { id: 'outras', title: 'Outro desfecho', format: 'int' }
   ]}
 />
@@ -273,9 +276,11 @@ order by mes_ordem
 <details class="cs-howto">
 <summary>O que entra aqui</summary>
 
-- Só votações **nominais** de projetos e emendas, publicadas no [portal de votações da Câmara](https://votacoes.camarapoa.rs.gov.br/votacoes?filtro=nominais), de agosto de 2026 em diante. Votações simbólicas não registram o voto de cada vereador e não aparecem.
+- Só votações **nominais** de projetos, emendas e vetos, publicadas no [portal de votações da Câmara](https://votacoes.camarapoa.rs.gov.br/votacoes?filtro=nominais), de agosto de 2026 em diante. Votações simbólicas não registram o voto de cada vereador e não aparecem.
 - Uma matéria pode ter várias votações: o projeto e cada emenda são votados em separado.
-- "Outro desfecho" reúne votações de veto (em que "sim" e "não" se referem ao veto, não ao projeto) e votações anuladas.
+- As votações **sobre veto** são contadas à parte. O portal também marca muitas delas como "Rejeitado", mas isso não quer dizer que o projeto inteiro caiu: um veto parcial atinge só trechos de um projeto já aprovado.
+- "Outro desfecho" aparece quando o portal registra um resultado que ainda não sabemos classificar.
+- Votações que o portal marca como nulas, e uma chamada de presença registrada como votação de projeto, não entram em nenhuma conta desta página.
 
 </details>
 
@@ -322,7 +327,7 @@ order by mes_ordem
     { id: 'votos_abstencao', title: 'Abstenções', format: 'int' },
     { id: 'sem_voto', title: 'Sem voto', format: 'int', description: 'Não votou, ausente, justificado ou em representação externa.' },
     { id: 'taxa_participacao', title: 'Participação', format: 'pct0', bar: true, description: 'Votações com sim, não ou abstenção, sobre as votações em que o nome aparece.' },
-    { id: 'taxa_alinhamento_resultado', title: 'Com o resultado', format: 'pct0', description: 'Votou do lado que venceu: sim em matéria aprovada ou não em rejeitada. Só conta votos sim ou não.' }
+    { id: 'taxa_alinhamento_resultado', title: 'Com o resultado', format: 'pct0', description: 'Votou do lado que venceu: sim em matéria aprovada ou não em rejeitada. Só conta votos sim ou não, sem as votações de veto.' }
   ]}
 />
 
@@ -330,8 +335,8 @@ order by mes_ordem
 <summary>Como ler estes números</summary>
 
 - **Participação**: votações em que o vereador votou sim, não ou se absteve, sobre as votações em que o nome dele aparece na lista oficial. Quem assumiu ou se licenciou no meio do período só é contado nas votações em que constava.
-- **Sem voto registrado**: o portal marca "não votou", "ausente", "justificado" ou "representação externa". Ausência justificada e representação externa não são faltas.
-- **Com o resultado**: parcela dos votos sim ou não que ficaram do lado vencedor. Não mede alinhamento com o governo nem com partidos; só diz se o voto coincidiu com o desfecho.
+- **Sem voto registrado**: o portal marca "não votou", "ausente", "justificado" ou "representação externa". Ausência justificada e representação externa não são faltas, mas baixam a participação.
+- **Com o resultado**: parcela dos votos sim ou não que ficaram do lado vencedor, sem as votações de veto. Não mede alinhamento com o governo nem com partidos; só diz se o voto coincidiu com o desfecho.
 
 </details>
 

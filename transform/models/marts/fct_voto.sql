@@ -7,6 +7,7 @@ votos as (
 votacoes as (
     select votacao_id, votacao_sk, data, resultado_categoria
     from {{ ref('dim_votacao') }}
+    where resultado_categoria <> 'invalida'
 ),
 
 nomes_resolvidos as (

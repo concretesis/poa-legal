@@ -20,16 +20,18 @@ from cmpa.parsers.votacoes_csv import (
     VOTO_SCHEMA,
     parse_votacao_csv,
 )
-from cmpa.parsers.votacoes_html import has_next_page, parse_listing
+from cmpa.parsers.votacoes_html import has_next_page, parse_detail, parse_listing
 from cmpa.storage import Storage, raw_storage_key
 
 SOURCE_NAME = "votacoes"
 MANIFEST_SOURCE_LISTAGEM = "votacoes_listagem"
+MANIFEST_SOURCE_DETALHE = "votacoes_detalhe"
 ENTITY_VOTACAO = "votacao"
 ENTITY_VOTO = "voto"
 
 BASE_URL = "https://votacoes.camarapoa.rs.gov.br"
 LISTING_URL_TEMPLATE = BASE_URL + "/votacoes?filtro=nominais&page={page}"
+DETAIL_URL_TEMPLATE = BASE_URL + "/votacoes/{votacao_id}"
 CSV_URL_TEMPLATE = BASE_URL + "/votacoes/por_votacao.csv?votacao_id={votacao_id}"
 
 # Scope agreed for the dashboard: roll-call votes from August 2026 onward.
@@ -49,6 +51,8 @@ class VotacoesIngestSummary:
     pages_scanned: int = 0
     votacoes_discovered: int = 0
     skipped_sem_csv: int = 0
+    repeated_in_listing: int = 0
+    recovered: int = 0
     downloaded: int = 0
     unchanged: int = 0
     from_cache: int = 0
@@ -80,10 +84,17 @@ def _fetch_and_record(
     year: int,
     ext: str,
     summary: VotacoesIngestSummary,
+    missing_ok: bool = False,
 ) -> bytes | None:
     try:
         response = http_client.get(url)
     except (httpx.HTTPError, RobotsDisallowedError) as exc:
+        if (
+            missing_ok
+            and isinstance(exc, httpx.HTTPStatusError)
+            and exc.response.status_code == httpx.codes.NOT_FOUND
+        ):
+            return None
         logger.error(
             "ingest_votacoes_request_failed", source=manifest_source, url=url, error=str(exc)
         )
@@ -127,6 +138,63 @@ def _fetch_and_record(
     return raw_bytes
 
 
+def _missing_ids(listed: dict[int, date], since: date) -> list[int]:
+    """Return the vote numbers absent from the listing between the cutoff and the newest vote."""
+    in_scope = [votacao_id for votacao_id, data in listed.items() if data >= since]
+    if not in_scope:
+        return []
+    oldest = min(in_scope)
+    before = [votacao_id for votacao_id in listed if votacao_id < oldest]
+    first = max(before) + 1 if before else oldest
+    return [votacao_id for votacao_id in range(first, max(in_scope)) if votacao_id not in listed]
+
+
+def _find_unlisted_votes(
+    http_client: HttpClient,
+    storage: Storage,
+    manifest: Manifest,
+    *,
+    listed: dict[int, date],
+    since: date,
+    summary: VotacoesIngestSummary,
+) -> list[tuple[int, date]]:
+    """Open the page of each missing number and return the roll-call votes on bills.
+
+    The portal repeats rows between listing pages, which pushes other votes out of the
+    listing. Voice votes are numbered in the same sequence, so most gaps are not votes lost.
+    """
+    found: list[tuple[int, date]] = []
+    for votacao_id in _missing_ids(listed, since):
+        url = DETAIL_URL_TEMPLATE.format(votacao_id=votacao_id)
+        known = manifest.get_latest(MANIFEST_SOURCE_DETALHE, url)
+        raw = (
+            storage.get_bytes(known.storage_key)
+            if known is not None
+            else _fetch_and_record(
+                http_client,
+                storage,
+                manifest,
+                manifest_source=MANIFEST_SOURCE_DETALHE,
+                url=url,
+                year=listed[max(listed)].year,
+                ext="html",
+                summary=summary,
+                missing_ok=True,
+            )
+        )
+        if raw is None:
+            continue
+        try:
+            detail = parse_detail(raw)
+        except ValueError as exc:
+            logger.error("ingest_votacoes_detail_unreadable", url=url, error=str(exc))
+            summary.errors += 1
+            continue
+        if detail.nominal and detail.e_proposicao and detail.data >= since:
+            found.append((votacao_id, detail.data))
+    return found
+
+
 def ingest_votacoes(
     http_client: HttpClient,
     storage: Storage,
@@ -137,11 +205,34 @@ def ingest_votacoes(
     today: date | None = None,
     max_pages: int = MAX_PAGES,
 ) -> VotacoesIngestSummary:
-    """Walk the roll-call listing (newest first) down to ``since`` and fetch each vote's CSV."""
+    """Fetch the CSV of each roll-call vote on a bill since ``since``.
+
+    Walks the listing (newest first), then checks the vote numbers it did not show.
+    """
     ref_today = today or date.today()
     recheck_from = ref_today - timedelta(days=RECHECK_DAYS)
     summary = VotacoesIngestSummary(source=SOURCE_NAME)
 
+    listed: dict[int, date] = {}
+
+    def fetch_csv(votacao_id: int, data: date) -> None:
+        csv_url = build_csv_url(votacao_id)
+        is_old = data < recheck_from
+        if is_old and not full and manifest.has_successful_url(SOURCE_NAME, csv_url):
+            summary.unchanged += 1
+            return
+        _fetch_and_record(
+            http_client,
+            storage,
+            manifest,
+            manifest_source=SOURCE_NAME,
+            url=csv_url,
+            year=data.year,
+            ext="csv",
+            summary=summary,
+        )
+
+    walked_to_the_end = False
     pager = ListingPager(LISTING_URL_TEMPLATE.format(page=1))
     for listing_url in pager:
         if summary.pages_scanned >= max_pages:
@@ -164,6 +255,10 @@ def ingest_votacoes(
         summary.pages_scanned += 1
         reached_cutoff = False
         for row in parse_listing(listing_raw):
+            if row.votacao_id in listed:
+                summary.repeated_in_listing += 1
+                continue
+            listed[row.votacao_id] = row.data
             if row.data < since:
                 reached_cutoff = True
                 continue
@@ -171,29 +266,22 @@ def ingest_votacoes(
             if not row.e_proposicao:
                 summary.skipped_sem_csv += 1
                 continue
-
-            csv_url = build_csv_url(row.votacao_id)
-            is_old = row.data < recheck_from
-            if is_old and not full and manifest.has_successful_url(SOURCE_NAME, csv_url):
-                summary.unchanged += 1
-                continue
-
-            _fetch_and_record(
-                http_client,
-                storage,
-                manifest,
-                manifest_source=SOURCE_NAME,
-                url=csv_url,
-                year=row.data.year,
-                ext="csv",
-                summary=summary,
-            )
+            fetch_csv(row.votacao_id, row.data)
 
         is_last = reached_cutoff or not has_next_page(listing_raw)
+        walked_to_the_end = walked_to_the_end or is_last
         pager.read(None if is_last else following_page(listing_url))
 
     if pager.unread:
         logger.error("ingest_listing_incomplete", source=SOURCE_NAME, unread_pages=pager.unread)
+    elif walked_to_the_end:
+        unlisted = _find_unlisted_votes(
+            http_client, storage, manifest, listed=listed, since=since, summary=summary
+        )
+        for votacao_id, data in unlisted:
+            summary.recovered += 1
+            summary.votacoes_discovered += 1
+            fetch_csv(votacao_id, data)
 
     logger.info(
         "ingest_completed",
@@ -201,6 +289,8 @@ def ingest_votacoes(
         pages_scanned=summary.pages_scanned,
         votacoes_discovered=summary.votacoes_discovered,
         skipped_sem_csv=summary.skipped_sem_csv,
+        repeated_in_listing=summary.repeated_in_listing,
+        recovered=summary.recovered,
         downloaded=summary.downloaded,
         unchanged=summary.unchanged,
         from_cache=summary.from_cache,

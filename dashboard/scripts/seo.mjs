@@ -4,7 +4,7 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITE_ORIGIN } from '../components/site.js';
+import { CF_ANALYTICS_TOKEN, SITE_ORIGIN } from '../components/site.js';
 
 // Telas internas do Evidence e documentação técnica: fora da busca.
 const PRIVATE_SECTIONS = new Set(['api', 'dbt', 'explore', 'settings']);
@@ -41,6 +41,16 @@ export function finishHtml(html) {
 		.replace(LOADING, '');
 }
 
+// Contador de visitas do Cloudflare. Entra só no build, para não contar o "npm run dev".
+export function withAnalytics(html, token) {
+	if (!token) return html;
+	if (!/^[0-9a-f]{32}$/.test(token)) throw new Error('seo: token do Cloudflare Web Analytics inválido');
+	const end = html.lastIndexOf('</body>');
+	if (end < 0) throw new Error('seo: </body> não encontrado');
+	const beacon = `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token })}'></script>`;
+	return html.slice(0, end) + beacon + html.slice(end);
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const buildDir = fileURLToPath(new URL('../build/', import.meta.url));
 	const files = readdirSync(buildDir, { recursive: true }).map((file) => file.split(sep).join('/'));
@@ -49,7 +59,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 
 	for (const route of routes) {
 		const file = join(buildDir, route, 'index.html');
-		writeFileSync(file, finishHtml(readFileSync(file, 'utf8')));
+		writeFileSync(file, withAnalytics(finishHtml(readFileSync(file, 'utf8')), CF_ANALYTICS_TOKEN));
 	}
 	writeFileSync(join(buildDir, 'sitemap.xml'), sitemapXml(SITE_ORIGIN, routes));
 	writeFileSync(join(buildDir, 'robots.txt'), robotsTxt(SITE_ORIGIN));
